@@ -274,12 +274,12 @@ test('--channels rejects a missing file, bad JSON, unknown ids and bad values be
   });
 });
 
-test('--preset ignores the as, via and to lines of a GATE SHARE block', () => {
+test('--preset ignores the as, via, submit and to lines of a GATE SHARE block', () => {
   const file = writeGate(shareGate());
   const body = 'S1 = approve\nF1 = round | note: check old invoices\n';
   render(file, '--share', '--preset=' + presetFile('GATE SHARE — Gate\n' + body));
   const plain = pageData(fs.readFileSync(shareOf(file), 'utf8')).preset;
-  const r = render(file, '--share', '--preset=' + presetFile('GATE SHARE — Gate\nas: file\nvia: mail\nto: marc@example.com\n' + body));
+  const r = render(file, '--share', '--preset=' + presetFile('GATE SHARE — Gate\nas: review\nvia: review\nsubmit: comment\nto: marc@example.com\n' + body));
   assert.strictEqual(r.code, 0, r.stderr);
   assert.deepStrictEqual(pageData(fs.readFileSync(shareOf(file), 'utf8')).preset, plain);
 });
@@ -342,6 +342,28 @@ test('--review=github writes a pending review payload', () => {
   assert.deepStrictEqual(Object.keys(j.comments[0]).sort(), ['body', 'line', 'path', 'side']);
   assert.strictEqual(j.comments[0].side, 'RIGHT');
   assert.strictEqual(fs.existsSync(shareOf(file)), false);
+});
+
+test('--submit publishes the github review at once', () => {
+  const file = writeGate(reviewGate());
+  const out = file.replace(/\.gate\.json$/, '.review.github.json');
+  [['comment', 'COMMENT'], ['request-changes', 'REQUEST_CHANGES']].forEach(([flag, event]) => {
+    const r = render(file, '--share', '--review=github', '--head=' + HEAD, '--submit=' + flag);
+    assert.strictEqual(r.code, 0, r.stderr);
+    assert.strictEqual(JSON.parse(fs.readFileSync(out, 'utf8')).event, event);
+  });
+});
+
+test('--submit is rejected without --review=github or with an unknown value', () => {
+  const file = writeGate(reviewGate());
+  [[['--share', '--review=github', '--head=' + HEAD, '--submit=approve'], /--submit must be comment or request-changes/],
+   [['--share', '--review=gitlab', '--refs=aaaaaaa,bbbbbbb,ccccccc', '--submit=comment'], /bulk_publish/],
+   [['--share', '--submit=comment'], /need --review/],
+   [['--share', '--review=github', '--head=' + HEAD, '--submit'], /--submit takes a value/]].forEach(([a, re]) => {
+    const r = render(file, ...a);
+    assert.strictEqual(r.code, 2, a.join(' '));
+    assert.match(r.stderr, re, a.join(' '));
+  });
 });
 
 test('--review=gitlab writes a folder of notes with positions', () => {

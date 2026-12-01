@@ -154,7 +154,7 @@ node skills/team-view/render.js examples/refactor-gate/invoice.gate.json --accep
 node skills/team-view/render.js examples/review-gate/refund.gate.json --share --preset=examples/review-gate/refund.share.txt
 ```
 
-Or hand it over as a pending review on the pull request, which you submit yourself (`--diff` checks that every comment lands on a line of the diff):
+Or hand it over as a pending review on the pull request, which you submit yourself (`--diff` checks that every comment lands on a line of the diff; `--submit=comment` or `--submit=request-changes` publishes it at once, as the Share dialog's *How it goes out* does):
 
 ```bash
 node skills/team-view/render.js examples/review-gate/refund.gate.json --share --preset=examples/review-gate/refund.share.txt --review=github --head=<sha> --diff=examples/review-gate/refund.diff

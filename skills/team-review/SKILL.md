@@ -18,7 +18,7 @@ A panel of seats (Security among them where the change crosses a trust boundary)
 3. **Diff scope flags only what the diff introduces or worsens.** A break the diff causes in a file it leaves untouched (a caller of a changed signature, a reader of a renamed field) is the diff's: a card, `In diff: reach`. A defect that was already there is one line in *Not raised*, never a card.
 4. **Structure is refactor's.** No card for duplication, dead code, cycles or design: one line under *For team-refactor*.
 5. **Fix test-first, one finding per commit.** A test that reproduces the defect fails, the fix makes it pass, one commit carries both (exceptions: `templates.md` § *Fix card*).
-6. **The human submits a review; Claude never posts one.** A shared review stays pending until the human submits it.
+6. **The human submits a review; Claude publishes one only when the human chose Publish in the Share dialog.** Otherwise a shared review stays pending until the human submits it.
 
 **Violating the letter of these laws is violating their spirit.**
 
@@ -107,7 +107,7 @@ A separate synthesizer agent writes the review by `templates.md` § *Synthesis*:
 **REQUIRED SUB-SKILL:** `team-view`. The gate writer builds and renders the page by § *Gate page*; it is share-ready whoever owns the branch. Serve it with `--channels` as team-view's SKILL.md step 3 says. On an auto-accept run on your own branch or an audit, no gate writer runs: the synthesis carries every finding's options (`team-protocol` § *Auto-accept*).
 
 ### 6. Deliver
-**Someone else's branch.** The human curates on the page (leaves a finding as is with a note saying why — Share refuses one without — and adds notes), then clicks **Share → Review**: follow team-view's *Share*. An `auto-accept` run (`team-protocol` § *Auto-accept*) does not change this: the gate still goes to its owner. A finding left as is gets no thread: the review body lists it under *Left as is* with its stakes and the human's note, beside the verdict, the *Questions for the author* the human kept (right after the verdict), *Not raised* and *For team-refactor*. When you tell the human to submit, suggest *Request changes* when the verdict is not mergeable or mergeable after fixes, else *Comment*. The record writer writes the record from the synthesis and the share block, `Status: shared`; no exec brief, no execution. Delete the run folder and the author's note.
+**Someone else's branch.** The human curates on the page (leaves a finding as is with a note saying why — Share refuses one without — and adds notes), then clicks **Share → Review**: follow team-view's *Share*. An `auto-accept` run (`team-protocol` § *Auto-accept*) does not change this: the gate still goes to its owner. A finding left as is gets no thread: the review body lists it under *Left as is* with its stakes and the human's note, beside the verdict, the *Questions for the author* the human kept (right after the verdict), *Not raised* and *For team-refactor*. When you tell the human to submit, suggest *Request changes* when the verdict is not mergeable or mergeable after fixes, else *Comment*. When the share block publishes (`submit: comment` or `request-changes`), the human already chose: post as chosen. The record writer writes the record from the synthesis and the share block, `Status: shared`; no exec brief, no execution. Delete the run folder and the author's note.
 
 **Own branch, audit.** Read the decisions block (team-view steps 4–5), or on an auto-accept run, the synthesis (`team-protocol` § *Auto-accept*). The record writer writes the record and the exec brief. When the page returns a share block instead of a decisions block, proceed as for someone else's branch: follow team-view's *Share*; the record writer records `Status: shared`; no exec brief, no execution. Otherwise hand off (`team-protocol` § *Handoff*), whatever the number of fixes, with the prompt `execute the review fixes in <exec brief path>`.
 
@@ -139,7 +139,7 @@ The shared ones are in `team-protocol`. These are the review's own.
 | "The broken caller is in a file the diff doesn't touch: *Not raised*" | The diff broke it. A card, `In diff: reach`, anchored on the changed line. |
 | "Two requests at once would race here" (a one-user CLI) | Judge against the brief's *Expected load*. A race that load never reaches is *Not raised*. |
 | "This function does too much, it's a finding" | Structure is refactor's: *For team-refactor*. |
-| "Post the review, the human will read it anyway" | The human submits; Claude never posts a review. |
+| "Post the review, the human will read it anyway" | The human submits; Claude publishes only on the dialog's Publish. |
 | "Fix it while we're there" (someone else's branch) | Their branch, their call: share, don't push. |
 | "The tests are red, stop the review" | Red is a finding, not a blocker for the review. |
 | "The fix is obvious, the test can come after" | A test written after the fix never failed: it proves nothing about the defect. |
@@ -156,7 +156,7 @@ The shared ones are in `team-protocol`. These are the review's own.
 - A thread on a line outside the diff
 - A caller the brief's *Reach* marks broken, filed under *Not raised*
 - A race or scale card whose scenario names no load
-- A review posted (not pending)
+- A review published without the dialog's Publish
 - A fix commit carrying two findings, or a refactoring its finding did not ask for
 - A behavior fix whose test passed before the fix
 - Reading a seat's file to "help" the verifier

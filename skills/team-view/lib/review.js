@@ -12,8 +12,9 @@ function loadReviewBuilder(templateText) {
 
 // Build the payloads. Pure: no fs, no console, no exit. Throws an Error when a body is over 60000 characters.
 // diff: the Map from parseDiff, or null/undefined (everything counts). state: { id: { choice, note } }.
+// submit (github only): 'comment' or 'request-changes' publishes the review at once; omitted, it stays pending.
 // Returns { platform, github?: object, gitlab?: [{ name, body }] }; gitlab[0] is the review body.
-function buildReviewPayloads({ page, state, buildReview, diff, platform, head, refs }) {
+function buildReviewPayloads({ page, state, buildReview, diff, platform, head, refs, submit }) {
   const inDiff = diff ? inDiffFrom(diff) : () => true;
   const rv = JSON.parse(JSON.stringify(buildReview(page, page.items, state || {}, inDiff, platform)));
   const tooLong = [['the review body', rv.body]].concat(rv.comments.map(c => [`the comment on ${c.id}`, c.body])).filter(([, b]) => b.length > 60000);
@@ -21,14 +22,13 @@ function buildReviewPayloads({ page, state, buildReview, diff, platform, head, r
     throw new Error(tooLong.map(([n, b]) => `${n} is ${b.length} characters (max 60000): shorten the briefs or the text`).join('\n'));
   }
   if (platform === 'github') {
-    return {
-      platform,
-      github: {
-        commit_id: head, body: rv.body,
-        comments: rv.comments.map(c => Object.assign({ path: c.path, line: c.line, side: 'RIGHT', body: c.body },
-          c.startLine ? { start_line: c.startLine, start_side: 'RIGHT' } : {}))
-      }
+    const github = {
+      commit_id: head, body: rv.body,
+      comments: rv.comments.map(c => Object.assign({ path: c.path, line: c.line, side: 'RIGHT', body: c.body },
+        c.startLine ? { start_line: c.startLine, start_side: 'RIGHT' } : {}))
     };
+    if (submit) github.event = submit === 'request-changes' ? 'REQUEST_CHANGES' : 'COMMENT';
+    return { platform, github };
   }
   const [base_sha, start_sha, head_sha] = refs.split(',');
   const gitlab = [{ name: '00-body.json', body: { note: rv.body } }];

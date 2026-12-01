@@ -16,6 +16,8 @@
 // --review=github --head=<sha> | --review=gitlab --refs=<base>,<start>,<head> (with --share):
 // instead of the page, write a ready-to-post review: <gate>.review.github.json, or the folder <gate>.review.gitlab/.
 // --page-url=<https link | /uploads/... path> (with --review): the review body links the shared page, uploaded first.
+// --submit=comment|request-changes (with --review=github): the payload publishes the review at once (its event); without it, it stays pending.
+// GitLab publishes its draft notes with draft_notes/bulk_publish instead (SKILL.md, Share).
 // kind "acceptance" (team-acceptance): a page that presents a branch; rendered only (no --serve, --accept-recommended; --share writes it as a file), it prints its size after its path.
 // Cards with "at" inside the diff become comments; --diff=<unified diff file> says which lines are in it (default: all).
 // Internals live in lib/: gate.js (validation), page.js (page + HTML), share.js (presets, channels), review.js (--diff, review payloads), serve.js (local server), accept.js (--accept-recommended), files.js (project files the page names: IDE and remote links).
@@ -33,10 +35,10 @@ const { repoOf, projectFiles, trackedFiles } = require('./lib/files');
 const args = process.argv.slice(2);
 const flags = new Set(args.filter(a => a.startsWith('--')));
 const [src, outArg] = args.filter(a => !a.startsWith('--'));
-const USAGE = 'usage: node render.js <gate.json> [out.html] [--serve [--no-open] [--channels=<file.json>] | --accept-recommended | --share [--preset=<block.txt>] [--review=github --head=<sha> | --review=gitlab --refs=<base>,<start>,<head>] [--diff=<file>] [--page-url=<link>]]';
+const USAGE = 'usage: node render.js <gate.json> [out.html] [--serve [--no-open] [--channels=<file.json>] | --accept-recommended | --share [--preset=<block.txt>] [--review=github --head=<sha> | --review=gitlab --refs=<base>,<start>,<head>] [--diff=<file>] [--page-url=<link>] [--submit=comment|request-changes]]';
 if (args.includes('--preset')) { console.error('--preset takes a file: --preset=<block.txt>\n' + USAGE); process.exit(2); }
 if (args.includes('--channels')) { console.error('--channels takes a file: --channels=<file.json>\n' + USAGE); process.exit(2); }
-['--review', '--head', '--refs', '--diff', '--page-url'].forEach(f => {
+['--review', '--head', '--refs', '--diff', '--page-url', '--submit'].forEach(f => {
   if (args.includes(f)) { console.error(`${f} takes a value: ${f}=<...>\n` + USAGE); process.exit(2); }
 });
 if (!src) { console.error(USAGE); process.exit(2); }
@@ -46,7 +48,7 @@ if (SHARE && flags.has('--serve')) { console.error('--share and --serve are excl
 const ACCEPT = flags.has('--accept-recommended');
 if (ACCEPT && (SHARE || flags.has('--serve'))) { console.error('--accept-recommended excludes --serve and --share\n' + USAGE); process.exit(2); }
 const argOf = name => { const a = args.find(x => x.startsWith(name + '=')); return a === undefined ? undefined : a.slice(name.length + 1); };
-const REVIEW = argOf('--review'), HEAD = argOf('--head'), REFS = argOf('--refs'), DIFF = argOf('--diff'), PAGE_URL = argOf('--page-url');
+const REVIEW = argOf('--review'), HEAD = argOf('--head'), REFS = argOf('--refs'), DIFF = argOf('--diff'), PAGE_URL = argOf('--page-url'), SUBMIT = argOf('--submit');
 if (REVIEW !== undefined) {
   const bad = msg => { console.error('--review: ' + msg + '\n' + USAGE); process.exit(2); };
   if (!['github', 'gitlab'].includes(REVIEW)) bad('must be github or gitlab');
@@ -54,8 +56,10 @@ if (REVIEW !== undefined) {
   if (REVIEW === 'github' && !/^[0-9a-f]{7,40}$/i.test(HEAD || '')) bad('github needs --head=<sha> (7-40 hex characters)');
   if (REVIEW === 'gitlab' && !/^[0-9a-f]{7,40}(,[0-9a-f]{7,40}){2}$/i.test(REFS || '')) bad('gitlab needs --refs=<base>,<start>,<head> (three commit shas)');
   if (PAGE_URL !== undefined && !/^(https:\/\/|\/uploads\/)[^\s()<>\[\]]+$/.test(PAGE_URL)) bad('--page-url must be an https:// link or a GitLab /uploads/... path');
-} else if (HEAD !== undefined || REFS !== undefined || DIFF !== undefined || PAGE_URL !== undefined) {
-  console.error('--head, --refs, --diff and --page-url need --review\n' + USAGE); process.exit(2);
+  if (SUBMIT !== undefined && !['comment', 'request-changes'].includes(SUBMIT)) bad('--submit must be comment or request-changes');
+  if (SUBMIT !== undefined && REVIEW === 'gitlab') bad('--submit is for github: GitLab publishes its draft notes with draft_notes/bulk_publish');
+} else if (HEAD !== undefined || REFS !== undefined || DIFF !== undefined || PAGE_URL !== undefined || SUBMIT !== undefined) {
+  console.error('--head, --refs, --diff, --page-url and --submit need --review\n' + USAGE); process.exit(2);
 }
 if (PRESET && !SHARE) { console.error('--preset needs --share\n' + USAGE); process.exit(2); }
 
@@ -91,7 +95,7 @@ if (REVIEW) {
   }
   let payloads;
   try {
-    payloads = buildReviewPayloads({ page: PAGE_URL ? Object.assign({}, page, { pageUrl: PAGE_URL }) : page, state: preset || {}, buildReview: loadReviewBuilder(template), diff, platform: REVIEW, head: HEAD, refs: REFS });
+    payloads = buildReviewPayloads({ page: PAGE_URL ? Object.assign({}, page, { pageUrl: PAGE_URL }) : page, state: preset || {}, buildReview: loadReviewBuilder(template), diff, platform: REVIEW, head: HEAD, refs: REFS, submit: SUBMIT });
   } catch (e) { console.error(e.message); process.exit(1); }
   console.log(writeReviewFiles(src.replace(/(\.(ceo|gate))?\.json$/, ''), payloads));
   process.exit(0);

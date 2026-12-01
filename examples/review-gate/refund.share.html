@@ -1121,7 +1121,12 @@ const CHROME_TEXT = {
     'toast.allSend': 'Every card is decided. Press S to send.',
     'toast.allCopy': 'Every card is decided. Press C to copy.',
     'share.whatFile': 'The page as a file',
-    'share.whatReview': 'A review on the merge/pull request (you submit it)',
+    'share.whatReview': 'A review on the merge/pull request',
+    'share.how': 'How it goes out',
+    'share.howDraft': 'Pending: you check it and submit it',
+    'share.howComment': 'Published now, as a comment',
+    'share.howChanges': 'Published now, requesting changes',
+    'share.howNow': 'The author sees it and is notified at once.',
     'share.reviewWhy': 'Not detected: needs the repo host\'s CLI (glab, gh…) logged in and an open merge/pull request for this branch.',
     'share.whereSelf': 'I\'ll send it myself',
     'share.whereReview': 'Comment on the merge/pull request',
@@ -1383,7 +1388,12 @@ const CHROME_TEXT = {
     'toast.allSend': 'Toutes les cartes sont décidées. Appuyez sur S pour envoyer.',
     'toast.allCopy': 'Toutes les cartes sont décidées. Appuyez sur C pour copier.',
     'share.whatFile': 'La page en fichier',
-    'share.whatReview': 'Une revue sur la merge/pull request (c\'est vous qui la soumettez)',
+    'share.whatReview': 'Une revue sur la merge/pull request',
+    'share.how': 'Comment elle part',
+    'share.howDraft': 'En attente : vous la relisez et la soumettez',
+    'share.howComment': 'Publiée tout de suite, en commentaire',
+    'share.howChanges': 'Publiée tout de suite, en demandant des modifications',
+    'share.howNow': 'L\'auteur la voit et reçoit une notification tout de suite.',
     'share.reviewWhy': 'Non détecté : nécessite le CLI de l\'hébergeur du dépôt (glab, gh…) connecté et une merge/pull request ouverte pour cette branche.',
     'share.whereSelf': 'Je l\'enverrai moi-même',
     'share.whereReview': 'Commenter la merge/pull request',
@@ -1416,7 +1426,7 @@ function makeL(lang) {
 }
 /*CHROME-END*/
 </script>
-<script type="application/json" id="gate-data">{"kind":"review","title":"Review — refund route (acme/shop !142)","date":"2026-10-14","outcome":[],"figures":[],"items":[{"kind":"decision","id":"SE-1","title":"Any logged-in user can refund any invoice","tags":["security","blocker"],"at":{"path":"src/routes/refunds.js","line":11},"detail":["`loadInvoice(req.params.id)` never compares `invoice.customerId` with `req.user.id`","Scenario: user A posts a refund on user B's invoice id and the gateway pays it out"],"why":"A missing ownership check on a money-moving route.","options":[{"value":"fix","label":"Fix","recommended":true,"brief":"**What**: check that the invoice belongs to the caller before refunding.\n**Where**: `src/routes/refunds.js`, the handler of `POST /invoices/:id/refund`, right after `loadInvoice`.\n**How**: first add a test: user B refunds user A's invoice and gets 404 (it gets 200 today, so it fails). Then, if `invoice.customerId !== req.user.id`, return the same 404 as for a missing invoice.\n**Leave alone**: the 404 body for a missing invoice.\n**Verify**: `npm test`, 58 green plus the new test.\n**Commit**: `fix(refunds): refuse refunds on invoices of other customers`"},{"value":"leave","label":"Leave","negative":true}],"figures":[]},{"kind":"decision","id":"CR-1","title":"The refund cap ignores earlier refunds","tags":["correctness","major"],"at":{"path":"src/routes/refunds.js","line":17},"detail":["`amount > invoice.paid` compares with the whole paid amount","Scenario: 100 paid, 60 refunded; a second refund of 100 passes the check"],"why":"Refunds can add up to more than was paid.","suggestion":{"lines":1,"text":"  if (amount > invoice.paid - invoice.refunded) {"},"options":[{"value":"fix","label":"Fix","recommended":true,"brief":"**What**: cap a refund at what is still refundable.\n**Where**: `src/routes/refunds.js`, the `if (amount > invoice.paid)` check.\n**How**: first add a test: 100 paid, 60 already refunded, a refund of 50 gets 400 (it gets 200 today, so it fails). Then compare with `invoice.paid - invoice.refunded`.\n**Leave alone**: refunding the full paid amount on an untouched invoice must still work.\n**Verify**: `npm test`, 58 green plus the new test.\n**Commit**: `fix(refunds): cap a refund at paid minus already refunded`"},{"value":"leave","label":"Leave","negative":true}],"figures":[]},{"kind":"decision","id":"CR-2","title":"A gateway failure is answered 200","tags":["error handling","major"],"at":{"path":"src/routes/refunds.js","line":31},"detail":["`catch (e) { log.warn(e.message) }` swallows the error and the handler goes on to `res.status(200).json({ ok: true })`","Scenario: the gateway times out; the customer sees \"ok\" and no money moves"],"why":"The caller is told the refund worked when it did not.","options":[{"value":"fix","label":"Fix","recommended":true,"brief":"**What**: answer with an error when the gateway call fails.\n**Where**: `src/routes/refunds.js`, the `catch` block of the `try` around `gateway.refund`.\n**How**: first add a test: the stubbed gateway throws, the response is 502 with `{ error: 'refund failed' }` (it is 200 today, so it fails). Then log with `log.error` and return `res.status(502).json({ error: 'refund failed' })` from the `catch`.\n**Leave alone**: the success path.\n**Verify**: `npm test`, 58 green plus the new test.\n**Commit**: `fix(refunds): answer 502 when the gateway refund fails`"},{"value":"leave","label":"Leave","negative":true}],"figures":[]},{"kind":"decision","id":"IN-1","title":"No test for a partial refund","tags":["tests","major"],"at":{"path":"test/routes/refunds.test.js","line":6},"detail":["The only test refunds the full paid amount","Neither a partial refund nor a second refund is covered, which is how CR-1 got through"],"why":"The refund rule has one test and it is the easy case.","options":[{"value":"fix","label":"Fix","recommended":true,"brief":"**What**: add the partial-refund test.\n**Where**: `test/routes/refunds.test.js`, next to the full-refund test.\n**How**: add `refunds part of the paid amount`: seed an invoice with `paid: 100, refunded: 0`, stub the gateway, post `{ amount: 40 }`, expect 200 and `refunded` equal to 40 after `invoice.reload()`.\n**Leave alone**: the full-refund test.\n**Verify**: `npm test`, 58 green plus the new test.\n**Commit**: `test(refunds): cover a partial refund`"},{"value":"leave","label":"Leave","negative":true}],"figures":[]},{"kind":"decision","id":"CF-1","title":"`data` names a refund receipt","tags":["conventions","minor"],"minor":true,"default":"fix","at":{"path":"src/routes/refunds.js","line":22},"detail":"The rest of the codebase calls a gateway result by what it is (`charge`, `payout`); `data` says nothing.","options":[{"value":"fix","label":"Fix","recommended":true,"brief":"**What**: rename `data` to `receipt`.\n**Where**: `src/routes/refunds.js`, its declaration (`const data = await gateway.refund(`) and its one use, `data.id`.\n**Verify**: `npm test`, all green.\n**Commit**: `refactor(refunds): rename data to receipt`"},{"value":"leave","label":"Leave","negative":true}],"figures":[]},{"kind":"decision","id":"CR-3","title":"`amount` may be a string","tags":["correctness","major"],"at":{"path":"src/routes/refunds.js","line":16},"detail":["`req.body.amount` is compared with `invoice.paid` without a cast","Declined by the reviewer: false positive, `validateRefund` already coerces it to a number"],"why":"Looked like a string comparison; the validator middleware prevents it.","options":[{"value":"fix","label":"Fix","recommended":true,"brief":"**What**: cast `amount` to a number.\n**Where**: `src/routes/refunds.js`, `const amount = req.body.amount`.\n**How**: wrap it in `Number(...)`.\n**Verify**: `npm test`, all green.\n**Commit**: `fix(refunds): cast amount to a number`"},{"value":"leave","label":"Leave","negative":true}],"figures":[]},{"id":"A1","title":"May a manager refund over the cap?","why":"CR-1's fix rejects any refund over the invoice total; an override for managers would change the error it returns.","source":"src/routes/refunds.js:17","who":"Intent","kind":"question","group":"Questions for the author","options":[{"value":"ask","label":"Ask the author","recommended":true},{"value":"drop","label":"Drop","negative":true}],"default":"ask","figures":[]}],"lang":"en","story":["I0","SE-1","CR-1","CR-2","IN-1","CR-3"],"context":[{"id":"I0","title":"Refund route: not mergeable as it stands","why":"Not mergeable: one confirmed blocker.","facts":[{"label":"Blockers","text":"SE-1: any logged-in user can refund any invoice"},{"label":"Not raised","text":"Med, unsure: the gateway may already reject a refund above the captured amount (CR-4). Outside the diff, src/routes/invoices.js has the same missing ownership check."},{"label":"For team-refactor","text":"refunds.js and invoices.js each load and authorize an invoice their own way; one loader would do"},{"label":"Recommendation","text":"Request changes"}]}],"mode":"share","preamble":"# Mission: fix the findings you chose on branch refund-route\n\n## Context\n- Repo `acme/shop`, branch `refund-route`, reviewed commit `9b1e4c7a2f3d5e6b8c0a1d2e3f4a5b6c7d8e9f01`.\n- Scope: `src/routes/refunds.js` and `test/routes/refunds.test.js`. Stay in these files.\n\n## Baseline\n- `npm test`: 58 tests green.\n\n## Rules\n- Each fix gets a failing test first that reproduces it, then the fix.\n- One finding per commit (`fix(refunds): …`).\n- Never change an existing test's expected value except where a finding says so.\n- Don't push.\n\nIf `HEAD` is not `9b1e4c7`, the branch has moved since the review: find code by symbol, not by line number, and tell me what differs.","_rev":"25f313d4ce03"}</script>
+<script type="application/json" id="gate-data">{"kind":"review","title":"Review — refund route (acme/shop !142)","date":"2026-10-14","outcome":[],"figures":[],"items":[{"kind":"decision","id":"SE-1","title":"Any logged-in user can refund any invoice","tags":["security","blocker"],"at":{"path":"src/routes/refunds.js","line":11},"detail":["`loadInvoice(req.params.id)` never compares `invoice.customerId` with `req.user.id`","Scenario: user A posts a refund on user B's invoice id and the gateway pays it out"],"why":"A missing ownership check on a money-moving route.","options":[{"value":"fix","label":"Fix","recommended":true,"brief":"**What**: check that the invoice belongs to the caller before refunding.\n**Where**: `src/routes/refunds.js`, the handler of `POST /invoices/:id/refund`, right after `loadInvoice`.\n**How**: first add a test: user B refunds user A's invoice and gets 404 (it gets 200 today, so it fails). Then, if `invoice.customerId !== req.user.id`, return the same 404 as for a missing invoice.\n**Leave alone**: the 404 body for a missing invoice.\n**Verify**: `npm test`, 58 green plus the new test.\n**Commit**: `fix(refunds): refuse refunds on invoices of other customers`"},{"value":"leave","label":"Leave","negative":true}],"figures":[]},{"kind":"decision","id":"CR-1","title":"The refund cap ignores earlier refunds","tags":["correctness","major"],"at":{"path":"src/routes/refunds.js","line":17},"detail":["`amount > invoice.paid` compares with the whole paid amount","Scenario: 100 paid, 60 refunded; a second refund of 100 passes the check"],"why":"Refunds can add up to more than was paid.","suggestion":{"lines":1,"text":"  if (amount > invoice.paid - invoice.refunded) {"},"options":[{"value":"fix","label":"Fix","recommended":true,"brief":"**What**: cap a refund at what is still refundable.\n**Where**: `src/routes/refunds.js`, the `if (amount > invoice.paid)` check.\n**How**: first add a test: 100 paid, 60 already refunded, a refund of 50 gets 400 (it gets 200 today, so it fails). Then compare with `invoice.paid - invoice.refunded`.\n**Leave alone**: refunding the full paid amount on an untouched invoice must still work.\n**Verify**: `npm test`, 58 green plus the new test.\n**Commit**: `fix(refunds): cap a refund at paid minus already refunded`"},{"value":"leave","label":"Leave","negative":true}],"figures":[]},{"kind":"decision","id":"CR-2","title":"A gateway failure is answered 200","tags":["error handling","major"],"at":{"path":"src/routes/refunds.js","line":31},"detail":["`catch (e) { log.warn(e.message) }` swallows the error and the handler goes on to `res.status(200).json({ ok: true })`","Scenario: the gateway times out; the customer sees \"ok\" and no money moves"],"why":"The caller is told the refund worked when it did not.","options":[{"value":"fix","label":"Fix","recommended":true,"brief":"**What**: answer with an error when the gateway call fails.\n**Where**: `src/routes/refunds.js`, the `catch` block of the `try` around `gateway.refund`.\n**How**: first add a test: the stubbed gateway throws, the response is 502 with `{ error: 'refund failed' }` (it is 200 today, so it fails). Then log with `log.error` and return `res.status(502).json({ error: 'refund failed' })` from the `catch`.\n**Leave alone**: the success path.\n**Verify**: `npm test`, 58 green plus the new test.\n**Commit**: `fix(refunds): answer 502 when the gateway refund fails`"},{"value":"leave","label":"Leave","negative":true}],"figures":[]},{"kind":"decision","id":"IN-1","title":"No test for a partial refund","tags":["tests","major"],"at":{"path":"test/routes/refunds.test.js","line":6},"detail":["The only test refunds the full paid amount","Neither a partial refund nor a second refund is covered, which is how CR-1 got through"],"why":"The refund rule has one test and it is the easy case.","options":[{"value":"fix","label":"Fix","recommended":true,"brief":"**What**: add the partial-refund test.\n**Where**: `test/routes/refunds.test.js`, next to the full-refund test.\n**How**: add `refunds part of the paid amount`: seed an invoice with `paid: 100, refunded: 0`, stub the gateway, post `{ amount: 40 }`, expect 200 and `refunded` equal to 40 after `invoice.reload()`.\n**Leave alone**: the full-refund test.\n**Verify**: `npm test`, 58 green plus the new test.\n**Commit**: `test(refunds): cover a partial refund`"},{"value":"leave","label":"Leave","negative":true}],"figures":[]},{"kind":"decision","id":"CF-1","title":"`data` names a refund receipt","tags":["conventions","minor"],"minor":true,"default":"fix","at":{"path":"src/routes/refunds.js","line":22},"detail":"The rest of the codebase calls a gateway result by what it is (`charge`, `payout`); `data` says nothing.","options":[{"value":"fix","label":"Fix","recommended":true,"brief":"**What**: rename `data` to `receipt`.\n**Where**: `src/routes/refunds.js`, its declaration (`const data = await gateway.refund(`) and its one use, `data.id`.\n**Verify**: `npm test`, all green.\n**Commit**: `refactor(refunds): rename data to receipt`"},{"value":"leave","label":"Leave","negative":true}],"figures":[]},{"kind":"decision","id":"CR-3","title":"`amount` may be a string","tags":["correctness","major"],"at":{"path":"src/routes/refunds.js","line":16},"detail":["`req.body.amount` is compared with `invoice.paid` without a cast","Declined by the reviewer: false positive, `validateRefund` already coerces it to a number"],"why":"Looked like a string comparison; the validator middleware prevents it.","options":[{"value":"fix","label":"Fix","recommended":true,"brief":"**What**: cast `amount` to a number.\n**Where**: `src/routes/refunds.js`, `const amount = req.body.amount`.\n**How**: wrap it in `Number(...)`.\n**Verify**: `npm test`, all green.\n**Commit**: `fix(refunds): cast amount to a number`"},{"value":"leave","label":"Leave","negative":true}],"figures":[]},{"id":"A1","title":"May a manager refund over the cap?","why":"CR-1's fix rejects any refund over the invoice total; an override for managers would change the error it returns.","source":"src/routes/refunds.js:17","who":"Intent","kind":"question","group":"Questions for the author","options":[{"value":"ask","label":"Ask the author","recommended":true},{"value":"drop","label":"Drop","negative":true}],"default":"ask","figures":[]}],"lang":"en","story":["I0","SE-1","CR-1","CR-2","IN-1","CR-3"],"context":[{"id":"I0","title":"Refund route: not mergeable as it stands","why":"Not mergeable: one confirmed blocker.","facts":[{"label":"Blockers","text":"SE-1: any logged-in user can refund any invoice"},{"label":"Not raised","text":"Med, unsure: the gateway may already reject a refund above the captured amount (CR-4). Outside the diff, src/routes/invoices.js has the same missing ownership check."},{"label":"For team-refactor","text":"refunds.js and invoices.js each load and authorize an invoice their own way; one loader would do"},{"label":"Recommendation","text":"Request changes"}]}],"mode":"share","preamble":"# Mission: fix the findings you chose on branch refund-route\n\n## Context\n- Repo `acme/shop`, branch `refund-route`, reviewed commit `9b1e4c7a2f3d5e6b8c0a1d2e3f4a5b6c7d8e9f01`.\n- Scope: `src/routes/refunds.js` and `test/routes/refunds.test.js`. Stay in these files.\n\n## Baseline\n- `npm test`: 58 tests green.\n\n## Rules\n- Each fix gets a failing test first that reproduces it, then the fix.\n- One finding per commit (`fix(refunds): …`).\n- Never change an existing test's expected value except where a finding says so.\n- Don't push.\n\nIf `HEAD` is not `9b1e4c7`, the branch has moved since the review: find code by symbol, not by line number, and tell me what differs.","preset":{"SE-1":{"choice":"fix"},"CR-1":{"choice":"fix"},"CR-2":{"choice":"fix"},"IN-1":{"choice":"fix"},"CF-1":{"choice":"fix"},"CR-3":{"choice":"leave","note":"the validator middleware already coerces amount to a number"}},"_rev":"eb36a770f489"}</script>
 <script>
 (function () {
   var data = JSON.parse(document.getElementById('gate-data').textContent);
@@ -3788,7 +3798,7 @@ function makeL(lang) {
   // The Share dialog: what the reader gets, and where it goes. render.js --channels says whether review is available.
   var SHARE_WHAT = [
     { id: 'file', label: 'The page as a file' },
-    { id: 'review', label: 'A review on the merge/pull request (you submit it)', suffix: true, why: 'Not detected: needs the repo host\'s CLI (glab, gh…) logged in and an open merge/pull request for this branch.' }
+    { id: 'review', label: 'A review on the merge/pull request', suffix: true, why: 'Not detected: needs the repo host\'s CLI (glab, gh…) logged in and an open merge/pull request for this branch.' }
   ];
   var SHARE_WHERE = [
     { id: 'self', label: 'I\'ll send it myself' },
@@ -3806,15 +3816,19 @@ function makeL(lang) {
     }
     return { what: SHARE_WHAT.map(one), where: SHARE_WHERE.map(one) };
   }
-  // The dialog's first answer: a review on the merge/pull request when one can be posted (its owner can answer
+  // How a review goes out: pending until the human submits it, or published at once.
+  var SHARE_SUBMIT = ['draft', 'comment', 'request-changes'];
+  // The dialog's first answer: a pending review on the merge/pull request when one can be posted (its owner can answer
   // each thread there), else the file sent by hand.
   function shareDefault(choices) {
     var review = choices.what.filter(function (c) { return c.id === 'review'; })[0];
-    return review && review.available ? { as: 'review', via: 'review' } : { as: 'file', via: 'self' };
+    return review && review.available ? { as: 'review', via: 'review', submit: 'draft' } : { as: 'file', via: 'self', submit: 'draft' };
   }
   // The block Share posts: the decisions block, retitled, with the answers after the title.
-  function shareBlock(decisions, as, via, to) {
+  // submit (a review only): draft, comment or request-changes.
+  function shareBlock(decisions, as, via, to, submit) {
     var lines = decisions.split('\n'), head = ['as: ' + as, 'via: ' + via];
+    if (as === 'review') head.push('submit: ' + (SHARE_SUBMIT.indexOf(submit) >= 0 ? submit : 'draft'));
     to = String(to || '').replace(/\s+/g, ' ').trim();
     if (to && via !== 'self') head.push('to: ' + to);
     return [lines[0].replace(/^GATE DECISIONS/, 'GATE SHARE')].concat(head, lines.slice(1)).join('\n');
@@ -3825,6 +3839,7 @@ function makeL(lang) {
     where: { self: L('share.whereSelf'), review: L('share.whereReview'), mail: L('share.whereMail'), slack: L('share.whereSlack') } };
   var SHARE_WHY = { what: { review: L('share.reviewWhy') }, where: { review: L('share.reviewWhy') } };
   var SHARE_PH = { review: L('share.phReview'), mail: L('share.phMail'), slack: L('share.phSlack') };
+  var SHARE_HOW = { draft: L('share.howDraft'), comment: L('share.howComment'), 'request-changes': L('share.howChanges') };
   function shareText(group, c) {
     var base = (group === 'what' ? SHARE_WHAT : SHARE_WHERE).filter(function (b) { return b.id === c.id; })[0], own = SHARE_OWN[group][c.id], label = c.label;
     if (base && c.label === base.label) label = own;
@@ -3862,7 +3877,7 @@ function makeL(lang) {
     } else { fallback(); }
   });
   // Served by `render.js --serve`: Send posts the block to the local server, which hands it to Claude and exits;
-  // Share shows on a review gate only; it opens a two-question picker (what the reader gets, where it goes), then posts the block as GATE SHARE with as:/via:/to: lines: Claude builds the share page, pre-filled with it, and delivers it. Opened as a file, or in share mode, only Copy exists.
+  // Share shows on a review gate only; it opens a picker (what the reader gets, how a review goes out, where it goes), then posts the block as GATE SHARE with as:/via:/submit:/to: lines: Claude builds the share page, pre-filled with it, and delivers it. Opened as a file, or in share mode, only Copy exists.
   if (!shareMode && /^https?:$/.test(location.protocol)) {
     var send = document.getElementById('send'), copy = document.getElementById('copy'), share = document.getElementById('share');
     send.hidden = false;
@@ -3906,7 +3921,7 @@ function makeL(lang) {
       toRow.appendChild(toInput);
       shareBtn.type = 'button';
       cancel.type = 'button';
-      var radios = { as: {}, via: {} };
+      var radios = { as: {}, via: {}, submit: {} }, howFs;
       var sync = function () {
         // A review is posted on the merge/pull request: that route is the only one.
         if (sel.as === 'review') sel.via = 'review';
@@ -3915,6 +3930,7 @@ function makeL(lang) {
           r.disabled = sel.as === 'review' ? id !== 'review' : !r.dataset.available;
           r.checked = sel.via === id;
         });
+        howFs.hidden = sel.as !== 'review';
         toRow.hidden = sel.via === 'self';
         toInput.placeholder = (whereById[sel.via] && whereById[sel.via].placeholder && SHARE_PH[sel.via]) || (whereById[sel.via] && whereById[sel.via].placeholder) || '';
       };
@@ -3931,17 +3947,22 @@ function makeL(lang) {
           radio.checked = sel[name] === c.id;
           radios[name][c.id] = radio;
           radio.addEventListener('change', function () { sel[name] = c.id; sync(); });
-          var tx = shareText(name === 'as' ? 'what' : 'where', c);
+          var tx = name === 'submit' ? c : shareText(name === 'as' ? 'what' : 'where', c);
           text.appendChild(el('b', null, tx.label));
-          if (!c.available) text.appendChild(el('small', null, tx.reason));
+          if (!c.available || tx.hint) text.appendChild(el('small', null, tx.hint || tx.reason));
           row.appendChild(radio);
           row.appendChild(text);
           fs.appendChild(row);
         });
         picker.appendChild(fs);
+        return fs;
       };
       choices.where.forEach(function (c) { whereById[c.id] = c; });
       question(L('share.what'), 'as', choices.what);
+      // Published at once only when the human picks it here: the draft stays the default.
+      howFs = question(L('share.how'), 'submit', SHARE_SUBMIT.map(function (id) {
+        return { id: id, label: SHARE_HOW[id], available: true, hint: id === 'draft' ? '' : L('share.howNow') };
+      }));
       question(L('share.where'), 'via', choices.where);
       picker.appendChild(toRow);
       sync();
@@ -3955,7 +3976,7 @@ function makeL(lang) {
       shareBtn.addEventListener('click', function () {
         var toValue = toInput.value;
         picker.close();
-        post(shareBlock(output(), sel.as, sel.via, toValue), L('share.sent'), L('share.failed'), share);
+        post(shareBlock(output(), sel.as, sel.via, toValue, sel.submit), L('share.sent'), L('share.failed'), share);
       });
       document.body.appendChild(picker);
       picker.showModal();

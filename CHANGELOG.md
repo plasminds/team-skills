@@ -2,6 +2,10 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.38.0 — 2026-12-01
+
+- **A shared review can be published at once.** The Share dialog asks how a review goes out: pending (the default), published as a comment, or published requesting changes. GitHub publishes in the posting call (`--submit=`); GitLab publishes its draft notes with `bulk_publish`. Approve stays a manual click.
+
 ## 0.37.1 — 2026-11-27
 
 - **README screenshots show Send to Claude.** They are taken on the served page, as it is used, not opened as a file; retaken on the current layout.

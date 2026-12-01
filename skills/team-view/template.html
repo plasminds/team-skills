@@ -2201,7 +2201,7 @@ var viewTheme = (function () {
   // The Share dialog: what the reader gets, and where it goes. render.js --channels says whether review is available.
   var SHARE_WHAT = [
     { id: 'file', label: 'The page as a file' },
-    { id: 'review', label: 'A review on the merge/pull request (you submit it)', suffix: true, why: 'Not detected: needs the repo host\'s CLI (glab, gh…) logged in and an open merge/pull request for this branch.' }
+    { id: 'review', label: 'A review on the merge/pull request', suffix: true, why: 'Not detected: needs the repo host\'s CLI (glab, gh…) logged in and an open merge/pull request for this branch.' }
   ];
   var SHARE_WHERE = [
     { id: 'self', label: 'I\'ll send it myself' },
@@ -2219,15 +2219,19 @@ var viewTheme = (function () {
     }
     return { what: SHARE_WHAT.map(one), where: SHARE_WHERE.map(one) };
   }
-  // The dialog's first answer: a review on the merge/pull request when one can be posted (its owner can answer
+  // How a review goes out: pending until the human submits it, or published at once.
+  var SHARE_SUBMIT = ['draft', 'comment', 'request-changes'];
+  // The dialog's first answer: a pending review on the merge/pull request when one can be posted (its owner can answer
   // each thread there), else the file sent by hand.
   function shareDefault(choices) {
     var review = choices.what.filter(function (c) { return c.id === 'review'; })[0];
-    return review && review.available ? { as: 'review', via: 'review' } : { as: 'file', via: 'self' };
+    return review && review.available ? { as: 'review', via: 'review', submit: 'draft' } : { as: 'file', via: 'self', submit: 'draft' };
   }
   // The block Share posts: the decisions block, retitled, with the answers after the title.
-  function shareBlock(decisions, as, via, to) {
+  // submit (a review only): draft, comment or request-changes.
+  function shareBlock(decisions, as, via, to, submit) {
     var lines = decisions.split('\n'), head = ['as: ' + as, 'via: ' + via];
+    if (as === 'review') head.push('submit: ' + (SHARE_SUBMIT.indexOf(submit) >= 0 ? submit : 'draft'));
     to = String(to || '').replace(/\s+/g, ' ').trim();
     if (to && via !== 'self') head.push('to: ' + to);
     return [lines[0].replace(/^GATE DECISIONS/, 'GATE SHARE')].concat(head, lines.slice(1)).join('\n');
@@ -2238,6 +2242,7 @@ var viewTheme = (function () {
     where: { self: L('share.whereSelf'), review: L('share.whereReview'), mail: L('share.whereMail'), slack: L('share.whereSlack') } };
   var SHARE_WHY = { what: { review: L('share.reviewWhy') }, where: { review: L('share.reviewWhy') } };
   var SHARE_PH = { review: L('share.phReview'), mail: L('share.phMail'), slack: L('share.phSlack') };
+  var SHARE_HOW = { draft: L('share.howDraft'), comment: L('share.howComment'), 'request-changes': L('share.howChanges') };
   function shareText(group, c) {
     var base = (group === 'what' ? SHARE_WHAT : SHARE_WHERE).filter(function (b) { return b.id === c.id; })[0], own = SHARE_OWN[group][c.id], label = c.label;
     if (base && c.label === base.label) label = own;
@@ -2275,7 +2280,7 @@ var viewTheme = (function () {
     } else { fallback(); }
   });
   // Served by `render.js --serve`: Send posts the block to the local server, which hands it to Claude and exits;
-  // Share shows on a review gate only; it opens a two-question picker (what the reader gets, where it goes), then posts the block as GATE SHARE with as:/via:/to: lines: Claude builds the share page, pre-filled with it, and delivers it. Opened as a file, or in share mode, only Copy exists.
+  // Share shows on a review gate only; it opens a picker (what the reader gets, how a review goes out, where it goes), then posts the block as GATE SHARE with as:/via:/submit:/to: lines: Claude builds the share page, pre-filled with it, and delivers it. Opened as a file, or in share mode, only Copy exists.
   if (!shareMode && /^https?:$/.test(location.protocol)) {
     var send = document.getElementById('send'), copy = document.getElementById('copy'), share = document.getElementById('share');
     send.hidden = false;
@@ -2319,7 +2324,7 @@ var viewTheme = (function () {
       toRow.appendChild(toInput);
       shareBtn.type = 'button';
       cancel.type = 'button';
-      var radios = { as: {}, via: {} };
+      var radios = { as: {}, via: {}, submit: {} }, howFs;
       var sync = function () {
         // A review is posted on the merge/pull request: that route is the only one.
         if (sel.as === 'review') sel.via = 'review';
@@ -2328,6 +2333,7 @@ var viewTheme = (function () {
           r.disabled = sel.as === 'review' ? id !== 'review' : !r.dataset.available;
           r.checked = sel.via === id;
         });
+        howFs.hidden = sel.as !== 'review';
         toRow.hidden = sel.via === 'self';
         toInput.placeholder = (whereById[sel.via] && whereById[sel.via].placeholder && SHARE_PH[sel.via]) || (whereById[sel.via] && whereById[sel.via].placeholder) || '';
       };
@@ -2344,17 +2350,22 @@ var viewTheme = (function () {
           radio.checked = sel[name] === c.id;
           radios[name][c.id] = radio;
           radio.addEventListener('change', function () { sel[name] = c.id; sync(); });
-          var tx = shareText(name === 'as' ? 'what' : 'where', c);
+          var tx = name === 'submit' ? c : shareText(name === 'as' ? 'what' : 'where', c);
           text.appendChild(el('b', null, tx.label));
-          if (!c.available) text.appendChild(el('small', null, tx.reason));
+          if (!c.available || tx.hint) text.appendChild(el('small', null, tx.hint || tx.reason));
           row.appendChild(radio);
           row.appendChild(text);
           fs.appendChild(row);
         });
         picker.appendChild(fs);
+        return fs;
       };
       choices.where.forEach(function (c) { whereById[c.id] = c; });
       question(L('share.what'), 'as', choices.what);
+      // Published at once only when the human picks it here: the draft stays the default.
+      howFs = question(L('share.how'), 'submit', SHARE_SUBMIT.map(function (id) {
+        return { id: id, label: SHARE_HOW[id], available: true, hint: id === 'draft' ? '' : L('share.howNow') };
+      }));
       question(L('share.where'), 'via', choices.where);
       picker.appendChild(toRow);
       sync();
@@ -2368,7 +2379,7 @@ var viewTheme = (function () {
       shareBtn.addEventListener('click', function () {
         var toValue = toInput.value;
         picker.close();
-        post(shareBlock(output(), sel.as, sel.via, toValue), L('share.sent'), L('share.failed'), share);
+        post(shareBlock(output(), sel.as, sel.via, toValue, sel.submit), L('share.sent'), L('share.failed'), share);
       });
       document.body.appendChild(picker);
       picker.showModal();

@@ -37,9 +37,18 @@ test('shareBlock retitles the block and adds as, via and to after the title', ()
 });
 
 test('shareDefault: a review on the merge/pull request when it is available, else the file sent by hand', () => {
-  assert.deepStrictEqual({ ...shareDefault(shareChoices({ review: { label: 'MR !12 (GitLab)' } })) }, { as: 'review', via: 'review' });
-  assert.deepStrictEqual({ ...shareDefault(shareChoices({ review: 'gh is not logged in' })) }, { as: 'file', via: 'self' });
-  assert.deepStrictEqual({ ...shareDefault(shareChoices({})) }, { as: 'file', via: 'self' });
+  assert.deepStrictEqual({ ...shareDefault(shareChoices({ review: { label: 'MR !12 (GitLab)' } })) }, { as: 'review', via: 'review', submit: 'draft' });
+  assert.deepStrictEqual({ ...shareDefault(shareChoices({ review: 'gh is not logged in' })) }, { as: 'file', via: 'self', submit: 'draft' });
+  assert.deepStrictEqual({ ...shareDefault(shareChoices({})) }, { as: 'file', via: 'self', submit: 'draft' });
+});
+
+test('shareBlock: a review says how it goes out, a draft unless published; a file never does', () => {
+  const d = 'GATE DECISIONS — T\nS1 = approve';
+  assert.strictEqual(shareBlock(d, 'review', 'review', '@ana', 'request-changes'), 'GATE SHARE — T\nas: review\nvia: review\nsubmit: request-changes\nto: @ana\nS1 = approve');
+  assert.strictEqual(shareBlock(d, 'review', 'review', '', 'comment'), 'GATE SHARE — T\nas: review\nvia: review\nsubmit: comment\nS1 = approve');
+  assert.strictEqual(shareBlock(d, 'review', 'review', ''), 'GATE SHARE — T\nas: review\nvia: review\nsubmit: draft\nS1 = approve');
+  assert.strictEqual(shareBlock(d, 'review', 'review', '', 'approve'), 'GATE SHARE — T\nas: review\nvia: review\nsubmit: draft\nS1 = approve');
+  assert.strictEqual(shareBlock(d, 'file', 'mail', '', 'comment'), 'GATE SHARE — T\nas: file\nvia: mail\nS1 = approve');
 });
 
 test('shareChoices: the review share form follows the review route', () => {
