@@ -140,7 +140,7 @@ node skills/team-view/render.js examples/refactor-gate/invoice.gate.json --serve
 node skills/team-view/render.js examples/refactor-gate/invoice.gate.json --accept-recommended
 ```
 
-[`examples/debate-gate/`](examples/debate-gate) holds a debate gate told as a story (`story` puts D3 before D1): two context rows (the cover with its key numbers, and the invoices page before and after), then the questions. Each option carries its own for and against; each question has a No option worded for it; constraints sit on cards, and an option that breaks one shows a Breaks badge. The evidence pane follows the option you pick, else the recommended one; `[` `]` show another without picking it, and `e` folds the pane.
+[`examples/debate-gate/`](examples/debate-gate) holds a debate gate told as a story (`story` puts D3 before D1): two context rows (the cover with its key numbers, and the invoices page before and after), then the questions. Each option carries its own for and against; each question has a No option worded for it; constraints sit on cards, and an option that breaks one shows a Breaks badge. The evidence pane follows the option you pick, else the recommended one; `←` `→` show another without picking it, and `e` folds the pane.
 
 ![A debate gate: card D1 current with its key number and three option rows (Build in-house recommended, Third-party service with a Breaks K2 badge, Neither: keep the manual export), and in the evidence pane, naming Build in-house with previous and next arrows, its For and Against by role, constraint K2 holding, and the whole question's comparison table](docs/debate-gate.png)
 
@@ -160,7 +160,7 @@ Or hand it over as a pending review on the pull request, which you submit yourse
 node skills/team-view/render.js examples/review-gate/refund.gate.json --share --preset=examples/review-gate/refund.share.txt --review=github --head=<sha> --diff=examples/review-gate/refund.diff
 ```
 
-Keyboard: `←`/`→` `↑`/`↓` (or `j`/`k`) move between cards, `1`–`9` choose an option, `Tab` cycles the options, `Enter` chooses, `u` jumps to the next card to decide, `r` takes the recommended option, `n` writes a note, `[` `]` show the previous or next option in the evidence pane without choosing it, `e` folds the evidence pane, `/` searches, `a` accepts every recommendation, `s` sends (served) and `c` copies, and `?` lists every shortcut. The list folds to a rail of ids with the arrow in its header. On an acceptance page `l` switches the evidence between both lenses, Business and Technical.
+Keyboard: `↑`/`↓` (or `j`/`k`) move between cards, `←`/`→` move between the card's options without choosing one (the evidence pane follows; between cards on a card without options), `1`–`9` choose an option, `Tab` cycles the options, `Enter` chooses, `u` jumps to the next card to decide, `r` takes the recommended option, `n` writes a note, `e` folds the evidence pane, `/` searches, `a` accepts every recommendation, `s` sends (served) and `c` copies, and `?` lists every shortcut. The list folds to a rail of ids with the arrow in its header. On an acceptance page `l` switches the evidence between both lenses, Business and Technical.
 
 [`examples/acceptance/`](examples/acceptance) holds an acceptance page: `export.acceptance.json` and the page it renders, with nothing to decide: a cover row, then the cases in their rule sections (`node skills/team-view/render.js examples/acceptance/export.acceptance.json`).
 

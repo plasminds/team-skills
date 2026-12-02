@@ -1004,6 +1004,7 @@ const CHROME_TEXT = {
     'help.decide': 'Decide',
     'help.finish': 'Finish',
     'help.nav': 'Next / previous card (also <kbd>j</kbd> / <kbd>k</kbd>)',
+    'help.optStep': 'Next / previous option, the evidence pane follows; <kbd>Enter</kbd> chooses it. On a card without options: next / previous card',
     'help.nextOpen': 'Next card still to decide',
     'help.lens': 'Lens for both panes: both, biz only, tech only',
     'help.lensBT': 'Biz / tech lens (again for both)',
@@ -1028,6 +1029,7 @@ const CHROME_TEXT = {
     'legend.leaveNote': 'Leave the note',
     'legend.saved': 'Saved as you type',
     'legend.move': 'Move',
+    'legend.optStep': 'Options',
     'legend.enter': 'Choose focused',
     'legend.note': 'Note',
     'legend.lensBoth': 'Lens: both',
@@ -1071,7 +1073,6 @@ const CHROME_TEXT = {
     'story.hintMany': 'Press 1–{max} or click · the evidence pane follows the option', 'story.hintOne': 'Press 1 or click · the evidence pane follows the option',
     'story.inPane': 'in the pane', 'story.wholeQ': 'The whole question', 'story.kBreaks': 'Breaks under this option',
     'arg.none': 'No argument raised', 'ev.tradeoff': 'Trade-off', 'ev.acceptsRow': 'Accepts',
-    'help.evFor': 'The evidence pane: the previous / next option, without choosing it', 'legend.evFor': 'Evidence for',
     'help.evPane': 'The evidence pane: fold it to a rail, show it again', 'legend.evPane': 'Evidence pane', 'ev.close': 'Close the evidence pane', 'ev.open': 'Show the evidence pane  ( E )',
     'story.breaks': 'Breaks {id}: {text}',
     'story.breaksBadge': 'Breaks {id}',
@@ -1271,6 +1272,7 @@ const CHROME_TEXT = {
     'help.decide': 'Décider',
     'help.finish': 'Terminer',
     'help.nav': 'Carte suivante / précédente (aussi <kbd>j</kbd> / <kbd>k</kbd>)',
+    'help.optStep': 'Option suivante / précédente, le volet des preuves suit ; <kbd>Enter</kbd> la choisit. Sur une carte sans options : carte suivante / précédente',
     'help.nextOpen': 'Prochaine carte à décider',
     'help.lens': 'Lentille pour les deux volets : les deux, métier seul, technique seul',
     'help.lensBT': 'Lentille métier / technique (encore une fois pour les deux)',
@@ -1295,6 +1297,7 @@ const CHROME_TEXT = {
     'legend.leaveNote': 'Quitter la note',
     'legend.saved': 'Enregistré au fil de la frappe',
     'legend.move': 'Déplacer',
+    'legend.optStep': 'Options',
     'legend.enter': 'Choisir l\'option ciblée',
     'legend.note': 'Note',
     'legend.lensBoth': 'Lentille : les deux',
@@ -1338,7 +1341,6 @@ const CHROME_TEXT = {
     'story.hintMany': 'Touches 1–{max} ou clic · le volet suit l\'option', 'story.hintOne': 'Touche 1 ou clic · le volet suit l\'option',
     'story.inPane': 'dans le volet', 'story.wholeQ': 'Toute la question', 'story.kBreaks': 'Enfreinte par cette option',
     'arg.none': 'Aucun argument relevé', 'ev.tradeoff': 'Compromis', 'ev.acceptsRow': 'Accepte',
-    'help.evFor': 'Le volet des preuves : l\'option précédente / suivante, sans la choisir', 'legend.evFor': 'Preuves de',
     'help.evPane': 'Le volet des preuves : le replier en rail, le rouvrir', 'legend.evPane': 'Volet de preuves', 'ev.close': 'Fermer le volet des preuves', 'ev.open': 'Afficher le volet des preuves  ( E )',
     'story.breaks': 'Enfreint {id} : {text}',
     'story.breaksBadge': 'Enfreint {id}',
@@ -1504,7 +1506,7 @@ function makeL(lang) {
   // send, and it opens on the business lens. Self-contained, so tests load it with node:vm.
   function pageMode(kind) {
     if (kind !== 'acceptance') return { decide: true, lens: 'both', blocked: [] };
-    return { decide: false, lens: 'business', blocked: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Tab', 'Enter', 'u', 'r', 'n', 'a', 'c', 's', '[', ']'] };
+    return { decide: false, lens: 'business', blocked: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Tab', 'Enter', 'u', 'r', 'n', 'a', 'c', 's'] };
   }
   // The example ids the cases cite, and the examples of the list that no case cites (an observation, nothing to decide).
   function replayedIds(cases) {
@@ -2607,7 +2609,7 @@ function makeL(lang) {
       view.now = v;
     };
     if (own.length > 1) {
-      // The pane names the option it shows; ‹ › (or [ ]) step to another without choosing it. The option rows under the
+      // The pane names the option it shows; ‹ › (or ← →) step to another without choosing it. The option rows under the
       // card are the page's one list of options, so the pane does not list them again.
       var pick = el('div', 'optpick'), step = el('div', 'ostep'), oname = el('span', 'oname');
       var prev = el('button', 'oprev', '‹'), next = el('button', 'onext', '›');
@@ -3119,6 +3121,28 @@ function makeL(lang) {
   if (storyPage) order.push(RECAP);
   function visibleIds() { return order.filter(function (id) { return !rowOf(id).hidden; }); }
   // The evidence pane of a story card: [ and ] show the previous or next option's evidence, without picking it.
+  // ← → on a card with two options or more: the focus moves from option to option without picking one (Enter or Space
+  // picks it), and the evidence pane follows. The first press lands on the option the pane shows. A locked card's options
+  // take no focus: ← → step its pane only. Elsewhere, and on an acceptance page, ← → step through cards as ↑ ↓ do.
+  function optTargets(c) { return c.picks.length ? { bs: c.picks, rows: c.orows } : { bs: c.buttons, rows: c.buttons }; }
+  function browsable(c, moot) { return !!c && mode.decide && (moot ? c.view.picks.length > 1 && !c.noEv : optTargets(c).bs.length > 1); }
+  function stepOption(c, d, moot) {
+    if (moot) {
+      var pv = c.view.picks.map(function (p) { return p.value; }), at = Math.max(0, pv.indexOf(c.view.now));
+      c.view.shown = pv[Math.max(0, Math.min(pv.length - 1, at + d))]; c.view.draw(); return;
+    }
+    var t = optTargets(c), n = t.bs.length, ae = document.activeElement, i = -1;
+    t.rows.forEach(function (r, j) { if (ae && r.contains(ae)) i = j; });
+    if (i >= 0) i = Math.max(0, Math.min(n - 1, i + d));
+    else {
+      var vals = c.it.options.map(function (o) { return o.value; });
+      i = vals.indexOf(c.view.now != null ? c.view.now : choiceOf(cur));
+      if (i < 0) i = Math.max(0, c.it.options.map(function (o) { return !!o.recommended; }).indexOf(true));
+    }
+    t.bs[i].focus({ preventScroll: true }); keepInView(t.rows[i]);
+    var v = t.bs[i].dataset.value;
+    if (c.view.picks.some(function (p) { return p.value === v; })) { c.view.shown = v; c.view.draw(); }
+  }
   function stepPane(c, d) {
     var vals = c.view.picks.map(function (p) { return p.value; }), n = vals.length, i = vals.indexOf(c.view.now);
     c.view.shown = vals[((i < 0 ? 0 : i) + d + n) % n]; c.view.draw();
@@ -3153,12 +3177,12 @@ function makeL(lang) {
   var help = el('dialog', 'help');
   help.innerHTML = ['<h3>', L('help.title'), '</h3><table>'].join('') + [
     ['', L('help.move')],
-    ['<kbd>↓</kbd> <kbd>↑</kbd> &nbsp;<kbd>→</kbd> <kbd>←</kbd>', L('help.nav')],
+    mode.decide ? ['<kbd>↓</kbd> <kbd>↑</kbd>', L('help.nav')] : ['<kbd>↓</kbd> <kbd>↑</kbd> &nbsp;<kbd>→</kbd> <kbd>←</kbd>', L('help.nav')],
+    mode.decide ? ['<kbd>←</kbd> <kbd>→</kbd>', L('help.optStep')] : null,
     ['<kbd>u</kbd>', L('help.nextOpen')],
     ['<kbd>l</kbd>', L('help.lens')],
     ['<kbd>b</kbd> / <kbd>t</kbd>', L('help.lensBT')],
     ['<kbd>/</kbd>', L('help.search')],
-    ['<kbd>[</kbd> <kbd>]</kbd>', L('help.evFor')],
     ['<kbd>e</kbd>', L('help.evPane')],
     ['', L('help.decide')],
     ['<kbd>1</kbd> – <kbd>9</kbd>', L('help.choose')],
@@ -3207,7 +3231,8 @@ function makeL(lang) {
     var moot = c && mootBy(c.it, items, state);
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (mode.blocked.indexOf(k) >= 0) return; // a key this kind of page has no use for: the browser's own behaviour
-    if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'j') step(1);
+    if ((k === 'ArrowLeft' || k === 'ArrowRight') && browsable(c, moot)) stepOption(c, k === 'ArrowRight' ? 1 : -1, moot);
+    else if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'j') step(1);
     else if (k === 'ArrowUp' || k === 'ArrowLeft' || k === 'k') step(-1);
     else if (k === 'Tab' && c && !moot && (onOpt || ae === document.body)) {
       // Cycle the current card's options (its option rows' picks on a story page). The first Tab lands on the chosen option, else the recommended one.
@@ -3225,10 +3250,6 @@ function makeL(lang) {
     else if (k === 'Enter' && onOpt) return; // the focused option button handles Enter natively
     else if (k === 'u') nextOpen();
     else if (k === '/') { if (narrowQ.matches) setTab('list'); search.focus(); }
-    else if (k === '[' || k === ']') {
-      // The pane's picker (an acceptance page has none: these keys are blocked there).
-      if (c && c.view && c.view.picks.length && !c.noEv) stepPane(c, k === ']' ? 1 : -1); else return;
-    }
     else if (k === 'e') { if (!paintEv()) return; setEv(evMode === 'closed' ? 'open' : 'closed'); }
     else if (k === '?') help.showModal();
     else if (/^[1-9]$/.test(k) && c) { var o = c.it.options[Number(k) - 1]; if (o && !moot) choose(cur, o.value); else return; }
@@ -3433,11 +3454,11 @@ function makeL(lang) {
     }
     else {
       keys.push(['↑↓', L('legend.move')]);
+      if (browsable(c, c && mootBy(c.it, items, state))) keys.push(['←→', L('legend.optStep'), 'ctx']);
       // A story page: one entry for the option rows' picks, not each label (the option rows name them).
       var nopt = c && !mootBy(c.it, items, state) ? Math.min(c.it.options.length, 9) : 0;
       if (storyPage && nopt && !c.bare) keys.push([nopt > 1 ? '1–' + nopt : '1', L('story.choose'), 'ctx']);
       else if (nopt) c.it.options.forEach(function (o, i) { if (i < 9) keys.push([String(i + 1), o.label, 'ctx']); });
-      if (storyPage && c && c.view.picks.length) keys.push(['[ ]', L('legend.evFor')]);
       if (storyPage && cur && cards[cur] && !cards[cur].noEv) keys.push(['E', L('legend.evPane')]);
       // Keyboard focus only: on a click, an extra key could wrap the legend to a new line between mousedown and mouseup,
       // move the option away from the pointer, and lose the click.

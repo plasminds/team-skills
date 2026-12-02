@@ -107,7 +107,9 @@ function fakeDom(html) {
       removeChild(c) { t.children = t.children.filter(x => x !== c); c.parentNode = null; return c; },
       addEventListener(type, f) { (t.listeners[type] = t.listeners[type] || []).push(f); },
       setAttribute(k, v) { t.attrs[k] = String(v); }, getAttribute: k => (k in t.attrs ? t.attrs[k] : null), removeAttribute(k) { delete t.attrs[k]; }, hasAttribute: k => k in t.attrs,
-      querySelector: () => node('div'), querySelectorAll: sel => query(p, sel), closest: sel => closestOf(p, sel), contains: () => false
+      querySelector: () => node('div'), querySelectorAll: sel => query(p, sel), closest: sel => closestOf(p, sel),
+      contains(o) { for (let n = o; n; n = n.parentNode) if (n === p) return true; return false; },
+      getBoundingClientRect: () => ({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 })
     };
     // A failing assert prints both values with util.inspect (customInspect off, getters on, depth 1000): walking a node's
     // links reaches the whole page by every path (parent, children, siblings), which grows exponentially and exhausts

@@ -13,7 +13,7 @@ test('pageMode: an acceptance page decides nothing and opens on the business len
   const a = pageMode('acceptance');
   assert.strictEqual(a.decide, false);
   assert.strictEqual(a.lens, 'business');
-  ['1', '9', 'Tab', 'Enter', 'u', 'r', 'n', 'a', 'c', 's', '[', ']'].forEach(k => assert.ok(a.blocked.includes(k), k + ' should do nothing'));
+  ['1', '9', 'Tab', 'Enter', 'u', 'r', 'n', 'a', 'c', 's'].forEach(k => assert.ok(a.blocked.includes(k), k + ' should do nothing'));
   ['l', 'b', 't', 'e', 'd', '/', '?', 'ArrowDown'].forEach(k => assert.ok(!a.blocked.includes(k), k + ' should still work'));
   ['review', 'refactor', 'debate', 'plan', 'kickoff', 'decision', undefined].forEach(k => {
     assert.deepStrictEqual(JSON.parse(JSON.stringify(pageMode(k))), { decide: true, lens: 'both', blocked: [] });

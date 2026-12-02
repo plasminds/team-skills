@@ -2,6 +2,11 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.39.0 — 2026-12-03
+
+- **`←` `→` move between a card's options.** The focus moves without choosing, the evidence pane follows, and `Enter` chooses. On a locked card they step the pane only; on a card without options they still change card. `↑` `↓` always change card.
+- **`[` `]` are gone.** `←` `→` do what they did; the pane's ‹ › buttons stay.
+
 ## 0.38.2 — 2026-12-03
 
 - **Option rows keep their height in the scrolling list.** A two-line option no longer spills over the next one.

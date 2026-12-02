@@ -310,7 +310,7 @@ test('the theme toggle leads the actions and d toggles it', () => {
 const chromeRegion = html => /\/\*CHROME-START\*\/([\s\S]*?)\/\*CHROME-END\*\//.exec(html)[1];
 const loadChrome = () => vm.runInNewContext(chromeRegion(composedTemplate()) + '\n({ CHROME_TEXT: CHROME_TEXT, makeL: makeL })');
 // Strings the same in both languages on purpose.
-const SAME_IN_BOTH = ['title.suffix', 'opt.ok', 'section.tensions', 'lens.count', 'card.vote', 'card.note', 'card.kindTension', 'ev.option', 'row.titleChosen', 'share.withLabel', 'legend.note', 'tag.tests', 'tag.types', 'tag.performance', 'tag.conventions', 'story.colQuestion'];
+const SAME_IN_BOTH = ['title.suffix', 'opt.ok', 'section.tensions', 'lens.count', 'card.vote', 'card.note', 'card.kindTension', 'ev.option', 'row.titleChosen', 'share.withLabel', 'legend.note', 'legend.optStep', 'tag.tests', 'tag.types', 'tag.performance', 'tag.conventions', 'story.colQuestion'];
 // Computed lookups go through fixed lists: the gate kinds the top bar names.
 const kinds = ['debate', 'plan', 'refactor', 'review', 'kickoff', 'decision', 'acceptance'];
 // The template's REVIEW_TAGS list and the chrome key each tag looks up (error-handling → tag.errorHandling).

@@ -735,25 +735,28 @@ test('A6: the picker lists every option, the negative one too, and shows another
   assert.deepStrictEqual(shownSecs(dom, 'D2'), ['Three columns'], 'a new pick brings the pane to it');
 });
 
-test('A6: [ and ] move the picker, wrapping, without picking; e folds the pane and not the picker; on a context row [ and ] are not taken', async () => {
+test('A6: ← → move the focus and the pane from option to option, stopping at the ends, without picking; e folds the pane and not the picker; [ and ] are not taken', async () => {
   const dom = await cardPage('#d-D2');
-  const side = dom.body.className;
+  const side = dom.body.className, picks = q(dom.document.getElementById('d-D2'), '.opick');
   assert.deepStrictEqual(shownSecs(dom, 'D2'), ['Two columns']);
-  assert.ok(dom.press(']').defaultPrevented);
+  assert.ok(dom.press('ArrowRight').defaultPrevented);
+  assert.strictEqual(dom.document.activeElement, picks[1], 'the first press lands on the option the pane shows');
+  assert.deepStrictEqual(shownSecs(dom, 'D2'), ['Two columns']);
+  dom.press('ArrowRight');
+  assert.strictEqual(dom.document.activeElement, picks[2]);
   assert.deepStrictEqual(shownSecs(dom, 'D2'), ['Three columns']);
-  dom.press(']');
+  dom.press('ArrowRight'); dom.press('ArrowRight'); dom.press('ArrowRight');
+  assert.strictEqual(dom.document.activeElement, picks[4]);
+  assert.deepStrictEqual(shownSecs(dom, 'D2'), ['Keep it as is'], 'stops at the last option');
+  dom.press('ArrowLeft');
   assert.deepStrictEqual(shownSecs(dom, 'D2'), ['Free']);
-  dom.press('[');
-  assert.deepStrictEqual(shownSecs(dom, 'D2'), ['Three columns']);
-  dom.press('['); dom.press('['); dom.press('[');
-  assert.deepStrictEqual(shownSecs(dom, 'D2'), ['Keep it as is'], 'wraps');
-  q(dom.document.getElementById('d-D2'), '.opick').forEach(b => assert.strictEqual(b.getAttribute('aria-pressed'), 'false'));
-  assert.strictEqual(dom.body.className, side, '[ does not fold the list on a debate page');
+  picks.forEach(b => assert.strictEqual(b.getAttribute('aria-pressed'), 'false'));
+  assert.strictEqual(dom.body.className, side, '← does not fold the list on a debate page');
   const e = dom.press('e');
   assert.ok(e.defaultPrevented, 'e folds the pane (A6 amended)');
-  assert.deepStrictEqual(shownSecs(dom, 'D2'), ['Keep it as is'], 'e leaves the picker alone');
-  const dom2 = await cardPage('#d-COVER');
-  assert.ok(!dom2.press(']').defaultPrevented);
+  assert.deepStrictEqual(shownSecs(dom, 'D2'), ['Free'], 'e leaves the picker alone');
+  assert.ok(!dom.press(']').defaultPrevented && !dom.press('[').defaultPrevented, '[ ] are no longer keys');
+  assert.deepStrictEqual(shownSecs(dom, 'D2'), ['Free']);
 });
 
 test('A6: for and against sit in the shown option\'s section, two columns, "No argument raised" on an empty side; the card holds none', async () => {
@@ -814,14 +817,16 @@ test('A6: "The whole question" follows the shown option\'s part: the options com
   assert.deepStrictEqual(q(secsOf(dom6, 'Q6')[1], '.mv').map(textOf), ['8'], 'the shown option\'s own number in its section');
 });
 
-test('A6: no tiles, no columns, no Evidence buttons; the help panel and the keys bar name [ ] and e', async () => {
+test('A6: no tiles, no columns, no Evidence buttons; the help panel and the keys bar name ← → and e, not [ ]', async () => {
   const dom = await cardPage('#d-D1');
   ['tile', 'tiles', 'tcols', 'tevb', 'gevb', 'tmore', 'tpick', 'sread', 'shint', 'tmoot'].forEach(k => assert.strictEqual(q(dom.document, '.' + k).length, 0, k));
   const help = one(dom.body, '.help');
-  assert.ok(help.innerHTML.includes('<kbd>[</kbd> <kbd>]</kbd>'));
+  assert.ok(help.innerHTML.includes('<kbd>←</kbd> <kbd>→</kbd>'));
+  assert.ok(!help.innerHTML.includes('<kbd>[</kbd>'));
   assert.ok(help.innerHTML.includes('<kbd>e</kbd>'));
   const spans = dom.document.getElementById('legend').children.map(textOf);
-  assert.ok(spans.includes('[ ]Evidence for'), spans.join('|'));
+  assert.ok(spans.includes('←→Options'), spans.join('|'));
+  assert.ok(!spans.includes('[ ]Evidence for'), spans.join('|'));
   assert.ok(spans.includes('EEvidence pane'), spans.join('|'));
 });
 
@@ -1333,13 +1338,15 @@ test('the phone grid override, the 44px picker segments and the recommended row\
   assert.match(css, /\.story-page \.otags \.rectag \{ margin: 0; \}/);
 });
 
-test('A9: [ and ] on a refactor page step the pane\'s option, as on a debate page; the list does not fold', async () => {
+test('A9: ← → on a refactor page step the pane\'s option, as on a debate page; the list does not fold', async () => {
   const two = [{ value: 'a', label: 'Inline', recommended: true, accepts: 'A longer file', brief: 'Inline it.', tradeoff: { tech: 'One file less' } }, { value: 'b', label: 'Extract', brief: 'Extract it.', tradeoff: { tech: 'One more file' } }];
   const dom = await boot(htmlOf({ kind: 'refactor', title: 'R', lang: 'en', decisions: [{ id: 'S1', title: 'Do it', options: two }] }), '#d-S1');
   assert.deepStrictEqual(shownSecs(dom, 'S1'), ['Inline']);
-  assert.ok(dom.press(']').defaultPrevented);
+  assert.ok(dom.press('ArrowRight').defaultPrevented);
+  assert.deepStrictEqual(shownSecs(dom, 'S1'), ['Inline'], 'the first press lands on the shown option');
+  dom.press('ArrowRight');
   assert.deepStrictEqual(shownSecs(dom, 'S1'), ['Extract']);
-  assert.ok(dom.press('[').defaultPrevented);
+  assert.ok(dom.press('ArrowLeft').defaultPrevented);
   assert.deepStrictEqual(shownSecs(dom, 'S1'), ['Inline']);
   assert.ok(!dom.body.classList.contains('side-rail'), 'the list keeps its width');
 });
@@ -1758,9 +1765,9 @@ test('the pane names the option it shows; ‹ › step through the options witho
   const n = cardGate().decisions[0].options.length;
   for (let i = 1; i < n; i++) stepBtn(dom, 'D1', 1).click();
   assert.strictEqual(paneName(dom, 'D1'), first, 'wraps');
-  dom.press(']');
+  dom.press('ArrowRight'); dom.press('ArrowRight');
   stepBtn(dom, 'D1', -1).click();
-  assert.strictEqual(paneName(dom, 'D1'), first, '] and ‹ agree');
+  assert.strictEqual(paneName(dom, 'D1'), first, '→ and ‹ agree');
 });
 
 test('the shown option reads as mine once chosen', async () => {
@@ -1780,6 +1787,23 @@ test('a moot card still previews its options', async () => {
   const before = paneName(dom, 'D3');
   stepBtn(dom, 'D3', 1).click();
   assert.notStrictEqual(paneName(dom, 'D3'), before);
+});
+
+test('← → on a moot card step its pane only: no focus on its disabled options, no step to another card', async () => {
+  const g = domGate(STORY3);
+  g.decisions[2].options.forEach(o => { o.accepts = 'it costs ' + o.value; });
+  const dom = await boot(htmlOf(g), '#d-D2');
+  dom.press('2');
+  dom.press('j');
+  const d3 = dom.document.getElementById('d-D3');
+  assert.strictEqual(d3.dataset.state, 'moot');
+  const before = paneName(dom, 'D3');
+  assert.ok(dom.press('ArrowRight').defaultPrevented);
+  assert.notStrictEqual(paneName(dom, 'D3'), before, '→ shows the next option');
+  assert.ok(d3.classList.contains('current'), 'the card stays current');
+  assert.ok(!q(d3, '.opick').includes(dom.document.activeElement), 'no disabled option takes the focus');
+  dom.press('ArrowLeft');
+  assert.strictEqual(paneName(dom, 'D3'), before, '← comes back');
 });
 
 test('the stepper is labelled in both languages', () => {
