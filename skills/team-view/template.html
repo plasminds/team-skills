@@ -1067,6 +1067,21 @@ var viewTheme = (function () {
   // tag on the reviewer's suggestion, as optionButtons), a Breaks badge per broken constraint (its text in a tooltip on
   // hover and focus) and a mark on the option the evidence pane shows. A click anywhere on the row, or its number, picks
   // it. out.cycle: the picks and badges in DOM order, for Tab.
+  // The decide bar's options scroll past a capped height: scroll the box just enough to show one row, never the page.
+  function keepInView(row) {
+    var box = row.parentNode, b = box.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (!b.height) return;
+    if (r.top < b.top) box.scrollTop += r.top - b.top - 4;
+    else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 4;
+  }
+  // A Breaks badge's tooltip in the scrolling option rows is fixed to the viewport, so the box does not clip it:
+  // above the badge, its right edge on the badge's, below it when there is no room above.
+  function placeTip(badge, tip) {
+    var r = badge.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var top = r.top - 4 - h; if (top < 8) top = r.bottom + 4;
+    tip.style.top = top + 'px';
+    tip.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
+  }
   function optionRows(it, sv) {
     var out = { group: el('div', 'orows'), picks: [], rows: [], marks: [], cycle: [] }, sugV = reviewShare ? reviewerSuggests(data, it) : null;
     out.group.setAttribute('role', 'group'); out.group.setAttribute('aria-label', L('card.decisionFor', { id: it.id }));
@@ -1093,6 +1108,8 @@ var viewTheme = (function () {
         inline(tip, L('story.breaks', { id: b.id, text: b.text }));
         bg.setAttribute('tabindex', '0'); bg.setAttribute('aria-describedby', tip.id);
         bg.appendChild(icon('lock')); bg.appendChild(el('span', 'tbl', L('story.breaksBadge', { id: b.id })));
+        var place = function () { placeTip(bg, tip); };
+        bg.addEventListener('mouseenter', place); bg.addEventListener('focus', place);
         bw.appendChild(bg); bw.appendChild(tip); tags.appendChild(bw); out.cycle.push(bg);
       });
       var mk = el('span', 'oshown', L('story.inPane')); mk.hidden = true; tags.appendChild(mk);
@@ -1268,9 +1285,11 @@ var viewTheme = (function () {
       own.forEach(function (o) { osecs.appendChild(variant(null, o.value, optionSection(it, o, dlens))); });
       top.appendChild(osecs);
     }
-    // The option rows mark the option the pane shows.
+    // The option rows mark the option the pane shows, and scroll to it when it changes ([ and ] step through them).
+    var lastShown;
     if (story) view.draws.push(function (v) {
       story.marks.forEach(function (m, i) { var on = sv.rows[i].o.value === v; m.hidden = !on; story.rows[i].classList.toggle('shown', on); });
+      if (v !== lastShown) { lastShown = v; story.rows.forEach(function (r, i) { if (sv.rows[i].o.value === v) keepInView(r); }); }
     });
     // A card with option rows: each constraint's status under the shown option (holds or breaks), drawn by the
     // view; otherwise under the current choice, drawn by render().
@@ -1757,6 +1776,8 @@ var viewTheme = (function () {
       });
       c.trows.forEach(function (r) { r.tr.classList.toggle('chosen', r.value === v); r.mine.hidden = r.value !== v; });
       // A new choice brings the option's own evidence back to it.
+      // The option buttons scroll to a new choice made by its number key (option rows follow the pane, in its draw).
+      if (c.view.choice !== v && !c.orows.length) c.buttons.forEach(function (b) { if (b.dataset.value === v) keepInView(b); });
       if (c.view.choice !== v) { c.view.choice = v; c.view.shown = null; }
       c.view.draw();
       // A constraint holds until the current choice lifts it.

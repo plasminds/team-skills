@@ -289,6 +289,9 @@ svg.ic { width: 16px; height: 16px; flex: none; display: block; }
 .dh h3 { flex: none; margin: 0; padding-top: 8px; font-size: 15px; font-weight: 650; line-height: 22px; }
 .dh .notewrap { flex: 1 1 auto; min-width: 0; }
 .options { display: flex; flex-wrap: wrap; gap: 10px; }
+/* The decide bar's options stop at about four and a half rows, then scroll: the half row says there are more, and the
+   card above keeps its height. The 2px padding keeps the chosen ring and the focus outline inside the box's clip. */
+.c-decide .options, .c-decide .orows { max-height: min(18.5rem, 40vh); overflow-y: auto; overscroll-behavior: contain; padding: 2px; margin: -2px; }
 .opt { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px 6px 8px; font-size: 15px; font-weight: 550; color: var(--ink); text-align: left;
   background: var(--panel); border: 1px solid var(--line); border-radius: 11px; transition: background-color .2s ease-out, border-color .2s ease-out; }
 .opt:hover { background: var(--raised); }
@@ -566,6 +569,8 @@ dialog.zoom p:empty { display: none; }
   .dh .notewrap { order: 1; margin-top: 10px; }
   .opt { flex: 1 1 auto; min-height: 44px; padding-right: 10px; }
   .options { gap: 8px; }
+  /* The card scrolls as one on a phone: no second scroll box inside it. */
+  .c-decide .options, .c-decide .orows { max-height: none; overflow: visible; }
   /* The recap: each row a stacked block, question then Recommended then Choice */
   .recap, .recap tbody, .recap tr, .recap td { display: block; }
   .recap thead { display: none; }
@@ -684,6 +689,8 @@ dialog.zoom p:empty { display: none; }
 .story-page .ttip { position: absolute; bottom: calc(100% + 4px); right: 0; z-index: 5; width: max-content; max-width: min(46ch, 70vw); padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: var(--pane-lift); font-size: 14.5px; font-weight: 400; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; visibility: hidden; opacity: 0; pointer-events: none; }
 .story-page .tbreak:hover + .ttip, .story-page .tbreak:focus + .ttip, .story-page .tkeep:hover + .ttip, .story-page .tkeep:focus + .ttip { visibility: visible; opacity: 1; }
 .story-page .kheld .ttip { right: auto; left: 0; }
+/* In the scrolling option rows, fixed to the viewport so the box does not clip it; placeTip() sets top and left. */
+.story-page .orows .ttip { position: fixed; bottom: auto; right: auto; }
 .story-page .tkeep { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; font: 600 12.5px var(--mono); color: var(--ink-2); background: var(--raised); box-shadow: inset 0 0 0 1px var(--edge); cursor: help; }
 .story-page .tkeep:focus-visible { outline: 2px solid var(--ink-3); outline-offset: 2px; }
 /* The pane: the picker heads it, one segment per option (its number and label, cut to fit); the chosen option's segment
@@ -770,7 +777,8 @@ dialog.zoom p:empty { display: none; }
   .panes { display: block; padding: 0; }
   .card, .card.current { display: block; break-inside: avoid; margin-bottom: 16px; }
   .panel { display: block; box-shadow: none; overflow: visible; margin-bottom: 8px; }
-  .scroll { overflow: visible; }
+  .scroll, .c-decide .options, .c-decide .orows { overflow: visible; }
+  .c-decide .options, .c-decide .orows { max-height: none; }
 }
 
 /* A debate page's list has two states: open, or a 52px rail of marks with each id under its mark (the human, 2026-11-11).
@@ -2408,6 +2416,21 @@ function makeL(lang) {
   // tag on the reviewer's suggestion, as optionButtons), a Breaks badge per broken constraint (its text in a tooltip on
   // hover and focus) and a mark on the option the evidence pane shows. A click anywhere on the row, or its number, picks
   // it. out.cycle: the picks and badges in DOM order, for Tab.
+  // The decide bar's options scroll past a capped height: scroll the box just enough to show one row, never the page.
+  function keepInView(row) {
+    var box = row.parentNode, b = box.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (!b.height) return;
+    if (r.top < b.top) box.scrollTop += r.top - b.top - 4;
+    else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 4;
+  }
+  // A Breaks badge's tooltip in the scrolling option rows is fixed to the viewport, so the box does not clip it:
+  // above the badge, its right edge on the badge's, below it when there is no room above.
+  function placeTip(badge, tip) {
+    var r = badge.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var top = r.top - 4 - h; if (top < 8) top = r.bottom + 4;
+    tip.style.top = top + 'px';
+    tip.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
+  }
   function optionRows(it, sv) {
     var out = { group: el('div', 'orows'), picks: [], rows: [], marks: [], cycle: [] }, sugV = reviewShare ? reviewerSuggests(data, it) : null;
     out.group.setAttribute('role', 'group'); out.group.setAttribute('aria-label', L('card.decisionFor', { id: it.id }));
@@ -2434,6 +2457,8 @@ function makeL(lang) {
         inline(tip, L('story.breaks', { id: b.id, text: b.text }));
         bg.setAttribute('tabindex', '0'); bg.setAttribute('aria-describedby', tip.id);
         bg.appendChild(icon('lock')); bg.appendChild(el('span', 'tbl', L('story.breaksBadge', { id: b.id })));
+        var place = function () { placeTip(bg, tip); };
+        bg.addEventListener('mouseenter', place); bg.addEventListener('focus', place);
         bw.appendChild(bg); bw.appendChild(tip); tags.appendChild(bw); out.cycle.push(bg);
       });
       var mk = el('span', 'oshown', L('story.inPane')); mk.hidden = true; tags.appendChild(mk);
@@ -2609,9 +2634,11 @@ function makeL(lang) {
       own.forEach(function (o) { osecs.appendChild(variant(null, o.value, optionSection(it, o, dlens))); });
       top.appendChild(osecs);
     }
-    // The option rows mark the option the pane shows.
+    // The option rows mark the option the pane shows, and scroll to it when it changes ([ and ] step through them).
+    var lastShown;
     if (story) view.draws.push(function (v) {
       story.marks.forEach(function (m, i) { var on = sv.rows[i].o.value === v; m.hidden = !on; story.rows[i].classList.toggle('shown', on); });
+      if (v !== lastShown) { lastShown = v; story.rows.forEach(function (r, i) { if (sv.rows[i].o.value === v) keepInView(r); }); }
     });
     // A card with option rows: each constraint's status under the shown option (holds or breaks), drawn by the
     // view; otherwise under the current choice, drawn by render().
@@ -3354,6 +3381,8 @@ function makeL(lang) {
       });
       c.trows.forEach(function (r) { r.tr.classList.toggle('chosen', r.value === v); r.mine.hidden = r.value !== v; });
       // A new choice brings the option's own evidence back to it.
+      // The option buttons scroll to a new choice made by its number key (option rows follow the pane, in its draw).
+      if (c.view.choice !== v && !c.orows.length) c.buttons.forEach(function (b) { if (b.dataset.value === v) keepInView(b); });
       if (c.view.choice !== v) { c.view.choice = v; c.view.shown = null; }
       c.view.draw();
       // A constraint holds until the current choice lifts it.

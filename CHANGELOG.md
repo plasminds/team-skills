@@ -2,6 +2,10 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.38.1 — 2026-12-03
+
+- **The options scroll past about four and a half rows.** A card with many options keeps its height; the list scrolls, follows the option a key picks or the pane shows, and a Breaks tooltip is no longer cut off. No cap on a phone or in print.
+
 ## 0.38.0 — 2026-12-01
 
 - **A shared review can be published at once.** The Share dialog asks how a review goes out: pending (the default), published as a comment, or published requesting changes. GitHub publishes in the posting call (`--submit=`); GitLab publishes its draft notes with `bulk_publish`. Approve stays a manual click.
