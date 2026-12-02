@@ -2,6 +2,10 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.38.2 — 2026-12-03
+
+- **Option rows keep their height in the scrolling list.** A two-line option no longer spills over the next one.
+
 ## 0.38.1 — 2026-12-03
 
 - **The options scroll past about four and a half rows.** A card with many options keeps its height; the list scrolls, follows the option a key picks or the pane shows, and a Breaks tooltip is no longer cut off. No cap on a phone or in print.

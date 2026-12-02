@@ -292,6 +292,8 @@ svg.ic { width: 16px; height: 16px; flex: none; display: block; }
 /* The decide bar's options stop at about four and a half rows, then scroll: the half row says there are more, and the
    card above keeps its height. The 2px padding keeps the chosen ring and the focus outline inside the box's clip. */
 .c-decide .options, .c-decide .orows { max-height: min(18.5rem, 40vh); overflow-y: auto; overscroll-behavior: contain; padding: 2px; margin: -2px; }
+/* A row keeps its height in the capped column: shrunk to fit, its second line would spill over the next row. */
+.c-decide .orows > .orow { flex: none; }
 .opt { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px 6px 8px; font-size: 15px; font-weight: 550; color: var(--ink); text-align: left;
   background: var(--panel); border: 1px solid var(--line); border-radius: 11px; transition: background-color .2s ease-out, border-color .2s ease-out; }
 .opt:hover { background: var(--raised); }
