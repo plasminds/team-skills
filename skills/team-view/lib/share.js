@@ -29,6 +29,8 @@ function readPreset(file, items, errors) {
   const out = {};
   fs.readFileSync(file, 'utf8').split(/\r?\n/).slice(1).forEach(line => {
     if (/^(as|via|submit|to): /.test(line)) return; // what the reader gets, how and where it goes, not a choice
+    const pn = line.match(/^page note: (.*)$/);
+    if (pn) { if (pn[1].trim()) out._page = { note: pn[1] }; return; } // the Whole page row: no item behind it
     // "(lifts K2)" after the value: that option breaks a constraint; the page knows it from the option itself.
     const m = line.match(/^(\S+) = (.*?)(?: \(lifts [^)]*\))?(?: \| note: (.*))?$/);
     if (!m) return; // the "record:" line, blank lines

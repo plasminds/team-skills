@@ -2,6 +2,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const { composeTemplate } = require('../../skills/team-view/lib/compose');
 
@@ -187,6 +188,19 @@ function fakeDom(html) {
   return { ctx, ids, body, store, press, document, replaced, roots: () => [body, layout, ...qs.values(), ...ids.values()] };
 }
 
+// Boots a rendered page in fakeDom: its scripts run in a vm context; the clipboard writes land in dom.copied.
+async function boot(html, hash, setup) {
+  const dom = fakeDom(html);
+  dom.ctx.location.hash = hash || '';
+  if (setup) setup(dom);
+  dom.copied = [];
+  dom.ctx.navigator.clipboard.writeText = t => { dom.copied.push(t); return Promise.resolve(); };
+  vm.createContext(dom.ctx);
+  [...html.matchAll(/<script(?![^>]*application\/json)[^>]*>([\s\S]*?)<\/script>/g)].forEach(m => vm.runInContext(m[1], dom.ctx));
+  for (let i = 0; i < 6; i++) await new Promise(resolve => setImmediate(resolve));
+  return dom;
+}
+
 // A deciding gate's cover: one context row (spike §4) holding the page's why and facts.
 function cover(facts, extra) {
   return { context: [Object.assign({ id: 'I0', title: 'Cover', facts }, extra)] };
@@ -202,7 +216,7 @@ function argued(item) {
   return { ...rest, options: [approve, { value: 'decline', label: 'Decline', negative: true, recommended: recommended === 'decline' }] };
 }
 
-module.exports = { tmpDir, argued, cover, fakeDom, composedTemplate, RENDER, shareGate, writeGate, render, pageData, TINY_PNG, acceptanceGate, writeAcceptance };
+module.exports = { boot, tmpDir, argued, cover, fakeDom, composedTemplate, RENDER, shareGate, writeGate, render, pageData, TINY_PNG, acceptanceGate, writeAcceptance };
 
 // The DOM a fakeDom page built, as text: one line per element (tag, id, sorted classes, attributes, dataset, style keys,
 // other own primitive properties, own text), children indented by two spaces. script and style subtrees are skipped.

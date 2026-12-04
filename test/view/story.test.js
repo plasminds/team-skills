@@ -134,7 +134,7 @@ test('a card the story leaves out gets a warning, exit code unchanged', () => {
 
 // The story on the page (C3, C4, A2): a DOM run of the composed page, fakeDom from helpers.js.
 const vm = require('node:vm');
-const { fakeDom, composedTemplate } = require('./helpers');
+const { fakeDom, composedTemplate, boot } = require('./helpers');
 
 const K2 = { id: 'K2', lens: 'tech', text: 'No new database in production', source: 'CLAUDE.md:12', status: 'confirmed' };
 // D1 has a recommended option and one that breaks K2; D3 hangs on D2 and is moot once D2 is "b".
@@ -161,17 +161,6 @@ function htmlOf(gate) {
   const r = render(f);
   assert.strictEqual(r.code, 0, r.stderr);
   return fs.readFileSync(f.replace(/\.gate\.json$/, '.html'), 'utf8');
-}
-async function boot(html, hash, setup) {
-  const dom = fakeDom(html);
-  dom.ctx.location.hash = hash || '';
-  if (setup) setup(dom);
-  dom.copied = [];
-  dom.ctx.navigator.clipboard.writeText = t => { dom.copied.push(t); return Promise.resolve(); };
-  vm.createContext(dom.ctx);
-  [...html.matchAll(/<script(?![^>]*application\/json)[^>]*>([\s\S]*?)<\/script>/g)].forEach(m => vm.runInContext(m[1], dom.ctx));
-  for (let i = 0; i < 6; i++) await new Promise(resolve => setImmediate(resolve));
-  return dom;
 }
 const textOf = n => (n.textContent || '') + (n.children || []).map(textOf).join('');
 const at = dom => { const r = dom.replaced[dom.replaced.length - 1]; return r && r[2]; };
@@ -230,7 +219,7 @@ function deckGate(overrides) {
     decisions: ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6'].map(id => Object.assign({ id, title: 'Question ' + id }, opts2(id === 'Q5' ? { after: ['Q3'] } : {})))
   }, overrides || {});
 }
-const DECK = ['COVER', 'CTXA', 'CTXB', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', '_recap'];
+const DECK = ['COVER', 'CTXA', 'CTXB', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', '_recap', '_page'];
 
 test('D1-1: a debate page opens on its cover; the list reads cover, context rows, Q1-Q6, then the recap', async () => {
   const dom = await boot(htmlOf(deckGate()));
@@ -253,7 +242,7 @@ test('D1-2: a council gate with a cover and no story opens on its cover, no summ
   const dom = await boot(htmlOf(domGate(null, { kind: 'council' })));
   assert.strictEqual(at(dom), '#d-I0');
   assert.ok(!dom.ids.has('r-_summary') && !dom.ids.has('d-_summary'));
-  assert.deepStrictEqual(rowIds(dom), ['I0', 'D1', 'D2', 'D3', '_recap']);
+  assert.deepStrictEqual(rowIds(dom), ['I0', 'D1', 'D2', 'D3', '_recap', '_page']);
   dom.press('z');
   assert.strictEqual(at(dom), '#d-I0', 'z does nothing on a deciding page');
 });
@@ -278,11 +267,12 @@ test('ST5-1: the list and j/k follow the story order, the recap last', async () 
   gate.decisions = gate.decisions.filter(d => d.id !== 'D3');
   gate.tensions[0].id = 'T1';
   const dom = await boot(htmlOf(gate));
-  assert.deepStrictEqual(rowIds(dom), ['C1', 'D1', 'T1', 'D2', '_recap']);
+  assert.deepStrictEqual(rowIds(dom), ['C1', 'D1', 'T1', 'D2', '_recap', '_page']);
   assert.strictEqual(at(dom), '#d-C1');
   const seen = [];
-  for (let i = 0; i < 4; i++) { dom.press('j'); seen.push(at(dom)); }
-  assert.deepStrictEqual(seen, ['#d-D1', '#d-T1', '#d-D2', '#d-_recap']);
+  for (let i = 0; i < 5; i++) { dom.press('j'); seen.push(at(dom)); }
+  assert.deepStrictEqual(seen, ['#d-D1', '#d-T1', '#d-D2', '#d-_recap', '#d-_page']);
+  dom.press('k');
   dom.press('k');
   assert.strictEqual(at(dom), '#d-D2');
 });
@@ -292,7 +282,7 @@ test('ST5-2: cards of different groups placed together keep the story order, und
   gate.decisions[0].group = 'Build';
   gate.decisions[1].group = 'Place';
   const dom = await boot(htmlOf(gate));
-  assert.deepStrictEqual(rowIds(dom), ['D2', 'D3', 'D1', '_recap']);
+  assert.deepStrictEqual(rowIds(dom), ['D2', 'D3', 'D1', '_recap', '_page']);
   assert.strictEqual(dom.document.querySelectorAll('.sec').length, 0);
 });
 
@@ -301,7 +291,7 @@ test('ST5-3: a minor card refining a story card has one row, nested under its ro
   gate.decisions.push({ id: 'M1', title: 'Name it?', minor: true, default: 'a', on: { id: 'D2' }, options: [{ value: 'a', label: 'A', recommended: true }, { value: 'b', label: 'B' }, { value: 'none', label: 'Neither', negative: true }] });
   gate.decisions.push({ id: 'M2', title: 'Colour?', minor: true, default: 'a', options: [{ value: 'a', label: 'A', recommended: true }, { value: 'b', label: 'B' }, { value: 'none', label: 'Neither', negative: true }] });
   const dom = await boot(htmlOf(gate), '#d-D3');
-  assert.deepStrictEqual(rowIds(dom), ['D1', 'D2', 'D3', 'M1', 'M2', '_recap']);
+  assert.deepStrictEqual(rowIds(dom), ['D1', 'D2', 'D3', 'M1', 'M2', '_recap', '_page']);
   assert.strictEqual(nodeX(dom, 'M1'), nodeX(dom, 'D3'), 'M1 sits at its root\'s refinement depth');
   assert.ok(nodeX(dom, 'M1') > nodeX(dom, 'D2'));
   assert.deepStrictEqual(dom.document.querySelectorAll('.gname').map(textOf), ['Minor items']);
@@ -312,7 +302,7 @@ test('ST5-3: a minor card refining a story card has one row, nested under its ro
 
 test('K12 on the page: a refinement hangs under its parent on a solid rail; a needing card is not nested and reads "needs"', async () => {
   const dom = await boot(htmlOf(deckGate({ decisions: deckGate().decisions.concat([Object.assign({ id: 'Q7', title: 'Refines Q2', on: { id: 'Q2' } }, opts2())]) })));
-  assert.deepStrictEqual(rowIds(dom), ['COVER', 'CTXA', 'CTXB', 'Q1', 'Q2', 'Q7', 'Q3', 'Q4', 'Q5', 'Q6', '_recap']);
+  assert.deepStrictEqual(rowIds(dom), ['COVER', 'CTXA', 'CTXB', 'Q1', 'Q2', 'Q7', 'Q3', 'Q4', 'Q5', 'Q6', '_recap', '_page']);
   const row = id => dom.document.getElementById('r-' + id);
   const rails = id => row(id).children[0].innerHTML;
   assert.ok(/class="rh[" ]/.test(rails('Q7')) && !rails('Q7').includes('rh after'), rails('Q7'));
@@ -1473,10 +1463,10 @@ test('A9 list: a plan page starts with its context row, then the story order, th
       Object.assign({ id: 'D3', title: 'Third' }, twoOpts())
     ]
   }), '#d-D3');
-  assert.deepStrictEqual(listIds(dom), ['C1', 'D3', 'D1', 'D2', '_recap'], 'no summary row on a plan page');
+  assert.deepStrictEqual(listIds(dom), ['C1', 'D3', 'D1', 'D2', '_recap', '_page'], 'no summary row on a plan page');
   assert.ok(dom.body.classList.contains('story-page'));
   assert.strictEqual(q(dom.document, 'button[aria-label="Hide the list"]').length, 0, 'two list states only');
-  assert.strictEqual(listIds(dom).slice(-1)[0], '_recap');
+  assert.deepStrictEqual(listIds(dom).slice(-2), ['_recap', '_page']);
 });
 
 test('A9 list: a review page without "story" keeps its gate order, and has the recap row', async () => {
@@ -1484,7 +1474,7 @@ test('A9 list: a review page without "story" keeps its gate order, and has the r
     kind: 'review', title: 'R', lang: 'en',
     decisions: ['CR-1', 'SE-1', 'CF-1', 'IN-1'].map(id => Object.assign({ id, title: 'Finding ' + id }, twoOpts()))
   }), '#d-CR-1');
-  assert.deepStrictEqual(listIds(dom), ['CR-1', 'SE-1', 'CF-1', 'IN-1', '_recap']);
+  assert.deepStrictEqual(listIds(dom), ['CR-1', 'SE-1', 'CF-1', 'IN-1', '_recap', '_page']);
 });
 
 test('A9 list: a refactor list has no group heading, and "after" hangs the dependents under their base on a dashed rail', async () => {
@@ -1493,7 +1483,7 @@ test('A9 list: a refactor list has no group heading, and "after" hangs the depen
     kind: 'refactor', title: 'R', lang: 'en',
     decisions: [st('S0'), st('S1', { after: ['S0'] }), st('S2', { after: ['S0'] }), st('S3', { after: ['S0'] }), st('S4', { after: ['S0'] }), st('S5', { on: { id: 'S1' } })]
   }), '#d-S0');
-  assert.deepStrictEqual(listIds(dom), ['S0', 'S1', 'S5', 'S2', 'S3', 'S4', '_recap']);
+  assert.deepStrictEqual(listIds(dom), ['S0', 'S1', 'S5', 'S2', 'S3', 'S4', '_recap', '_page']);
   assert.ok(!textOf(dom.document.getElementById('list')).includes('Backlog'), 'no group heading');
   assert.strictEqual(q(dom.document, '.gname').filter(g => textOf(g) === 'Backlog').length, 0);
   const rails = id => dom.document.getElementById('r-' + id).children[0].innerHTML;

@@ -21,7 +21,7 @@ test('the template has a hidden Share button and no blocking confirm on reset', 
   assert.match(html, /JSON\.parse\(JSON\.stringify\(data\.preset \|\| \{\}\)\)/);
   assert.match(html, /Pre-filled by the reviewer: /);
   assert.match(html, /state = JSON\.parse\(JSON\.stringify\(data\.preset \|\| \{\}\)\);\s*items\.forEach\(function \(it\) \{ if \(cards\[it\.id\]\.note\) cards\[it\.id\]\.note\.value = \(state\[it\.id\] && state\[it\.id\]\.note\) \|\| ''; \}\);/);
-  assert.match(html, /var p = data\.preset\[id\]; if \(!p \|\| typeof p !== 'object'\) return;/);
+  assert.match(html, /var p = data\.preset\[id\]; if \(id === '_page' \|\| !p \|\| typeof p !== 'object'\) return;/);
   assert.match(html, /p\.choice !== defaultOf\(id\)/);
   assert.doesNotMatch(html, /Confirm reset/);
   assert.match(html, /recAll'\)\.disabled = /);

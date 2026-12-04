@@ -100,7 +100,7 @@ Build the page by `team-view`'s `contract.md`, from the synthesis:
 ## Record and exec brief (record writer)
 
 From the synthesis, the Code Brief and the decisions block (on an auto-accept run with no page: the human's chat answer where one was given, else each item's default, else its recommended option, from the synthesis's *Options*), write two files:
-- **The record**, `.council/refactors/YYYY-MM-DD-<topic>.md`, for humans and future refactors: `Status: approved, not executed`, the synthesis, the Code Brief's quality-gate commands with their results (*Quality gates*), the human's decisions with their notes, rejected cards, tensions and the *Next run* list. An auto-accept run adds *"Auto-accepted: every recommendation taken without opening the page"*.
+- **The record**, `.council/refactors/YYYY-MM-DD-<topic>.md`, for humans and future refactors: `Status: approved, not executed`, the synthesis, the Code Brief's quality-gate commands with their results (*Quality gates*), the human's decisions with their notes and the `page note:` line, rejected cards, tensions and the *Next run* list. An auto-accept run adds *"Auto-accepted: every recommendation taken without opening the page"*.
 - **New known flakes**: append each test the Code Brief lists under *Known flakes* that the profile's `## Known flakes` lacks, one line each in that section's format.
 - **The exec brief**, `.council/refactors/YYYY-MM-DD-<topic>.exec.md`, by `team-protocol` § *Writers*: the header takes its quality-gate commands, known flakes and *Diff guard* from the Code Brief; then Safety Net's Step 0 spec, then the approved Step Cards in order.
 

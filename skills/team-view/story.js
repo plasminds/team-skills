@@ -218,7 +218,7 @@
     var c = el('article', 'card recapcard'), main = el('section', 'c-main panel'), body = el('div', 'c-scroll scroll');
     c.id = 'd-' + RECAP; main.setAttribute('role', 'region'); main.setAttribute('aria-labelledby', 'h-' + RECAP);
     var h = el('div', 'ch'), ctitle = el('h2', 'ctitle', L('story.recap')); ctitle.id = 'h-' + RECAP;
-    h.appendChild(ctitle); body.appendChild(h);
+    h.appendChild(ctitle); body.appendChild(h); body.appendChild(el('p', 'lead', L('page.recapHint')));
     var wrap = el('div', 'tbox'), t = el('table', 'btable recap'), th = el('thead'), hr = el('tr'), tb = el('tbody');
     // A review share's recap names the reviewer's suggestion, as its option rows do.
     var colRec = reviewShare ? L('card.suggested') : L('story.colRec'), sug = reviewShare ? function (it) { return reviewerSuggests(data, it); } : null;

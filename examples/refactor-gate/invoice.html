@@ -289,6 +289,11 @@ svg.ic { width: 16px; height: 16px; flex: none; display: block; }
 .dh h3 { flex: none; margin: 0; padding-top: 8px; font-size: 15px; font-weight: 650; line-height: 22px; }
 .dh .notewrap { flex: 1 1 auto; min-width: 0; }
 .options { display: flex; flex-wrap: wrap; gap: 10px; }
+/* The decide bar's options stop at about four and a half rows, then scroll: the half row says there are more, and the
+   card above keeps its height. The 2px padding keeps the chosen ring and the focus outline inside the box's clip. */
+.c-decide .options, .c-decide .orows { max-height: min(18.5rem, 40vh); overflow-y: auto; overscroll-behavior: contain; padding: 2px; margin: -2px; }
+/* A row keeps its height in the capped column: shrunk to fit, its second line would spill over the next row. */
+.c-decide .orows > .orow { flex: none; }
 .opt { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px 6px 8px; font-size: 15px; font-weight: 550; color: var(--ink); text-align: left;
   background: var(--panel); border: 1px solid var(--line); border-radius: 11px; transition: background-color .2s ease-out, border-color .2s ease-out; }
 .opt:hover { background: var(--raised); }
@@ -334,6 +339,8 @@ svg.ic { width: 16px; height: 16px; flex: none; display: block; }
 .opt:disabled .rectag { color: var(--ink-3); background: var(--raised); }
 .mootmsg { display: flex; gap: 10px; align-items: center; font-size: 14.5px; color: var(--ink-2); margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: var(--raised); }
 .notewrap { display: flex; align-items: flex-start; gap: 12px; }
+.pagecard .notewrap { margin-top: 16px; }
+.pagecard .notewrap textarea { flex: 1 1 auto; min-width: 0; }
 .notewrap label { flex: none; display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); padding-top: 8px; }
 .note { flex: 1; min-width: 0; font: 14.5px/1.45 var(--sans); color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 10px;
   padding: 8px 11px; min-height: 38px; height: 38px; resize: vertical; caret-color: var(--ink); }
@@ -566,6 +573,8 @@ dialog.zoom p:empty { display: none; }
   .dh .notewrap { order: 1; margin-top: 10px; }
   .opt { flex: 1 1 auto; min-height: 44px; padding-right: 10px; }
   .options { gap: 8px; }
+  /* The card scrolls as one on a phone: no second scroll box inside it. */
+  .c-decide .options, .c-decide .orows { max-height: none; overflow: visible; }
   /* The recap: each row a stacked block, question then Recommended then Choice */
   .recap, .recap tbody, .recap tr, .recap td { display: block; }
   .recap thead { display: none; }
@@ -684,6 +693,8 @@ dialog.zoom p:empty { display: none; }
 .story-page .ttip { position: absolute; bottom: calc(100% + 4px); right: 0; z-index: 5; width: max-content; max-width: min(46ch, 70vw); padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: var(--pane-lift); font-size: 14.5px; font-weight: 400; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; visibility: hidden; opacity: 0; pointer-events: none; }
 .story-page .tbreak:hover + .ttip, .story-page .tbreak:focus + .ttip, .story-page .tkeep:hover + .ttip, .story-page .tkeep:focus + .ttip { visibility: visible; opacity: 1; }
 .story-page .kheld .ttip { right: auto; left: 0; }
+/* In the scrolling option rows, fixed to the viewport so the box does not clip it; placeTip() sets top and left. */
+.story-page .orows .ttip { position: fixed; bottom: auto; right: auto; }
 .story-page .tkeep { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; font: 600 12.5px var(--mono); color: var(--ink-2); background: var(--raised); box-shadow: inset 0 0 0 1px var(--edge); cursor: help; }
 .story-page .tkeep:focus-visible { outline: 2px solid var(--ink-3); outline-offset: 2px; }
 /* The pane: the picker heads it, one segment per option (its number and label, cut to fit); the chosen option's segment
@@ -770,7 +781,8 @@ dialog.zoom p:empty { display: none; }
   .panes { display: block; padding: 0; }
   .card, .card.current { display: block; break-inside: avoid; margin-bottom: 16px; }
   .panel { display: block; box-shadow: none; overflow: visible; margin-bottom: 8px; }
-  .scroll { overflow: visible; }
+  .scroll, .c-decide .options, .c-decide .orows { overflow: visible; }
+  .c-decide .options, .c-decide .orows { max-height: none; }
 }
 
 /* A debate page's list has two states: open, or a 52px rail of marks with each id under its mark (the human, 2026-11-11).
@@ -994,6 +1006,7 @@ const CHROME_TEXT = {
     'help.decide': 'Decide',
     'help.finish': 'Finish',
     'help.nav': 'Next / previous card (also <kbd>j</kbd> / <kbd>k</kbd>)',
+    'help.optStep': 'Next / previous option, the evidence pane follows; <kbd>Enter</kbd> chooses it. On a card without options: next / previous card',
     'help.nextOpen': 'Next card still to decide',
     'help.lens': 'Lens for both panes: both, biz only, tech only',
     'help.lensBT': 'Biz / tech lens (again for both)',
@@ -1002,7 +1015,7 @@ const CHROME_TEXT = {
     'help.tabStep': 'Step through the current card\'s options',
     'help.enter': 'Choose the focused option (again to clear)',
     'help.rec': 'Choose the recommended option', 'help.sug': 'Choose the suggested option',
-    'help.noteRow': 'Write a note on the current card',
+    'help.noteRow': 'Note on this card; on the last row of the list, a note on the whole page',
     'help.acceptAll': 'Accept the recommendation on every card still to decide', 'help.acceptSug': 'Accept the suggestion on every card still to decide',
     'help.send': 'Send the decisions to Claude',
     'help.copyAgent': 'Copy the prompt for your coding agent',
@@ -1018,6 +1031,7 @@ const CHROME_TEXT = {
     'legend.leaveNote': 'Leave the note',
     'legend.saved': 'Saved as you type',
     'legend.move': 'Move',
+    'legend.optStep': 'Options',
     'legend.enter': 'Choose focused',
     'legend.note': 'Note',
     'legend.lensBoth': 'Lens: both',
@@ -1056,12 +1070,13 @@ const CHROME_TEXT = {
     'meta.record': 'Record: ',
     'row.note': 'Has a note',
     'story.openAria': 'Open card {id}: {title}', 'story.recap': 'Recap: what is decided',
+    'page.row': 'Whole page', 'page.lead': 'A note on the page as a whole: a missing option, a question that spans several cards.',
+    'page.placeholder': 'Optional: a note on the whole page', 'page.recapHint': 'A note about the page as a whole goes in the next row.',
     'story.colQuestion': 'Question', 'story.colRec': 'Recommended', 'story.colChoice': 'Choice',
     'story.choose': 'Choose',
     'story.hintMany': 'Press 1–{max} or click · the evidence pane follows the option', 'story.hintOne': 'Press 1 or click · the evidence pane follows the option',
     'story.inPane': 'in the pane', 'story.wholeQ': 'The whole question', 'story.kBreaks': 'Breaks under this option',
     'arg.none': 'No argument raised', 'ev.tradeoff': 'Trade-off', 'ev.acceptsRow': 'Accepts',
-    'help.evFor': 'The evidence pane: the previous / next option, without choosing it', 'legend.evFor': 'Evidence for',
     'help.evPane': 'The evidence pane: fold it to a rail, show it again', 'legend.evPane': 'Evidence pane', 'ev.close': 'Close the evidence pane', 'ev.open': 'Show the evidence pane  ( E )',
     'story.breaks': 'Breaks {id}: {text}',
     'story.breaksBadge': 'Breaks {id}',
@@ -1121,7 +1136,12 @@ const CHROME_TEXT = {
     'toast.allSend': 'Every card is decided. Press S to send.',
     'toast.allCopy': 'Every card is decided. Press C to copy.',
     'share.whatFile': 'The page as a file',
-    'share.whatReview': 'A review on the merge/pull request (you submit it)',
+    'share.whatReview': 'A review on the merge/pull request',
+    'share.how': 'How it goes out',
+    'share.howDraft': 'Pending: you check it and submit it',
+    'share.howComment': 'Published now, as a comment',
+    'share.howChanges': 'Published now, requesting changes',
+    'share.howNow': 'The author sees it and is notified at once.',
     'share.reviewWhy': 'Not detected: needs the repo host\'s CLI (glab, gh…) logged in and an open merge/pull request for this branch.',
     'share.whereSelf': 'I\'ll send it myself',
     'share.whereReview': 'Comment on the merge/pull request',
@@ -1256,6 +1276,7 @@ const CHROME_TEXT = {
     'help.decide': 'Décider',
     'help.finish': 'Terminer',
     'help.nav': 'Carte suivante / précédente (aussi <kbd>j</kbd> / <kbd>k</kbd>)',
+    'help.optStep': 'Option suivante / précédente, le volet des preuves suit ; <kbd>Enter</kbd> la choisit. Sur une carte sans options : carte suivante / précédente',
     'help.nextOpen': 'Prochaine carte à décider',
     'help.lens': 'Lentille pour les deux volets : les deux, métier seul, technique seul',
     'help.lensBT': 'Lentille métier / technique (encore une fois pour les deux)',
@@ -1264,7 +1285,7 @@ const CHROME_TEXT = {
     'help.tabStep': 'Parcourir les options de la carte courante',
     'help.enter': 'Choisir l\'option ciblée (encore une fois pour l\'effacer)',
     'help.rec': 'Choisir l\'option recommandée', 'help.sug': 'Choisir l\'option proposée',
-    'help.noteRow': 'Écrire une note sur la carte courante',
+    'help.noteRow': 'Note sur cette carte ; sur la dernière ligne de la liste, une note sur la page entière',
     'help.acceptAll': 'Accepter la recommandation sur chaque carte restant à décider', 'help.acceptSug': 'Accepter la suggestion sur chaque carte restant à décider',
     'help.send': 'Envoyer les décisions à Claude',
     'help.copyAgent': 'Copier le prompt pour votre agent de code',
@@ -1280,6 +1301,7 @@ const CHROME_TEXT = {
     'legend.leaveNote': 'Quitter la note',
     'legend.saved': 'Enregistré au fil de la frappe',
     'legend.move': 'Déplacer',
+    'legend.optStep': 'Options',
     'legend.enter': 'Choisir l\'option ciblée',
     'legend.note': 'Note',
     'legend.lensBoth': 'Lentille : les deux',
@@ -1318,12 +1340,13 @@ const CHROME_TEXT = {
     'meta.record': 'Dossier : ',
     'row.note': 'A une note',
     'story.openAria': 'Ouvrir la carte {id} : {title}', 'story.recap': 'Récapitulatif : ce qui est décidé',
+    'page.row': 'Page entière', 'page.lead': 'Une note sur la page entière : une option qui manque, une question qui touche plusieurs cartes.',
+    'page.placeholder': 'Facultatif : une note sur toute la page', 'page.recapHint': 'Une note sur la page entière va dans la ligne suivante.',
     'story.colQuestion': 'Question', 'story.colRec': 'Recommandé', 'story.colChoice': 'Choix',
     'story.choose': 'Choisir',
     'story.hintMany': 'Touches 1–{max} ou clic · le volet suit l\'option', 'story.hintOne': 'Touche 1 ou clic · le volet suit l\'option',
     'story.inPane': 'dans le volet', 'story.wholeQ': 'Toute la question', 'story.kBreaks': 'Enfreinte par cette option',
     'arg.none': 'Aucun argument relevé', 'ev.tradeoff': 'Compromis', 'ev.acceptsRow': 'Accepte',
-    'help.evFor': 'Le volet des preuves : l\'option précédente / suivante, sans la choisir', 'legend.evFor': 'Preuves de',
     'help.evPane': 'Le volet des preuves : le replier en rail, le rouvrir', 'legend.evPane': 'Volet de preuves', 'ev.close': 'Fermer le volet des preuves', 'ev.open': 'Afficher le volet des preuves  ( E )',
     'story.breaks': 'Enfreint {id} : {text}',
     'story.breaksBadge': 'Enfreint {id}',
@@ -1383,7 +1406,12 @@ const CHROME_TEXT = {
     'toast.allSend': 'Toutes les cartes sont décidées. Appuyez sur S pour envoyer.',
     'toast.allCopy': 'Toutes les cartes sont décidées. Appuyez sur C pour copier.',
     'share.whatFile': 'La page en fichier',
-    'share.whatReview': 'Une revue sur la merge/pull request (c\'est vous qui la soumettez)',
+    'share.whatReview': 'Une revue sur la merge/pull request',
+    'share.how': 'Comment elle part',
+    'share.howDraft': 'En attente : vous la relisez et la soumettez',
+    'share.howComment': 'Publiée tout de suite, en commentaire',
+    'share.howChanges': 'Publiée tout de suite, en demandant des modifications',
+    'share.howNow': 'L\'auteur la voit et reçoit une notification tout de suite.',
     'share.reviewWhy': 'Non détecté : nécessite le CLI de l\'hébergeur du dépôt (glab, gh…) connecté et une merge/pull request ouverte pour cette branche.',
     'share.whereSelf': 'Je l\'enverrai moi-même',
     'share.whereReview': 'Commenter la merge/pull request',
@@ -1484,7 +1512,7 @@ function makeL(lang) {
   // send, and it opens on the business lens. Self-contained, so tests load it with node:vm.
   function pageMode(kind) {
     if (kind !== 'acceptance') return { decide: true, lens: 'both', blocked: [] };
-    return { decide: false, lens: 'business', blocked: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Tab', 'Enter', 'u', 'r', 'n', 'a', 'c', 's', '[', ']'] };
+    return { decide: false, lens: 'business', blocked: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Tab', 'Enter', 'u', 'r', 'n', 'a', 'c', 's'] };
   }
   // The example ids the cases cite, and the examples of the list that no case cites (an observation, nothing to decide).
   function replayedIds(cases) {
@@ -1802,7 +1830,7 @@ function makeL(lang) {
   if (data.preset) {
     var pc = 0, pn = 0;
     var defaultOf = function (id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i].default; };
-    Object.keys(data.preset).forEach(function (id) { var p = data.preset[id]; if (!p || typeof p !== 'object') return; if (p.choice && p.choice !== defaultOf(id)) pc++; if (p.note) pn++; });
+    Object.keys(data.preset).forEach(function (id) { var p = data.preset[id]; if (id === '_page' || !p || typeof p !== 'object') return; if (p.choice && p.choice !== defaultOf(id)) pc++; if (p.note) pn++; });
     if (pc || pn) {
       var pv = { c: pc, n: pn }, pone = isOne(pc), pnone = isOne(pn);
       meta.appendChild(el('span', 'preset', pone ? (pnone ? L('meta.presetOneOne', pv) : L('meta.presetOneMany', pv)) : (pnone ? L('meta.presetManyOne', pv) : L('meta.presetManyMany', pv))));
@@ -1829,7 +1857,7 @@ function makeL(lang) {
   function home(it) { return it.block ? byIdx[it.block] : it; }
   // A deciding page (every kind but acceptance): one headless section first, the story order (storyRows: context rows and
   // weighty cards, minor refiners under their root), then the folded sections below; the recap row ends the list.
-  var RECAP = '_recap';
+  var RECAP = '_recap', PAGE = '_page';
   // Its card and evidence pane rules in style.css start with .story-page, as do its list's.
   // An acceptance page takes the same list and pane shell; its headless section holds its context rows (the cover first),
   // its cases stay in their Rule sections, and it has no recap.
@@ -1971,7 +1999,7 @@ function makeL(lang) {
   // List pane: every card, by section, each row a drawn status mark plus a word
   var list = el('div', 'list'); side.appendChild(list);
   var empty = el('div', 'empty', L('filter.noMatch')); empty.hidden = true; side.appendChild(empty);
-  var chipsById = {}, rowParts = {}, recapRow = null, ctxRows = {};
+  var chipsById = {}, rowParts = {}, recapRow = null, pageRow = null, pageMark = null, ctxRows = {};
   var PAST = { approve: L('past.approve'), decline: L('past.decline'), fix: L('past.fix'), leave: L('past.leave'), 'keep-rejected': L('past.keepRejected'), revive: L('past.revive'), ok: L('past.ok'), reopen: L('past.reopen'), defer: L('past.defer'), ask: L('past.ask'), drop: L('past.drop') };
   function word(o) { return PAST[o.value] || (o.side != null ? L('past.sidesWith', { label: o.side }) : o.label); }
   function sevOf(it) { return (it.tags || []).filter(function (t) { return /^(blocker|major|minor)$/.test(t); })[0]; }
@@ -2047,7 +2075,12 @@ function makeL(lang) {
     });
   });
   // The recap: the list's very last row, after every section (deciding pages).
-  if (storyPage) { recapRow = docRow(RECAP, 'sumrow recaprow', L('story.recap')); list.appendChild(recapRow); }
+  if (storyPage) { recapRow = docRow(RECAP, 'sumrow recaprow', L('story.recap')); list.appendChild(recapRow);
+    // The Whole page row closes the list: one note about the page, never counted (a note mark, no status).
+    pageRow = docRow(PAGE, 'sumrow pagerow', L('page.row'));
+    pageMark = el('span', 'nmark'); pageMark.title = L('row.note'); pageMark.appendChild(icon('note')); pageMark.hidden = true;
+    pageRow.children[1].appendChild(pageMark); list.appendChild(pageRow);
+  }
   var hasAfter = items.some(function (it) { return rowsMeta[it.id] && rowsMeta[it.id].kind === 'after'; });
   var hasOn = items.some(function (it) { return rowsMeta[it.id] && rowsMeta[it.id].kind === 'on'; });
   // The key to the rails goes in the Keys dialog; a ? beside the list title opens it.
@@ -2076,7 +2109,7 @@ function makeL(lang) {
   }
   function refit() { fade(); measureNY(); }
   if (window.ResizeObserver) { var fro = new ResizeObserver(refit); fro.observe(side); fro.observe(list); } else measureNY();
-  function rowOf(id) { return id === RECAP ? recapRow : ctxRows[id] || chipsById[id]; }
+  function rowOf(id) { return id === RECAP ? recapRow : id === PAGE ? pageRow : ctxRows[id] || chipsById[id]; }
   function paintRails() {
     var ls = litSet();
     Object.keys(rowParts).forEach(function (id) {
@@ -2398,6 +2431,21 @@ function makeL(lang) {
   // tag on the reviewer's suggestion, as optionButtons), a Breaks badge per broken constraint (its text in a tooltip on
   // hover and focus) and a mark on the option the evidence pane shows. A click anywhere on the row, or its number, picks
   // it. out.cycle: the picks and badges in DOM order, for Tab.
+  // The decide bar's options scroll past a capped height: scroll the box just enough to show one row, never the page.
+  function keepInView(row) {
+    var box = row.parentNode, b = box.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (!b.height) return;
+    if (r.top < b.top) box.scrollTop += r.top - b.top - 4;
+    else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 4;
+  }
+  // A Breaks badge's tooltip in the scrolling option rows is fixed to the viewport, so the box does not clip it:
+  // above the badge, its right edge on the badge's, below it when there is no room above.
+  function placeTip(badge, tip) {
+    var r = badge.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var top = r.top - 4 - h; if (top < 8) top = r.bottom + 4;
+    tip.style.top = top + 'px';
+    tip.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
+  }
   function optionRows(it, sv) {
     var out = { group: el('div', 'orows'), picks: [], rows: [], marks: [], cycle: [] }, sugV = reviewShare ? reviewerSuggests(data, it) : null;
     out.group.setAttribute('role', 'group'); out.group.setAttribute('aria-label', L('card.decisionFor', { id: it.id }));
@@ -2424,6 +2472,8 @@ function makeL(lang) {
         inline(tip, L('story.breaks', { id: b.id, text: b.text }));
         bg.setAttribute('tabindex', '0'); bg.setAttribute('aria-describedby', tip.id);
         bg.appendChild(icon('lock')); bg.appendChild(el('span', 'tbl', L('story.breaksBadge', { id: b.id })));
+        var place = function () { placeTip(bg, tip); };
+        bg.addEventListener('mouseenter', place); bg.addEventListener('focus', place);
         bw.appendChild(bg); bw.appendChild(tip); tags.appendChild(bw); out.cycle.push(bg);
       });
       var mk = el('span', 'oshown', L('story.inPane')); mk.hidden = true; tags.appendChild(mk);
@@ -2570,7 +2620,7 @@ function makeL(lang) {
       view.now = v;
     };
     if (own.length > 1) {
-      // The pane names the option it shows; ‹ › (or [ ]) step to another without choosing it. The option rows under the
+      // The pane names the option it shows; ‹ › (or ← →) step to another without choosing it. The option rows under the
       // card are the page's one list of options, so the pane does not list them again.
       var pick = el('div', 'optpick'), step = el('div', 'ostep'), oname = el('span', 'oname');
       var prev = el('button', 'oprev', '‹'), next = el('button', 'onext', '›');
@@ -2599,9 +2649,11 @@ function makeL(lang) {
       own.forEach(function (o) { osecs.appendChild(variant(null, o.value, optionSection(it, o, dlens))); });
       top.appendChild(osecs);
     }
-    // The option rows mark the option the pane shows.
+    // The option rows mark the option the pane shows, and scroll to it when it changes ([ and ] step through them).
+    var lastShown;
     if (story) view.draws.push(function (v) {
       story.marks.forEach(function (m, i) { var on = sv.rows[i].o.value === v; m.hidden = !on; story.rows[i].classList.toggle('shown', on); });
+      if (v !== lastShown) { lastShown = v; story.rows.forEach(function (r, i) { if (sv.rows[i].o.value === v) keepInView(r); }); }
     });
     // A card with option rows: each constraint's status under the shown option (holds or breaks), drawn by the
     // view; otherwise under the current choice, drawn by render().
@@ -2983,7 +3035,7 @@ function makeL(lang) {
     var c = el('article', 'card recapcard'), main = el('section', 'c-main panel'), body = el('div', 'c-scroll scroll');
     c.id = 'd-' + RECAP; main.setAttribute('role', 'region'); main.setAttribute('aria-labelledby', 'h-' + RECAP);
     var h = el('div', 'ch'), ctitle = el('h2', 'ctitle', L('story.recap')); ctitle.id = 'h-' + RECAP;
-    h.appendChild(ctitle); body.appendChild(h);
+    h.appendChild(ctitle); body.appendChild(h); body.appendChild(el('p', 'lead', L('page.recapHint')));
     var wrap = el('div', 'tbox'), t = el('table', 'btable recap'), th = el('thead'), hr = el('tr'), tb = el('tbody');
     // A review share's recap names the reviewer's suggestion, as its option rows do.
     var colRec = reviewShare ? L('card.suggested') : L('story.colRec'), sug = reviewShare ? function (it) { return reviewerSuggests(data, it); } : null;
@@ -3026,6 +3078,26 @@ function makeL(lang) {
     else sec.items.forEach(function (it) { app.appendChild(card(it)); });
   });
   if (storyPage) app.appendChild(recapCard());
+  // The Whole page card: one note about the page as a whole, written to the block as its `page note:` line.
+  function pageNote() { return (state[PAGE] && state[PAGE].note) || ''; }
+  function pageCard() {
+    var c = el('article', 'card pagecard'), main = el('section', 'c-main panel'), body = el('div', 'c-scroll scroll');
+    c.id = 'd-' + PAGE; main.setAttribute('role', 'region'); main.setAttribute('aria-labelledby', 'h-' + PAGE);
+    var h = el('div', 'ch'), ctitle = el('h2', 'ctitle', L('page.row')); ctitle.id = 'h-' + PAGE;
+    h.appendChild(ctitle); body.appendChild(h); body.appendChild(el('p', 'lead', L('page.lead')));
+    var nw = el('div', 'notewrap'), lab = el('label', null, reviewShare ? L('card.note') : L('card.noteClaude')), note = el('textarea', 'note');
+    lab.appendChild(el('kbd', null, 'N'));
+    note.id = 'note-' + PAGE; lab.htmlFor = note.id; note.placeholder = L('page.placeholder'); note.rows = 1;
+    note.value = pageNote();
+    note.addEventListener('input', function () { state[PAGE] = state[PAGE] || {}; state[PAGE].note = note.value; save(); pageMark.hidden = !note.value.trim(); applyFilters(true); });
+    nw.appendChild(lab); nw.appendChild(note); body.appendChild(nw);
+    var pane = evPane(PAGE, true);
+    pane.evb.appendChild(el('p', 'ev-empty', L('ev.nothing')));
+    main.appendChild(body); c.appendChild(main); c.appendChild(pane.ev);
+    cards[PAGE] = { it: null, card: c, buttons: [], note: note, ctitle: ctitle, ev: pane.ev, noEv: true };
+    return c;
+  }
+  if (storyPage) app.appendChild(pageCard());
 
   function applyDefaults() {
     items.forEach(function (it) {
@@ -3062,11 +3134,14 @@ function makeL(lang) {
     filterN.textContent = String(nf); filterN.hidden = !nf;
     list.classList.toggle('filtering', !!active);
     if (recapRow) recapRow.hidden = !!active;
+    // The page note shows under the "with note" filter alone, when it holds text and no other filter is set.
+    var pageShown = !!pageRow && !!active && !q.length && filters.kind === 'all' && !filters.group && !filters.tag && filters.status === 'note' && !!pageNote().trim();
+    if (pageRow) pageRow.hidden = !!active && !pageShown;
     Object.keys(ctxRows).forEach(function (id) { ctxRows[id].hidden = !!active; });
     shown.textContent = Lp('filter.shown', total, { total: items.length });
     shownRow.hidden = !active;
     clear.hidden = !active;
-    empty.hidden = !!total;
+    empty.hidden = !!total || pageShown;
   }
   search.addEventListener('input', function () { applyFilters(); });
   clear.addEventListener('click', function () {
@@ -3077,9 +3152,31 @@ function makeL(lang) {
   // Keyboard navigation: one cursor through the list, the cover first
   var order = [];
   sections.forEach(function (sec) { (sec.headless ? sec.rows : sec.items).forEach(function (r) { order.push(r.id); }); });
-  if (storyPage) order.push(RECAP);
+  if (storyPage) { order.push(RECAP); order.push(PAGE); }
   function visibleIds() { return order.filter(function (id) { return !rowOf(id).hidden; }); }
   // The evidence pane of a story card: [ and ] show the previous or next option's evidence, without picking it.
+  // ← → on a card with two options or more: the focus moves from option to option without picking one (Enter or Space
+  // picks it), and the evidence pane follows. The first press lands on the option the pane shows. A locked card's options
+  // take no focus: ← → step its pane only. Elsewhere, and on an acceptance page, ← → step through cards as ↑ ↓ do.
+  function optTargets(c) { return c.picks.length ? { bs: c.picks, rows: c.orows } : { bs: c.buttons, rows: c.buttons }; }
+  function browsable(c, moot) { return !!c && mode.decide && (moot ? c.view.picks.length > 1 && !c.noEv : optTargets(c).bs.length > 1); }
+  function stepOption(c, d, moot) {
+    if (moot) {
+      var pv = c.view.picks.map(function (p) { return p.value; }), at = Math.max(0, pv.indexOf(c.view.now));
+      c.view.shown = pv[Math.max(0, Math.min(pv.length - 1, at + d))]; c.view.draw(); return;
+    }
+    var t = optTargets(c), n = t.bs.length, ae = document.activeElement, i = -1;
+    t.rows.forEach(function (r, j) { if (ae && r.contains(ae)) i = j; });
+    if (i >= 0) i = Math.max(0, Math.min(n - 1, i + d));
+    else {
+      var vals = c.it.options.map(function (o) { return o.value; });
+      i = vals.indexOf(c.view.now != null ? c.view.now : choiceOf(cur));
+      if (i < 0) i = Math.max(0, c.it.options.map(function (o) { return !!o.recommended; }).indexOf(true));
+    }
+    t.bs[i].focus({ preventScroll: true }); keepInView(t.rows[i]);
+    var v = t.bs[i].dataset.value;
+    if (c.view.picks.some(function (p) { return p.value === v; })) { c.view.shown = v; c.view.draw(); }
+  }
   function stepPane(c, d) {
     var vals = c.view.picks.map(function (p) { return p.value; }), n = vals.length, i = vals.indexOf(c.view.now);
     c.view.shown = vals[((i < 0 ? 0 : i) + d + n) % n]; c.view.draw();
@@ -3114,12 +3211,12 @@ function makeL(lang) {
   var help = el('dialog', 'help');
   help.innerHTML = ['<h3>', L('help.title'), '</h3><table>'].join('') + [
     ['', L('help.move')],
-    ['<kbd>↓</kbd> <kbd>↑</kbd> &nbsp;<kbd>→</kbd> <kbd>←</kbd>', L('help.nav')],
+    mode.decide ? ['<kbd>↓</kbd> <kbd>↑</kbd>', L('help.nav')] : ['<kbd>↓</kbd> <kbd>↑</kbd> &nbsp;<kbd>→</kbd> <kbd>←</kbd>', L('help.nav')],
+    mode.decide ? ['<kbd>←</kbd> <kbd>→</kbd>', L('help.optStep')] : null,
     ['<kbd>u</kbd>', L('help.nextOpen')],
     ['<kbd>l</kbd>', L('help.lens')],
     ['<kbd>b</kbd> / <kbd>t</kbd>', L('help.lensBT')],
     ['<kbd>/</kbd>', L('help.search')],
-    ['<kbd>[</kbd> <kbd>]</kbd>', L('help.evFor')],
     ['<kbd>e</kbd>', L('help.evPane')],
     ['', L('help.decide')],
     ['<kbd>1</kbd> – <kbd>9</kbd>', L('help.choose')],
@@ -3168,7 +3265,8 @@ function makeL(lang) {
     var moot = c && mootBy(c.it, items, state);
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (mode.blocked.indexOf(k) >= 0) return; // a key this kind of page has no use for: the browser's own behaviour
-    if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'j') step(1);
+    if ((k === 'ArrowLeft' || k === 'ArrowRight') && browsable(c, moot)) stepOption(c, k === 'ArrowRight' ? 1 : -1, moot);
+    else if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'j') step(1);
     else if (k === 'ArrowUp' || k === 'ArrowLeft' || k === 'k') step(-1);
     else if (k === 'Tab' && c && !moot && (onOpt || ae === document.body)) {
       // Cycle the current card's options (its option rows' picks on a story page). The first Tab lands on the chosen option, else the recommended one.
@@ -3186,10 +3284,6 @@ function makeL(lang) {
     else if (k === 'Enter' && onOpt) return; // the focused option button handles Enter natively
     else if (k === 'u') nextOpen();
     else if (k === '/') { if (narrowQ.matches) setTab('list'); search.focus(); }
-    else if (k === '[' || k === ']') {
-      // The pane's picker (an acceptance page has none: these keys are blocked there).
-      if (c && c.view && c.view.picks.length && !c.noEv) stepPane(c, k === ']' ? 1 : -1); else return;
-    }
     else if (k === 'e') { if (!paintEv()) return; setEv(evMode === 'closed' ? 'open' : 'closed'); }
     else if (k === '?') help.showModal();
     else if (/^[1-9]$/.test(k) && c) { var o = c.it.options[Number(k) - 1]; if (o && !moot) choose(cur, o.value); else return; }
@@ -3198,6 +3292,7 @@ function makeL(lang) {
       var rv = reviewShare ? reviewerSuggests(data, c.it) : (c.it.options.filter(function (x) { return x.recommended; })[0] || {}).value;
       if (rv != null && !moot && choiceOf(cur) !== rv) choose(cur, rv); else return;
     }
+    else if (k === 'n' && cur === PAGE) { if (narrowQ.matches) setTab('card'); cards[PAGE].note.focus(); }
     else if (k === 'n' && c) { if (narrowQ.matches) setTab('card'); c.note.focus(); }
     else if ((e.key === 'b' || e.key === 't') && !mode.decide && c && c.tabs) { var bt = e.key === 'b' ? 'business' : 'tech'; setCardLens(c, lensView === bt ? 'both' : bt); }
     else if (k === 'l' && !mode.decide) setLens({ both: 'business', business: 'tech', tech: 'both' }[lensView]);
@@ -3344,6 +3439,8 @@ function makeL(lang) {
       });
       c.trows.forEach(function (r) { r.tr.classList.toggle('chosen', r.value === v); r.mine.hidden = r.value !== v; });
       // A new choice brings the option's own evidence back to it.
+      // The option buttons scroll to a new choice made by its number key (option rows follow the pane, in its draw).
+      if (c.view.choice !== v && !c.orows.length) c.buttons.forEach(function (b) { if (b.dataset.value === v) keepInView(b); });
       if (c.view.choice !== v) { c.view.choice = v; c.view.shown = null; }
       c.view.draw();
       // A constraint holds until the current choice lifts it.
@@ -3359,7 +3456,7 @@ function makeL(lang) {
       if (it.default == null || (!v && !moot)) { asked++; if (v || moot) done++; else if (it.footprint == null) leftForAccept++; }
     });
     drawOutcomes();
-    if (storyPage) recapPaint();
+    if (storyPage) { recapPaint(); pageMark.hidden = !pageNote().trim(); }
     sections.forEach(function (sec) {
       if (!sec.count) return;
       var n = sec.items.filter(function (it) { return choiceOf(it.id) || mootBy(it, items, state); }).length;
@@ -3392,17 +3489,17 @@ function makeL(lang) {
     }
     else {
       keys.push(['↑↓', L('legend.move')]);
+      if (browsable(c, c && mootBy(c.it, items, state))) keys.push(['←→', L('legend.optStep'), 'ctx']);
       // A story page: one entry for the option rows' picks, not each label (the option rows name them).
       var nopt = c && !mootBy(c.it, items, state) ? Math.min(c.it.options.length, 9) : 0;
       if (storyPage && nopt && !c.bare) keys.push([nopt > 1 ? '1–' + nopt : '1', L('story.choose'), 'ctx']);
       else if (nopt) c.it.options.forEach(function (o, i) { if (i < 9) keys.push([String(i + 1), o.label, 'ctx']); });
-      if (storyPage && c && c.view.picks.length) keys.push(['[ ]', L('legend.evFor')]);
       if (storyPage && cur && cards[cur] && !cards[cur].noEv) keys.push(['E', L('legend.evPane')]);
       // Keyboard focus only: on a click, an extra key could wrap the legend to a new line between mousedown and mouseup,
       // move the option away from the pointer, and lose the click.
       if (ae && ae.classList && (ae.classList.contains('opt') || ae.classList.contains('opick')) && ae.matches(':focus-visible')) keys.push(['Enter', L('legend.enter'), 'ctx']);
       keys.push(['U', L('nav.nextOpen')]);
-      if (c) keys.push(['N', L('legend.note')]);
+      if (c || cur === PAGE) keys.push(['N', L('legend.note')]);
       keys.push(['A', shareMode ? L('bar.acceptSuggestions') : L('bar.acceptRecommended')]);
       keys.push(served ? ['S', L('legend.send')] : ['C', shareMode ? L('out.copyPrompt') : L('bar.copy')]);
       keys.push(['?', L('legend.allKeys')]);
@@ -3456,7 +3553,7 @@ function makeL(lang) {
       after1: 'Comes after %s, which you did not choose: ask me before doing it without it.', afterN: 'Comes after %s, which you did not choose: ask me before doing it without them.',
       revived: 'Revived — propose first', revivedRule: 'Do not do these yet: propose each one to me first (scope, size, risk) and wait for my answer.',
       open: 'Undecided — ask me first', openRule: 'Ask me before touching any of these.',
-      notes: 'My notes', end: 'Finally',
+      notes: 'My notes', pageNote: 'Whole page', end: 'Finally',
       afterCheck1: 'Comes after %s: check it is done; if not, ask me first.', afterCheckN: 'Comes after %s: check they are done; if not, ask me first.',
       suggestion: 'Reviewer\'s suggestion: ', noteOnly: 'Reviewer\'s note: ', afterThread: 'Comes after %s (see its thread or the review body).',
       suggestionLabel: 'Suggested change (apply in one click):', suggestionFor: 'Suggested change for «%s» (apply in one click):',
@@ -3476,7 +3573,7 @@ function makeL(lang) {
       after1: 'Vient après %s, que tu n\'as pas retenu : demande-moi avant de le faire sans.', afterN: 'Vient après %s, que tu n\'as pas retenus : demande-moi avant de le faire sans.',
       revived: 'Idées rejetées relancées — propose d\'abord', revivedRule: 'Ne les fais pas encore : propose-les-moi d\'abord (périmètre, taille, risque) et attends ma réponse.',
       open: 'Non tranché — demande-moi d\'abord', openRule: 'Demande-moi avant de toucher à l\'un de ces points.',
-      notes: 'Mes notes', end: 'Pour finir',
+      notes: 'Mes notes', pageNote: 'Page entière', end: 'Pour finir',
       afterCheck1: 'Vient après %s : vérifie que c\'est fait ; sinon, demande-moi d\'abord.', afterCheckN: 'Vient après %s : vérifie qu\'ils sont faits ; sinon, demande-moi d\'abord.',
       suggestion: 'Suggestion du relecteur : ', noteOnly: 'Note du relecteur : ', afterThread: 'Vient après %s (voir son fil ou le corps de la revue).',
       suggestionLabel: 'Modification suggérée (applicable en un clic) :', suggestionFor: 'Modification suggérée pour « %s » (applicable en un clic) :',
@@ -3605,6 +3702,8 @@ function makeL(lang) {
     if (open.length) out.push('', '## ' + t.open, t.openRule, open.join('\n'));
     if (checked.length) out.push('', '## ' + t.checked, t.checkedRule, checked.join('\n'));
     if (unverified.length) out.push('', '## ' + t.unverified, t.unverifiedRule, unverified.join('\n'));
+    var pn = state._page && state._page.note && state._page.note.trim();
+    if (pn) notes.unshift('- ' + t.pageNote + ': ' + pn.replace(/\s+/g, ' '));
     if (notes.length) out.push('', '## ' + t.notes, notes.join('\n'));
     out.push('', '## ' + t.end, t.endText);
     return out.join('\n');
@@ -3720,6 +3819,8 @@ function makeL(lang) {
     if (cover && cover.facts && cover.facts.length) sum.push(cover.facts.map(function (f) { return '- **' + f.label + '**' + t.colon + f.text; }).join('\n'));
     if (sum.length) body.push(sum.join('\n\n'));
     if (data.pageUrl) body.push(t.page.replace('%s', function () { return data.pageUrl; }));
+    var pageNote = state._page && state._page.note && state._page.note.trim();
+    if (pageNote) body.push('**' + t.pageNote + '**' + t.colon + pageNote.replace(/\s+/g, ' '));
     if (questions.length) body.push('### ' + t.questions + '\n' + t.questionsHowTo + '\n' + questions.join('\n'));
     body.push(t.howTo);
     body.push(t.counts.replace('%m', nMajor).replace('%k', nMinor));
@@ -3745,6 +3846,8 @@ function makeL(lang) {
     var lines = ['GATE DECISIONS — ' + data.title];
     if (data.source) lines.push('record: ' + data.source);
     if (mode) lines.push('mode: ' + mode);
+    var pn = state._page && state._page.note && state._page.note.trim();
+    if (pn) lines.push('page note: ' + pn.replace(/\s+/g, ' '));
     items.forEach(function (it) {
       var s = state[it.id] || {};
       var moot = mootBy(it, items, state);
@@ -3788,7 +3891,7 @@ function makeL(lang) {
   // The Share dialog: what the reader gets, and where it goes. render.js --channels says whether review is available.
   var SHARE_WHAT = [
     { id: 'file', label: 'The page as a file' },
-    { id: 'review', label: 'A review on the merge/pull request (you submit it)', suffix: true, why: 'Not detected: needs the repo host\'s CLI (glab, gh…) logged in and an open merge/pull request for this branch.' }
+    { id: 'review', label: 'A review on the merge/pull request', suffix: true, why: 'Not detected: needs the repo host\'s CLI (glab, gh…) logged in and an open merge/pull request for this branch.' }
   ];
   var SHARE_WHERE = [
     { id: 'self', label: 'I\'ll send it myself' },
@@ -3806,15 +3909,19 @@ function makeL(lang) {
     }
     return { what: SHARE_WHAT.map(one), where: SHARE_WHERE.map(one) };
   }
-  // The dialog's first answer: a review on the merge/pull request when one can be posted (its owner can answer
+  // How a review goes out: pending until the human submits it, or published at once.
+  var SHARE_SUBMIT = ['draft', 'comment', 'request-changes'];
+  // The dialog's first answer: a pending review on the merge/pull request when one can be posted (its owner can answer
   // each thread there), else the file sent by hand.
   function shareDefault(choices) {
     var review = choices.what.filter(function (c) { return c.id === 'review'; })[0];
-    return review && review.available ? { as: 'review', via: 'review' } : { as: 'file', via: 'self' };
+    return review && review.available ? { as: 'review', via: 'review', submit: 'draft' } : { as: 'file', via: 'self', submit: 'draft' };
   }
   // The block Share posts: the decisions block, retitled, with the answers after the title.
-  function shareBlock(decisions, as, via, to) {
+  // submit (a review only): draft, comment or request-changes.
+  function shareBlock(decisions, as, via, to, submit) {
     var lines = decisions.split('\n'), head = ['as: ' + as, 'via: ' + via];
+    if (as === 'review') head.push('submit: ' + (SHARE_SUBMIT.indexOf(submit) >= 0 ? submit : 'draft'));
     to = String(to || '').replace(/\s+/g, ' ').trim();
     if (to && via !== 'self') head.push('to: ' + to);
     return [lines[0].replace(/^GATE DECISIONS/, 'GATE SHARE')].concat(head, lines.slice(1)).join('\n');
@@ -3825,6 +3932,7 @@ function makeL(lang) {
     where: { self: L('share.whereSelf'), review: L('share.whereReview'), mail: L('share.whereMail'), slack: L('share.whereSlack') } };
   var SHARE_WHY = { what: { review: L('share.reviewWhy') }, where: { review: L('share.reviewWhy') } };
   var SHARE_PH = { review: L('share.phReview'), mail: L('share.phMail'), slack: L('share.phSlack') };
+  var SHARE_HOW = { draft: L('share.howDraft'), comment: L('share.howComment'), 'request-changes': L('share.howChanges') };
   function shareText(group, c) {
     var base = (group === 'what' ? SHARE_WHAT : SHARE_WHERE).filter(function (b) { return b.id === c.id; })[0], own = SHARE_OWN[group][c.id], label = c.label;
     if (base && c.label === base.label) label = own;
@@ -3836,6 +3944,7 @@ function makeL(lang) {
   document.getElementById('reset').addEventListener('click', function () {
     state = JSON.parse(JSON.stringify(data.preset || {}));
     items.forEach(function (it) { if (cards[it.id].note) cards[it.id].note.value = (state[it.id] && state[it.id].note) || ''; });
+    if (cards[PAGE]) cards[PAGE].note.value = pageNote();
     applyDefaults(); save(); render(); applyFilters(true);
     document.getElementById('out').style.display = 'none';
     document.getElementById('toast').textContent = L('toast.reset');
@@ -3862,7 +3971,7 @@ function makeL(lang) {
     } else { fallback(); }
   });
   // Served by `render.js --serve`: Send posts the block to the local server, which hands it to Claude and exits;
-  // Share shows on a review gate only; it opens a two-question picker (what the reader gets, where it goes), then posts the block as GATE SHARE with as:/via:/to: lines: Claude builds the share page, pre-filled with it, and delivers it. Opened as a file, or in share mode, only Copy exists.
+  // Share shows on a review gate only; it opens a picker (what the reader gets, how a review goes out, where it goes), then posts the block as GATE SHARE with as:/via:/submit:/to: lines: Claude builds the share page, pre-filled with it, and delivers it. Opened as a file, or in share mode, only Copy exists.
   if (!shareMode && /^https?:$/.test(location.protocol)) {
     var send = document.getElementById('send'), copy = document.getElementById('copy'), share = document.getElementById('share');
     send.hidden = false;
@@ -3906,7 +4015,7 @@ function makeL(lang) {
       toRow.appendChild(toInput);
       shareBtn.type = 'button';
       cancel.type = 'button';
-      var radios = { as: {}, via: {} };
+      var radios = { as: {}, via: {}, submit: {} }, howFs;
       var sync = function () {
         // A review is posted on the merge/pull request: that route is the only one.
         if (sel.as === 'review') sel.via = 'review';
@@ -3915,6 +4024,7 @@ function makeL(lang) {
           r.disabled = sel.as === 'review' ? id !== 'review' : !r.dataset.available;
           r.checked = sel.via === id;
         });
+        howFs.hidden = sel.as !== 'review';
         toRow.hidden = sel.via === 'self';
         toInput.placeholder = (whereById[sel.via] && whereById[sel.via].placeholder && SHARE_PH[sel.via]) || (whereById[sel.via] && whereById[sel.via].placeholder) || '';
       };
@@ -3931,17 +4041,22 @@ function makeL(lang) {
           radio.checked = sel[name] === c.id;
           radios[name][c.id] = radio;
           radio.addEventListener('change', function () { sel[name] = c.id; sync(); });
-          var tx = shareText(name === 'as' ? 'what' : 'where', c);
+          var tx = name === 'submit' ? c : shareText(name === 'as' ? 'what' : 'where', c);
           text.appendChild(el('b', null, tx.label));
-          if (!c.available) text.appendChild(el('small', null, tx.reason));
+          if (!c.available || tx.hint) text.appendChild(el('small', null, tx.hint || tx.reason));
           row.appendChild(radio);
           row.appendChild(text);
           fs.appendChild(row);
         });
         picker.appendChild(fs);
+        return fs;
       };
       choices.where.forEach(function (c) { whereById[c.id] = c; });
       question(L('share.what'), 'as', choices.what);
+      // Published at once only when the human picks it here: the draft stays the default.
+      howFs = question(L('share.how'), 'submit', SHARE_SUBMIT.map(function (id) {
+        return { id: id, label: SHARE_HOW[id], available: true, hint: id === 'draft' ? '' : L('share.howNow') };
+      }));
       question(L('share.where'), 'via', choices.where);
       picker.appendChild(toRow);
       sync();
@@ -3955,7 +4070,7 @@ function makeL(lang) {
       shareBtn.addEventListener('click', function () {
         var toValue = toInput.value;
         picker.close();
-        post(shareBlock(output(), sel.as, sel.via, toValue), L('share.sent'), L('share.failed'), share);
+        post(shareBlock(output(), sel.as, sel.via, toValue, sel.submit), L('share.sent'), L('share.failed'), share);
       });
       document.body.appendChild(picker);
       picker.showModal();

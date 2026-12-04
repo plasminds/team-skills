@@ -90,12 +90,12 @@ The revised plan sits at the plan location of step 2, with `Status: draft` and t
 Declines or notes → revise by § 4 and re-render.
 
 **The human amends the decision at the gate** (picks a `reverses debate D<n>` option, or says so in a note):
-1. No fixer ran, so a record writer (sonnet, ~8) writes that `## Plan gate` line: the item, the new direction, the human's words.
+1. No fixer ran, so a record writer (sonnet, ~8) writes that `## Plan gate` line: the item, the new direction, the human's words, a `page note:` line included.
 2. Revise only the sub-plans or steps it changes.
 3. One CTO reviewer (sonnet, ~10) checks the changed steps.
 4. Re-gate only those steps. An amendment merges into the gate while it is unanswered; `-r<N>` only for a gate already answered (`<topic>-plan-r<N>.gate.json`; the earlier `.decisions.txt` stays on record).
 
-On full approval, a record writer adds the constraints born in § 1b to the decision record's `## Constraints` (source `<plan path>, Structure`); records each `(lifts K<n>)` of the plan gate's decisions as `K<n> lifted by the human, <their words>` and marks a lifted `KS<n>` line of the profile `lifted by <record path>`; adds each constraint found while planning that the human kept (`confirmed`, source `<plan path>`, the next free `K<n>` id); and appends every new `tech` constraint, from the debate gate or § 1b or kept at the plan gate, to the profile's `## Constraints` with the next free `KS<n>` id (`team-scan`), unless the rule is already listed there, `lifted by` ones included. Then remove `Status: draft` and hand off (`team-protocol` § *Handoff*) with the prompt `execute <plan path> with team-plan`, or `with <the project's own workflow>` when *Execution* says so. Execution starts from the plan file, not from a context holding the planning.
+On full approval, a record writer copies the block's `page note:` line, quoted, under the decision record's `## Plan gate`; adds the constraints born in § 1b to the decision record's `## Constraints` (source `<plan path>, Structure`); records each `(lifts K<n>)` of the plan gate's decisions as `K<n> lifted by the human, <their words>` and marks a lifted `KS<n>` line of the profile `lifted by <record path>`; adds each constraint found while planning that the human kept (`confirmed`, source `<plan path>`, the next free `K<n>` id); and appends every new `tech` constraint, from the debate gate or § 1b or kept at the plan gate, to the profile's `## Constraints` with the next free `KS<n>` id (`team-scan`), unless the rule is already listed there, `lifted by` ones included. Then remove `Status: draft` and hand off (`team-protocol` § *Handoff*) with the prompt `execute <plan path> with team-plan`, or `with <the project's own workflow>` when *Execution* says so. Execution starts from the plan file, not from a context holding the planning.
 
 ## Execution
 

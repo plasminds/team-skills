@@ -2,6 +2,11 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.40.0 — 2026-12-04
+
+- **A "Whole page" note.** The last row of every deciding page; the block carries it as a `page note:` line and the record copies it. On a shared review, the note reaches the branch owner's page and the posted review.
+- **team-review says when the branch moved.** After Send, before recording, one line in chat; re-opening the gate serves the page again.
+
 ## 0.39.0 — 2026-12-03
 
 - **`←` `→` move between a card's options.** The focus moves without choosing, the evidence pane follows, and `Enter` chooses. On a locked card they step the pane only; on a card without options they still change card. `↑` `↓` always change card.

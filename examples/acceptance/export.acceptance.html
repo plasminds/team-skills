@@ -339,6 +339,8 @@ svg.ic { width: 16px; height: 16px; flex: none; display: block; }
 .opt:disabled .rectag { color: var(--ink-3); background: var(--raised); }
 .mootmsg { display: flex; gap: 10px; align-items: center; font-size: 14.5px; color: var(--ink-2); margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: var(--raised); }
 .notewrap { display: flex; align-items: flex-start; gap: 12px; }
+.pagecard .notewrap { margin-top: 16px; }
+.pagecard .notewrap textarea { flex: 1 1 auto; min-width: 0; }
 .notewrap label { flex: none; display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); padding-top: 8px; }
 .note { flex: 1; min-width: 0; font: 14.5px/1.45 var(--sans); color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 10px;
   padding: 8px 11px; min-height: 38px; height: 38px; resize: vertical; caret-color: var(--ink); }
@@ -1013,7 +1015,7 @@ const CHROME_TEXT = {
     'help.tabStep': 'Step through the current card\'s options',
     'help.enter': 'Choose the focused option (again to clear)',
     'help.rec': 'Choose the recommended option', 'help.sug': 'Choose the suggested option',
-    'help.noteRow': 'Write a note on the current card',
+    'help.noteRow': 'Note on this card; on the last row of the list, a note on the whole page',
     'help.acceptAll': 'Accept the recommendation on every card still to decide', 'help.acceptSug': 'Accept the suggestion on every card still to decide',
     'help.send': 'Send the decisions to Claude',
     'help.copyAgent': 'Copy the prompt for your coding agent',
@@ -1068,6 +1070,8 @@ const CHROME_TEXT = {
     'meta.record': 'Record: ',
     'row.note': 'Has a note',
     'story.openAria': 'Open card {id}: {title}', 'story.recap': 'Recap: what is decided',
+    'page.row': 'Whole page', 'page.lead': 'A note on the page as a whole: a missing option, a question that spans several cards.',
+    'page.placeholder': 'Optional: a note on the whole page', 'page.recapHint': 'A note about the page as a whole goes in the next row.',
     'story.colQuestion': 'Question', 'story.colRec': 'Recommended', 'story.colChoice': 'Choice',
     'story.choose': 'Choose',
     'story.hintMany': 'Press 1–{max} or click · the evidence pane follows the option', 'story.hintOne': 'Press 1 or click · the evidence pane follows the option',
@@ -1281,7 +1285,7 @@ const CHROME_TEXT = {
     'help.tabStep': 'Parcourir les options de la carte courante',
     'help.enter': 'Choisir l\'option ciblée (encore une fois pour l\'effacer)',
     'help.rec': 'Choisir l\'option recommandée', 'help.sug': 'Choisir l\'option proposée',
-    'help.noteRow': 'Écrire une note sur la carte courante',
+    'help.noteRow': 'Note sur cette carte ; sur la dernière ligne de la liste, une note sur la page entière',
     'help.acceptAll': 'Accepter la recommandation sur chaque carte restant à décider', 'help.acceptSug': 'Accepter la suggestion sur chaque carte restant à décider',
     'help.send': 'Envoyer les décisions à Claude',
     'help.copyAgent': 'Copier le prompt pour votre agent de code',
@@ -1336,6 +1340,8 @@ const CHROME_TEXT = {
     'meta.record': 'Dossier : ',
     'row.note': 'A une note',
     'story.openAria': 'Ouvrir la carte {id} : {title}', 'story.recap': 'Récapitulatif : ce qui est décidé',
+    'page.row': 'Page entière', 'page.lead': 'Une note sur la page entière : une option qui manque, une question qui touche plusieurs cartes.',
+    'page.placeholder': 'Facultatif : une note sur toute la page', 'page.recapHint': 'Une note sur la page entière va dans la ligne suivante.',
     'story.colQuestion': 'Question', 'story.colRec': 'Recommandé', 'story.colChoice': 'Choix',
     'story.choose': 'Choisir',
     'story.hintMany': 'Touches 1–{max} ou clic · le volet suit l\'option', 'story.hintOne': 'Touche 1 ou clic · le volet suit l\'option',
@@ -1824,7 +1830,7 @@ function makeL(lang) {
   if (data.preset) {
     var pc = 0, pn = 0;
     var defaultOf = function (id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i].default; };
-    Object.keys(data.preset).forEach(function (id) { var p = data.preset[id]; if (!p || typeof p !== 'object') return; if (p.choice && p.choice !== defaultOf(id)) pc++; if (p.note) pn++; });
+    Object.keys(data.preset).forEach(function (id) { var p = data.preset[id]; if (id === '_page' || !p || typeof p !== 'object') return; if (p.choice && p.choice !== defaultOf(id)) pc++; if (p.note) pn++; });
     if (pc || pn) {
       var pv = { c: pc, n: pn }, pone = isOne(pc), pnone = isOne(pn);
       meta.appendChild(el('span', 'preset', pone ? (pnone ? L('meta.presetOneOne', pv) : L('meta.presetOneMany', pv)) : (pnone ? L('meta.presetManyOne', pv) : L('meta.presetManyMany', pv))));
@@ -1851,7 +1857,7 @@ function makeL(lang) {
   function home(it) { return it.block ? byIdx[it.block] : it; }
   // A deciding page (every kind but acceptance): one headless section first, the story order (storyRows: context rows and
   // weighty cards, minor refiners under their root), then the folded sections below; the recap row ends the list.
-  var RECAP = '_recap';
+  var RECAP = '_recap', PAGE = '_page';
   // Its card and evidence pane rules in style.css start with .story-page, as do its list's.
   // An acceptance page takes the same list and pane shell; its headless section holds its context rows (the cover first),
   // its cases stay in their Rule sections, and it has no recap.
@@ -1993,7 +1999,7 @@ function makeL(lang) {
   // List pane: every card, by section, each row a drawn status mark plus a word
   var list = el('div', 'list'); side.appendChild(list);
   var empty = el('div', 'empty', L('filter.noMatch')); empty.hidden = true; side.appendChild(empty);
-  var chipsById = {}, rowParts = {}, recapRow = null, ctxRows = {};
+  var chipsById = {}, rowParts = {}, recapRow = null, pageRow = null, pageMark = null, ctxRows = {};
   var PAST = { approve: L('past.approve'), decline: L('past.decline'), fix: L('past.fix'), leave: L('past.leave'), 'keep-rejected': L('past.keepRejected'), revive: L('past.revive'), ok: L('past.ok'), reopen: L('past.reopen'), defer: L('past.defer'), ask: L('past.ask'), drop: L('past.drop') };
   function word(o) { return PAST[o.value] || (o.side != null ? L('past.sidesWith', { label: o.side }) : o.label); }
   function sevOf(it) { return (it.tags || []).filter(function (t) { return /^(blocker|major|minor)$/.test(t); })[0]; }
@@ -2069,7 +2075,12 @@ function makeL(lang) {
     });
   });
   // The recap: the list's very last row, after every section (deciding pages).
-  if (storyPage) { recapRow = docRow(RECAP, 'sumrow recaprow', L('story.recap')); list.appendChild(recapRow); }
+  if (storyPage) { recapRow = docRow(RECAP, 'sumrow recaprow', L('story.recap')); list.appendChild(recapRow);
+    // The Whole page row closes the list: one note about the page, never counted (a note mark, no status).
+    pageRow = docRow(PAGE, 'sumrow pagerow', L('page.row'));
+    pageMark = el('span', 'nmark'); pageMark.title = L('row.note'); pageMark.appendChild(icon('note')); pageMark.hidden = true;
+    pageRow.children[1].appendChild(pageMark); list.appendChild(pageRow);
+  }
   var hasAfter = items.some(function (it) { return rowsMeta[it.id] && rowsMeta[it.id].kind === 'after'; });
   var hasOn = items.some(function (it) { return rowsMeta[it.id] && rowsMeta[it.id].kind === 'on'; });
   // The key to the rails goes in the Keys dialog; a ? beside the list title opens it.
@@ -2098,7 +2109,7 @@ function makeL(lang) {
   }
   function refit() { fade(); measureNY(); }
   if (window.ResizeObserver) { var fro = new ResizeObserver(refit); fro.observe(side); fro.observe(list); } else measureNY();
-  function rowOf(id) { return id === RECAP ? recapRow : ctxRows[id] || chipsById[id]; }
+  function rowOf(id) { return id === RECAP ? recapRow : id === PAGE ? pageRow : ctxRows[id] || chipsById[id]; }
   function paintRails() {
     var ls = litSet();
     Object.keys(rowParts).forEach(function (id) {
@@ -3024,7 +3035,7 @@ function makeL(lang) {
     var c = el('article', 'card recapcard'), main = el('section', 'c-main panel'), body = el('div', 'c-scroll scroll');
     c.id = 'd-' + RECAP; main.setAttribute('role', 'region'); main.setAttribute('aria-labelledby', 'h-' + RECAP);
     var h = el('div', 'ch'), ctitle = el('h2', 'ctitle', L('story.recap')); ctitle.id = 'h-' + RECAP;
-    h.appendChild(ctitle); body.appendChild(h);
+    h.appendChild(ctitle); body.appendChild(h); body.appendChild(el('p', 'lead', L('page.recapHint')));
     var wrap = el('div', 'tbox'), t = el('table', 'btable recap'), th = el('thead'), hr = el('tr'), tb = el('tbody');
     // A review share's recap names the reviewer's suggestion, as its option rows do.
     var colRec = reviewShare ? L('card.suggested') : L('story.colRec'), sug = reviewShare ? function (it) { return reviewerSuggests(data, it); } : null;
@@ -3067,6 +3078,26 @@ function makeL(lang) {
     else sec.items.forEach(function (it) { app.appendChild(card(it)); });
   });
   if (storyPage) app.appendChild(recapCard());
+  // The Whole page card: one note about the page as a whole, written to the block as its `page note:` line.
+  function pageNote() { return (state[PAGE] && state[PAGE].note) || ''; }
+  function pageCard() {
+    var c = el('article', 'card pagecard'), main = el('section', 'c-main panel'), body = el('div', 'c-scroll scroll');
+    c.id = 'd-' + PAGE; main.setAttribute('role', 'region'); main.setAttribute('aria-labelledby', 'h-' + PAGE);
+    var h = el('div', 'ch'), ctitle = el('h2', 'ctitle', L('page.row')); ctitle.id = 'h-' + PAGE;
+    h.appendChild(ctitle); body.appendChild(h); body.appendChild(el('p', 'lead', L('page.lead')));
+    var nw = el('div', 'notewrap'), lab = el('label', null, reviewShare ? L('card.note') : L('card.noteClaude')), note = el('textarea', 'note');
+    lab.appendChild(el('kbd', null, 'N'));
+    note.id = 'note-' + PAGE; lab.htmlFor = note.id; note.placeholder = L('page.placeholder'); note.rows = 1;
+    note.value = pageNote();
+    note.addEventListener('input', function () { state[PAGE] = state[PAGE] || {}; state[PAGE].note = note.value; save(); pageMark.hidden = !note.value.trim(); applyFilters(true); });
+    nw.appendChild(lab); nw.appendChild(note); body.appendChild(nw);
+    var pane = evPane(PAGE, true);
+    pane.evb.appendChild(el('p', 'ev-empty', L('ev.nothing')));
+    main.appendChild(body); c.appendChild(main); c.appendChild(pane.ev);
+    cards[PAGE] = { it: null, card: c, buttons: [], note: note, ctitle: ctitle, ev: pane.ev, noEv: true };
+    return c;
+  }
+  if (storyPage) app.appendChild(pageCard());
 
   function applyDefaults() {
     items.forEach(function (it) {
@@ -3103,11 +3134,14 @@ function makeL(lang) {
     filterN.textContent = String(nf); filterN.hidden = !nf;
     list.classList.toggle('filtering', !!active);
     if (recapRow) recapRow.hidden = !!active;
+    // The page note shows under the "with note" filter alone, when it holds text and no other filter is set.
+    var pageShown = !!pageRow && !!active && !q.length && filters.kind === 'all' && !filters.group && !filters.tag && filters.status === 'note' && !!pageNote().trim();
+    if (pageRow) pageRow.hidden = !!active && !pageShown;
     Object.keys(ctxRows).forEach(function (id) { ctxRows[id].hidden = !!active; });
     shown.textContent = Lp('filter.shown', total, { total: items.length });
     shownRow.hidden = !active;
     clear.hidden = !active;
-    empty.hidden = !!total;
+    empty.hidden = !!total || pageShown;
   }
   search.addEventListener('input', function () { applyFilters(); });
   clear.addEventListener('click', function () {
@@ -3118,7 +3152,7 @@ function makeL(lang) {
   // Keyboard navigation: one cursor through the list, the cover first
   var order = [];
   sections.forEach(function (sec) { (sec.headless ? sec.rows : sec.items).forEach(function (r) { order.push(r.id); }); });
-  if (storyPage) order.push(RECAP);
+  if (storyPage) { order.push(RECAP); order.push(PAGE); }
   function visibleIds() { return order.filter(function (id) { return !rowOf(id).hidden; }); }
   // The evidence pane of a story card: [ and ] show the previous or next option's evidence, without picking it.
   // ← → on a card with two options or more: the focus moves from option to option without picking one (Enter or Space
@@ -3258,6 +3292,7 @@ function makeL(lang) {
       var rv = reviewShare ? reviewerSuggests(data, c.it) : (c.it.options.filter(function (x) { return x.recommended; })[0] || {}).value;
       if (rv != null && !moot && choiceOf(cur) !== rv) choose(cur, rv); else return;
     }
+    else if (k === 'n' && cur === PAGE) { if (narrowQ.matches) setTab('card'); cards[PAGE].note.focus(); }
     else if (k === 'n' && c) { if (narrowQ.matches) setTab('card'); c.note.focus(); }
     else if ((e.key === 'b' || e.key === 't') && !mode.decide && c && c.tabs) { var bt = e.key === 'b' ? 'business' : 'tech'; setCardLens(c, lensView === bt ? 'both' : bt); }
     else if (k === 'l' && !mode.decide) setLens({ both: 'business', business: 'tech', tech: 'both' }[lensView]);
@@ -3421,7 +3456,7 @@ function makeL(lang) {
       if (it.default == null || (!v && !moot)) { asked++; if (v || moot) done++; else if (it.footprint == null) leftForAccept++; }
     });
     drawOutcomes();
-    if (storyPage) recapPaint();
+    if (storyPage) { recapPaint(); pageMark.hidden = !pageNote().trim(); }
     sections.forEach(function (sec) {
       if (!sec.count) return;
       var n = sec.items.filter(function (it) { return choiceOf(it.id) || mootBy(it, items, state); }).length;
@@ -3464,7 +3499,7 @@ function makeL(lang) {
       // move the option away from the pointer, and lose the click.
       if (ae && ae.classList && (ae.classList.contains('opt') || ae.classList.contains('opick')) && ae.matches(':focus-visible')) keys.push(['Enter', L('legend.enter'), 'ctx']);
       keys.push(['U', L('nav.nextOpen')]);
-      if (c) keys.push(['N', L('legend.note')]);
+      if (c || cur === PAGE) keys.push(['N', L('legend.note')]);
       keys.push(['A', shareMode ? L('bar.acceptSuggestions') : L('bar.acceptRecommended')]);
       keys.push(served ? ['S', L('legend.send')] : ['C', shareMode ? L('out.copyPrompt') : L('bar.copy')]);
       keys.push(['?', L('legend.allKeys')]);
@@ -3518,7 +3553,7 @@ function makeL(lang) {
       after1: 'Comes after %s, which you did not choose: ask me before doing it without it.', afterN: 'Comes after %s, which you did not choose: ask me before doing it without them.',
       revived: 'Revived — propose first', revivedRule: 'Do not do these yet: propose each one to me first (scope, size, risk) and wait for my answer.',
       open: 'Undecided — ask me first', openRule: 'Ask me before touching any of these.',
-      notes: 'My notes', end: 'Finally',
+      notes: 'My notes', pageNote: 'Whole page', end: 'Finally',
       afterCheck1: 'Comes after %s: check it is done; if not, ask me first.', afterCheckN: 'Comes after %s: check they are done; if not, ask me first.',
       suggestion: 'Reviewer\'s suggestion: ', noteOnly: 'Reviewer\'s note: ', afterThread: 'Comes after %s (see its thread or the review body).',
       suggestionLabel: 'Suggested change (apply in one click):', suggestionFor: 'Suggested change for «%s» (apply in one click):',
@@ -3538,7 +3573,7 @@ function makeL(lang) {
       after1: 'Vient après %s, que tu n\'as pas retenu : demande-moi avant de le faire sans.', afterN: 'Vient après %s, que tu n\'as pas retenus : demande-moi avant de le faire sans.',
       revived: 'Idées rejetées relancées — propose d\'abord', revivedRule: 'Ne les fais pas encore : propose-les-moi d\'abord (périmètre, taille, risque) et attends ma réponse.',
       open: 'Non tranché — demande-moi d\'abord', openRule: 'Demande-moi avant de toucher à l\'un de ces points.',
-      notes: 'Mes notes', end: 'Pour finir',
+      notes: 'Mes notes', pageNote: 'Page entière', end: 'Pour finir',
       afterCheck1: 'Vient après %s : vérifie que c\'est fait ; sinon, demande-moi d\'abord.', afterCheckN: 'Vient après %s : vérifie qu\'ils sont faits ; sinon, demande-moi d\'abord.',
       suggestion: 'Suggestion du relecteur : ', noteOnly: 'Note du relecteur : ', afterThread: 'Vient après %s (voir son fil ou le corps de la revue).',
       suggestionLabel: 'Modification suggérée (applicable en un clic) :', suggestionFor: 'Modification suggérée pour « %s » (applicable en un clic) :',
@@ -3667,6 +3702,8 @@ function makeL(lang) {
     if (open.length) out.push('', '## ' + t.open, t.openRule, open.join('\n'));
     if (checked.length) out.push('', '## ' + t.checked, t.checkedRule, checked.join('\n'));
     if (unverified.length) out.push('', '## ' + t.unverified, t.unverifiedRule, unverified.join('\n'));
+    var pn = state._page && state._page.note && state._page.note.trim();
+    if (pn) notes.unshift('- ' + t.pageNote + ': ' + pn.replace(/\s+/g, ' '));
     if (notes.length) out.push('', '## ' + t.notes, notes.join('\n'));
     out.push('', '## ' + t.end, t.endText);
     return out.join('\n');
@@ -3782,6 +3819,8 @@ function makeL(lang) {
     if (cover && cover.facts && cover.facts.length) sum.push(cover.facts.map(function (f) { return '- **' + f.label + '**' + t.colon + f.text; }).join('\n'));
     if (sum.length) body.push(sum.join('\n\n'));
     if (data.pageUrl) body.push(t.page.replace('%s', function () { return data.pageUrl; }));
+    var pageNote = state._page && state._page.note && state._page.note.trim();
+    if (pageNote) body.push('**' + t.pageNote + '**' + t.colon + pageNote.replace(/\s+/g, ' '));
     if (questions.length) body.push('### ' + t.questions + '\n' + t.questionsHowTo + '\n' + questions.join('\n'));
     body.push(t.howTo);
     body.push(t.counts.replace('%m', nMajor).replace('%k', nMinor));
@@ -3807,6 +3846,8 @@ function makeL(lang) {
     var lines = ['GATE DECISIONS — ' + data.title];
     if (data.source) lines.push('record: ' + data.source);
     if (mode) lines.push('mode: ' + mode);
+    var pn = state._page && state._page.note && state._page.note.trim();
+    if (pn) lines.push('page note: ' + pn.replace(/\s+/g, ' '));
     items.forEach(function (it) {
       var s = state[it.id] || {};
       var moot = mootBy(it, items, state);
@@ -3903,6 +3944,7 @@ function makeL(lang) {
   document.getElementById('reset').addEventListener('click', function () {
     state = JSON.parse(JSON.stringify(data.preset || {}));
     items.forEach(function (it) { if (cards[it.id].note) cards[it.id].note.value = (state[it.id] && state[it.id].note) || ''; });
+    if (cards[PAGE]) cards[PAGE].note.value = pageNote();
     applyDefaults(); save(); render(); applyFilters(true);
     document.getElementById('out').style.display = 'none';
     document.getElementById('toast').textContent = L('toast.reset');

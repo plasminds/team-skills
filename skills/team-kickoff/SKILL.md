@@ -87,7 +87,7 @@ Status: draft
 [Points the roles defer past v1, and its dissenting views worth noting: what, who raised it, what would reopen it. A choice with no majority goes to `tensions`, not here]
 
 ## Human decisions
-[Each gate item with its choice and the human's note]
+[Each gate item with its choice and the human's note; the `page note:` line, if any]
 ```
 
 **REQUIRED SUB-SKILL:** use `team-view` (`kind: "kickoff"`, `source` = the kickoff record); the gate writer builds and renders the page. Map it like this:

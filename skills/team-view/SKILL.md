@@ -23,6 +23,7 @@ Turns a gate into a local HTML decision page: where the work lands beside today'
    ```
    GATE DECISIONS — <title>
    record: <path>
+   page note: the options miss a rollback
    S1 = approve
    F1 = keep | note: add a comment explaining why
    D2 = buy (lifts K2) | note: the vendor already holds the data
@@ -31,6 +32,7 @@ Turns a gate into a local HTML decision page: where the work lands beside today'
    S9 = UNDECIDED
    ```
    The block is headed `GATE DECISIONS` (and `GATE SHARE` for a share); the older `CEO DECISIONS` and `CEO SHARE` headers are still accepted.
+   A `page note: <text>` line (after `mode:`, before the cards) is the human's note on the whole page: the record writer copies it. It is a note: one that asks a question is an open answer (`team-protocol` § *Handoff*). Auto-accept never writes one.
    `T*` lines are tension verdicts (the side the human took, or `defer`). A rejected item comes back as `keep-rejected` or `revive`, and a revived one re-enters the calling skill's flow as a new candidate.
    A `(lifts K<n>)` after a choice: the human took an option that breaks constraint `K<n>`, which lifts it (`team-protocol` § *Bridge*); the calling skill's record writer records the lift. With no note on that line, ask once for the reason, in one line, to record as their words.
    `= reopen` on a settled item: that answer is open again; ask it in chat like an UNDECIDED. `= moot (D1 = x)`: the card is dropped; record it `moot`. `= ok`: nothing to do.
