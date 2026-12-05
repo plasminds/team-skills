@@ -46,7 +46,7 @@ In Round 1, analyze the decision's underlying assumptions and name what would fa
 [Your stance, in one line, naming the option you back ("backs B"), or "none: drop the question"]
 
 ### Evidence
-[Checkable: file:line, doc, command output, measurement, or a quoted claim from another role that you refute. Open with the test it answers, as a question. A position without it is not counted. Start each line with its lens, `business` or `tech` (`bridge.md`, beside this file)]
+[Checkable: file:line, doc, command output, measurement, or a quoted claim from another role that you refute. Open with the test it answers, as a question. A position without it is not counted. Start each line with its lens, `business` or `tech` (`bridge.md`, beside this file). A universe line (in the target project's code) or name pair you suspect goes here as `proposed profile line: <the line in the profile's shape>`, with its `file:line`; nothing is written until the human says yes at the gate.]
 
 ### Trade-offs
 | Option | Gains | Costs | Lens |

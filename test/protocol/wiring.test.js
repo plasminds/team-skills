@@ -51,3 +51,23 @@ test('no other skill gets a C1 line', () => {
     if (fs.existsSync(f)) assert.ok(!fs.readFileSync(f, 'utf8').includes('check.js cites'), d);
   }
 });
+
+test('council-structure: check.js index appears in team-plan and team-debate only (K1, K2)', () => {
+  const has = d => read(`skills/${d}/SKILL.md`).includes('check.js index');
+  assert.ok(has('team-plan'), 'team-plan');
+  assert.ok(has('team-debate'), 'team-debate');
+  assert.ok(read('skills/team-debate/SKILL.md').includes('on exit 1, carry on and pass the lines as written'));
+  for (const d of fs.readdirSync(path.join(ROOT, 'skills'))) {
+    if (d === 'team-plan' || d === 'team-debate') continue;
+    if (fs.existsSync(path.join(ROOT, 'skills', d, 'SKILL.md'))) assert.ok(!has(d), d);
+  }
+});
+
+test('council-structure: check.js profile appears in team-debate only (D4)', () => {
+  const has = d => read(`skills/${d}/SKILL.md`).includes('check.js profile');
+  assert.ok(has('team-debate'), 'team-debate');
+  for (const d of fs.readdirSync(path.join(ROOT, 'skills'))) {
+    if (d === 'team-debate') continue;
+    if (fs.existsSync(path.join(ROOT, 'skills', d, 'SKILL.md'))) assert.ok(!has(d), d);
+  }
+});

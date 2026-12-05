@@ -5,7 +5,7 @@ description: Use before the first run of any other team-* skill in a project (te
 
 # team-scan
 
-Produces the project profile that every team-* skill reads. Run it once per project, again when the stack, conventions or skills change. Re-running overwrites `.council/project-profile.md`, except its `## Constraints`, `## Known flakes`, `## Environment limits`, `## Run preferences` and a user-corrected `## Expected load`, which it keeps (see *Procedure*); git tracks history.
+Produces the project profile that every team-* skill reads. Run it once per project, again when the stack, conventions or skills change. Re-running overwrites `.council/project-profile.md`, except its `## Constraints`, `## Known flakes`, `## Environment limits`, `## Run preferences`, `## Code universes`, `## Name pairs` and a user-corrected `## Expected load`, which it keeps (see *Procedure*); git tracks history.
 
 ## What to detect
 
@@ -37,7 +37,7 @@ Produces the project profile that every team-* skill reads. Run it once per proj
 
 1. Confirm the target directory (default: cwd). In a git worktree, look at its siblings first (§ *Sibling worktrees*).
 2. Gather the signals above with read-only tools. Prefer batched, non-interactive commands; do not modify project files other than the profile.
-3. Write `.council/project-profile.md` using the output format below. Create `.council/` if absent. If a profile exists, keep its `## Constraints` lines as they are (ids, status, `lifted by` marks) and add the new ones with the next free `KS<n>` id (a rule already listed, `lifted by` ones included, is not new): a standing constraint is never renumbered or deleted. Keep its `## Known flakes`, `## Environment limits` and `## Run preferences` lines as they are too, and its `## Expected load` line when its source is `the user`.
+3. Write `.council/project-profile.md` using the output format below. Create `.council/` if absent. If a profile exists, keep its `## Constraints` lines as they are (ids, status, `lifted by` marks), the lifted ones under a `### Lifted` tail that ends the section: a lifted line still among the others moves there, text verbatim; add the new ones with the next free `KS<n>` id (a rule already listed, `lifted by` ones included, is not new): a standing constraint is never renumbered or deleted. Keep its `## Known flakes`, `## Environment limits` and `## Run preferences` lines as they are too, and its `## Expected load` line when its source is `the user`. Keep its `## Code universes` and `## Name pairs` lines as they are, except that a universe line whose path no longer exists gets ` — stale <date>` appended; it is never deleted, and team-scan writes no line in either section.
 4. Report a one-line summary and the profile path. The summary gains one machine-tools clause, the found tools first, then `; not found: <tools>` and `; failing: <tools>`, each empty clause left out; `none found` takes the place of the found tools when no tool answered its probe; `all five` may stand for the five names when a clause holds all of them. One line per state:
    - all found: `machine tools: all five found`
    - some not found: `machine tools: gitleaks, ast-grep; not found: crapper, dryer, osv-scanner`
@@ -94,9 +94,20 @@ One line; reviewers judge races and scale against it:
 - Memory/feedback/design-doc signals worth carrying into debates
 - Off-model seat: yes | no | ask (default: ask)
 
+## Code universes
+Exceptions only, in the target project's code, one line each, written only after the human's yes at a team-debate gate, never by team-scan: `live` = in force, the main path; `leftover` = present, no longer the main path; `ghost` = named or filed but not wired. Never implement against a ghost; touch a leftover only when its path is in scope; cite `file:line` before relying on a ghost or leftover line; absence means not recorded, not confirmed live:
+- ghost|leftover — `<path>` — <why> — <source: record path>, <date>[ — stale <date>]
+
+## Name pairs
+A product term that names a different code identifier (`=`), or a code name the business reads differently (`≠`), one line each, written only after the human's yes (a team-debate gate or its Glossary question), never by team-scan; absence means not recorded:
+- <term> = `<identifier>` — <source: record path | the human, glossary>, <date>
+- `<code name>` ≠ <word>: for the business it means <meaning> — <source>, <date>
+
 ## Constraints
 Standing `tech` constraints (`team-protocol` § *Bridge*), one line each, ids stable across runs:
-- KS1 — <the rule> — <source: a decision record or plan path, or a CLAUDE.md line> — confirmed | lifted by <record path>
+- KS1 — <the rule> — <source: a decision record or plan path, or a CLAUDE.md line> — confirmed
+### Lifted
+- KS<n> — <the rule> — <source> — lifted by <record path>
 
 ## Known flakes
 Tests that fail, then pass on a rerun, one line each; an executor counts a red one as green only when its brief lists it (`team-protocol` § *Execution*):
@@ -127,7 +138,8 @@ A project checked out as one worktree per branch, with `.council/` gitignored, h
 ## Notes
 - Keep the profile to facts, one line each: it is injected into every agent's context.
 - If a domain has no specialist, write "none"; the debate still runs.
-- `## Constraints` also grows at plan approval (`team-plan` appends the new `tech` constraints), and is read by every debate framing, the plan reviewers and the gate writers. A constraint lifted at a gate is marked `lifted by <record path>`, never deleted.
+- `## Constraints` also grows at plan approval (`team-plan` appends the new `tech` constraints), and is read by every debate framing, the plan reviewers and the gate writers. A constraint lifted at a gate is marked `lifted by <record path>` and moved under `### Lifted`, never deleted.
+- `## Code universes` and `## Name pairs` grow only in a team-debate run, after the human's yes: the orchestrator writes a pair the human gives at the Glossary question, and the record writer writes the lines approved at the gate. A rescan marks a vanished path `stale` and keeps the line.
 - `## Known flakes` grows at each team-review or team-refactor gate: the record writer appends the flakes its Recon saw. Remove a line only when its test is fixed.
 - `## Run preferences` grows when a run asks one of its questions: the orchestrator writes the user's answer as the line, source `the user, <date>`. A line changes only when the user says otherwise. team-scan never writes the `Dependency scan` line itself: the orchestrator asks and records it before Recon, by `machine-tools.md`, and the line is changed by editing it. team-scan never writes the `Brand` line either: the first of team-deck or team-video to run asks, in its opening question block, and records the answer in this section; with no answer it records the default above, source `the user, <date>, default taken`, so the question is asked once. The `Brand` colours are the primary, then an optional secondary and an optional surface, space-separated; a missing secondary takes the primary, a missing surface takes the primary mixed 8% into white; `neutral` means no brand colour. `<repo name>` is the last path segment of `git remote get-url origin`, `.git` stripped; with no `origin`, the folder that holds `git rev-parse --path-format=absolute --git-common-dir` (the parent of `.git` or `.bare`), never a worktree's own folder.
 - The `Machine tools` line lists the found tools with versions (`crapper (no version)` for one without a version command, e.g. `gitleaks 8.30.1, ast-grep 0.51.1, crapper (no version)`), or `none found` when no tool answered its probe; it never names a tool not found or failing (that split is the summary line's only), and never says how to get a tool.

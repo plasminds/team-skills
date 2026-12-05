@@ -2,6 +2,12 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.42.0 — 2026-12-05
+
+- **Decisions and their plans in one list.** `check.js index` prints each decision with its plans and their status, and flags a header key that disagrees with the plans. Plan approval now writes `Status: approved`, and `Implemented by:` lists every plan that carried a decision out.
+- **Debate seats read a shorter profile.** `check.js profile` prints the profile without its standing constraints, behind a one-line pointer; team-debate hands that excerpt to its seats.
+- **Code universes and name pairs.** Two profile sections, filled only after the human's yes and kept by team-scan; the Glossary step lists the recorded pairs and asks only about new terms. Lifted constraints move under a `### Lifted` tail.
+
 ## 0.41.0 — 2026-12-05
 
 - **Citations checked before a debate's synthesis.** `check.js cites` reads each seat's `file:line` citations; a line that does not exist marks the position `citation missing`, which keeps its count.

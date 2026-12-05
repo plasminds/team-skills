@@ -34,7 +34,7 @@ Reachability: every case the plan handles beyond Examples, and every `unverified
         ↓
 Write draft to <Plan location>/YYYY-MM-DD-<topic>.md (profile's Run preferences)
         ↓
-Present plan to human → approved: remove Status: draft, hand off
+Present plan to human → approved: set Status: approved, hand off
 ```
 
 ### 1. Load context
@@ -95,7 +95,7 @@ Declines or notes → revise by § 4 and re-render.
 3. One CTO reviewer (sonnet, ~10) checks the changed steps.
 4. Re-gate only those steps. An amendment merges into the gate while it is unanswered; `-r<N>` only for a gate already answered (`<topic>-plan-r<N>.gate.json`; the earlier `.decisions.txt` stays on record).
 
-On full approval, a record writer copies the block's `page note:` line, quoted, under the decision record's `## Plan gate`; adds the constraints born in § 1b to the decision record's `## Constraints` (source `<plan path>, Structure`); records each `(lifts K<n>)` of the plan gate's decisions as `K<n> lifted by the human, <their words>` and marks a lifted `KS<n>` line of the profile `lifted by <record path>`; adds each constraint found while planning that the human kept (`confirmed`, source `<plan path>`, the next free `K<n>` id); and appends every new `tech` constraint, from the debate gate or § 1b or kept at the plan gate, to the profile's `## Constraints` with the next free `KS<n>` id (`team-scan`), unless the rule is already listed there, `lifted by` ones included. Then remove `Status: draft` and hand off (`team-protocol` § *Handoff*) with the prompt `execute <plan path> with team-plan`, or `with <the project's own workflow>` when *Execution* says so. Execution starts from the plan file, not from a context holding the planning.
+On full approval, a record writer copies the block's `page note:` line, quoted, under the decision record's `## Plan gate`; adds the constraints born in § 1b to the decision record's `## Constraints` (source `<plan path>, Structure`); records each `(lifts K<n>)` of the plan gate's decisions as `K<n> lifted by the human, <their words>` and marks a lifted `KS<n>` line of the profile `lifted by <record path>` and moves it, text otherwise verbatim, under the `### Lifted` tail that ends `## Constraints` (adding the tail when absent); adds each constraint found while planning that the human kept (`confirmed`, source `<plan path>`, the next free `K<n>` id); and appends every new `tech` constraint, from the debate gate or § 1b or kept at the plan gate, to the profile's `## Constraints` with the next free `KS<n>` id (`team-scan`), unless the rule is already listed there, `lifted by` ones included. Then replace `Status: draft` with `Status: approved` (execution later overwrites it with `executed` or `stopped — <reason>`) and hand off (`team-protocol` § *Handoff*) with the prompt `execute <plan path> with team-plan`, or `with <the project's own workflow>` when *Execution* says so. Execution starts from the plan file, not from a context holding the planning.
 
 ## Execution
 
@@ -111,7 +111,7 @@ Rules of this skill's own, on top of `team-protocol` § *Execution*:
 
 Whichever path ran, offer, never impose, `team-review` on the executed diff, as a review of your own branch: the final reviewer checks conformance to the plan, not correctness or security. Its Recon takes this plan and the decision record as the intent.
 
-Set `Status: executed` on the plan when done, and whenever it becomes `executed` (a final rerun kept red included), put `Implemented by: <plan path>` under the `Status:` line of the decision record named at the plan's top; when the header already holds the key, replace its value, never add a second line; a plan that stopped, a drop after a red final rerun included, gets none.
+Set `Status: executed` on the plan when done, and whenever it becomes `executed` (a final rerun kept red included), put `Implemented by: <plan path>` under the `Status:` line of the decision record named at the plan's top; when the header already holds the key, append this plan to its value unless it is already listed, plans separated by commas (a single value is a list of one), never add a second line; a plan that stopped, a drop after a red final rerun included, gets none. Then run `node <base directory>/../team-protocol/check.js index .council/decisions <plan location>` once; on exit 1, put its `key disagrees` lines in the closing message as written; never edit a record to clear one.
 ## Rationalizations
 
 The shared ones are in `team-protocol`. These are the planner's own.

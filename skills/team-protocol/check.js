@@ -2,6 +2,8 @@
 // Mechanical checks on the files a run writes. Node built-ins only (K5); writes nothing but stdout (K4).
 //   node check.js cites [--root <dir>] <file>…   the `file:line` citations of seat files: does the line exist?
 //   node check.js links [--root <dir>] <file|folder>…   the paths a record names: do they resolve?
+//   node check.js index [--root <dir>] <file|folder>…   decisions and plans with status: does each header key agree with the plans?
+//   node check.js profile [--root <dir>] <profile>   the profile without ## Constraints, for debate seats
 // Exit 0 nothing to report, 1 findings, 2 usage.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -9,7 +11,7 @@ const { execFileSync } = require('node:child_process');
 
 // `name.ext:N`, `:N-M` or `:N,M,…`. A trailing `\ . , ) :` never enters the path (capture 1).
 const CITE = /([A-Za-z0-9_.@\/-]*[A-Za-z0-9_-]\.[A-Za-z0-9]{1,6}):(\d+)(?:-(\d+))?((?:,\s?\d+)*)/g;
-const USAGE = 'usage: node check.js cites|links [--root <dir>] <file|folder>…';
+const USAGE = 'usage: node check.js cites|links|index|profile [--root <dir>] <file|folder>…';
 
 // The repo's tracked files, repo-relative; read once per root, and only when asked. A failing git gives [].
 const trackedCache = new Map();
@@ -176,6 +178,90 @@ function links(files, opts) {
   return out;
 }
 
+// A folder's top-level `.md` files, sorted by name (never recursing); any other argument is one file.
+function records(args) {
+  const out = [];
+  for (const a of args) {
+    if (!fs.existsSync(a)) continue;
+    if (kindOf(a) === 'dir') {
+      for (const e of fs.readdirSync(a, { withFileTypes: true }).sort((x, y) => (x.name < y.name ? -1 : 1))) {
+        if (e.isFile() && e.name.endsWith('.md')) out.push(path.join(a, e.name));
+      }
+    } else out.push(a);
+  }
+  return out;
+}
+
+const DECISION_PATH = /\.council\/decisions\/[^\s`'")\]\/]+\.md/;
+const firstWord = s => s.split(/\s+/)[0];
+
+// Decisions and the plans naming them, with a flag where a header key disagrees with the plans.
+// → { lines, disagrees }
+function index(files, opts) {
+  const root = path.resolve(opts.root);
+  const decisions = [];
+  const plans = [];
+  for (const f of files) {
+    const at = rel(root, f);
+    const text = fs.readFileSync(f, 'utf8').split('\n');
+    const find = prefix => { const l = text.find(x => x.startsWith(prefix)); return l === undefined ? null : l.slice(prefix.length).trim(); };
+    const status = find('Status:');
+    if (path.posix.basename(path.posix.dirname(at)) === 'decisions') {
+      const superseded = text.some(x => x.startsWith('Superseded by:'));
+      const word = superseded ? 'superseded' : status ? firstWord(status) : 'no status';
+      const note = superseded ? status || '' : status ? status.slice(firstWord(status).length).trim() : '';
+      const key = find('Implemented by:');
+      decisions.push({ at, status: word, note, key: key === null ? null : key.split(',').map(s => s.trim()).filter(Boolean) });
+    } else {
+      const m = text.slice(0, 12).join('\n').match(DECISION_PATH);
+      plans.push({ at, status: status ? firstWord(status) : 'no status', decision: m ? m[0] : null });
+    }
+  }
+  const byName = (a, b) => (a.at < b.at ? -1 : 1);
+  decisions.sort(byName);
+  plans.sort(byName);
+  const lines = ['legend: no status = written before `approved` existed'];
+  let disagrees = false;
+  for (const d of decisions) {
+    const mine = plans.filter(p => p.decision === d.at);
+    const flags = [];
+    const add = mine.filter(p => p.status === 'executed' || p.status === 'no status');
+    if (!d.key && add.length) flags.push('header missing → add: Implemented by: ' + add.map(p => p.at).join(', '));
+    if (d.key) {
+      for (const k of d.key) {
+        if (!mine.some(p => p.at === k)) { flags.push('key disagrees: names ' + k + ', which does not name this decision'); disagrees = true; }
+      }
+      for (const p of mine) {
+        if (p.status === 'executed' && !d.key.includes(p.at)) { flags.push('key disagrees: misses ' + p.at); disagrees = true; }
+      }
+    }
+    lines.push([d.status, d.at].join('  ') + (flags.length ? '  ' + flags.join('; ') : '') + (d.note ? '  (' + d.note + ')' : ''));
+    for (const p of mine) lines.push('  ' + p.status + '  ' + p.at);
+  }
+  const orphans = plans.filter(p => !p.decision);
+  if (orphans.length) {
+    lines.push('no decision');
+    for (const p of orphans) lines.push('  ' + p.status + '  ' + p.at);
+  }
+  return { lines, disagrees };
+}
+
+// The profile with its `## Constraints` block (heading up to the next `## `, trailing blank lines kept) replaced by one
+// pointer line. A profile with no such heading comes back as it is. → the text to print
+function profile(file, opts) {
+  const root = path.resolve(opts.root);
+  const text = fs.readFileSync(file, 'utf8').split('\n');
+  const start = text.indexOf('## Constraints');
+  if (start < 0) return text.join('\n');
+  let next = text.findIndex((l, i) => i > start && l.startsWith('## '));
+  if (next < 0) next = text.length;
+  let last = next;
+  while (last > start + 1 && text[last - 1].trim() === '') last--;
+  const pointer = '`## Constraints` omitted (' + (last - start) + ' lines); read it in the full profile at `' + rel(root, file)
+    + '` only if your Constraints block cites an id';
+  return [...text.slice(0, start), pointer, ...text.slice(last)].join('\n');
+}
+
 module.exports = { CITE, tracked, resolve, cites, links };
 
 function main() {
@@ -186,7 +272,17 @@ function main() {
     if (args[i] === '--root') root = args[++i];
     else files.push(args[i]);
   }
-  if ((mode !== 'cites' && mode !== 'links') || !root || !files.length) { console.error(USAGE); process.exit(2); }
+  if (!['cites', 'links', 'index', 'profile'].includes(mode) || !root || !files.length) { console.error(USAGE); process.exit(2); }
+  if (mode === 'profile') {
+    process.stdout.write(profile(files[0], { root }));
+    return;
+  }
+  if (mode === 'index') {
+    const r = index(records(files), { root });
+    for (const l of r.lines) console.log(l);
+    process.exitCode = r.disagrees ? 1 : 0;
+    return;
+  }
   if (mode === 'links') {
     const r = links(files, { root });
     const warned = r.warned ? ', ' + r.warned + ' warned' : '';
