@@ -92,7 +92,7 @@ var viewTheme = (function () {
   // The page's language: every chrome string goes through L / Lp (CHROME_TEXT). render.js already wrote <html lang> and
   // the title; the script sets both again.
   var LANG = data.lang === 'fr' ? 'fr' : 'en';
-  var _l = makeL(LANG), L = _l.L, Lp = _l.Lp;
+  var _l = makeL(LANG, data.host), L = _l.L, Lp = _l.Lp;
   document.documentElement.lang = LANG;
   var items = data.items || [];
   // The page's cover (contract.md: the first context row). Each constraint is shown in full once, in its pane.

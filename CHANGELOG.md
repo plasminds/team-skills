@@ -2,6 +2,12 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.43.0 — 2026-12-05
+
+- **A Codex host file.** `host-codex.md` maps the team-* skills onto Codex; unverified, never run. The README gains a Codex (experimental) section.
+- **`render.js --host`.** The gate page names its host.
+- **Launch text in `launch.md`.** Moved out of the skill body, with a pointer to it.
+
 ## 0.42.0 — 2026-12-05
 
 - **Decisions and their plans in one list.** `check.js index` prints each decision with its plans and their status, and flags a header key that disagrees with the plans. Plan approval now writes `Status: approved`, and `Implemented by:` lists every plan that carried a decision out.

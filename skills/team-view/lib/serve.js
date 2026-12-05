@@ -30,7 +30,7 @@ function openFile(req, res, files) {
 // One page, one answer: the server lives until the first decisions block arrives.
 // The random path keeps other local pages from posting to it.
 // files: { root, list } of the project files the page names, or null.
-function serve(page, decisionsFile, shareFile, { open, files }) {
+function serve(page, decisionsFile, shareFile, { open, files, host }) {
   const http = require('http');
   const token = require('crypto').randomBytes(12).toString('hex');
   const server = http.createServer((req, res) => {
@@ -59,7 +59,7 @@ function serve(page, decisionsFile, shareFile, { open, files }) {
   });
   server.listen(0, '127.0.0.1', () => {
     const url = `http://127.0.0.1:${server.address().port}/${token}/`;
-    console.log(`serving ${url} (waiting for Send to Claude)`);
+    console.log(`serving ${url} (waiting for Send to ${host || 'Claude'})`);
     if (!open) return;
     const [cmd, cmdArgs] = process.platform === 'darwin' ? ['open', [url]]
       : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]

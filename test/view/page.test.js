@@ -349,9 +349,9 @@ test('L falls back to English, then to the key, and fills placeholders; Lp picks
   assert.strictEqual(en.Lp('send.confirm', 2), '2 items undecided. Send anyway? Claude will ask about them.');
   assert.strictEqual(en.Lp('send.confirm', 0), '0 items undecided. Send anyway? Claude will ask about them.');
   const one = CHROME_TEXT.fr['send.confirm'].one, other = CHROME_TEXT.fr['send.confirm'].other;
-  assert.strictEqual(fr.Lp('send.confirm', 0), one.replace('{n}', '0'));
-  assert.strictEqual(fr.Lp('send.confirm', 1), one.replace('{n}', '1'));
-  assert.strictEqual(fr.Lp('send.confirm', 2), other.replace('{n}', '2'));
+  assert.strictEqual(fr.Lp('send.confirm', 0), one.replace('{n}', '0').replace('{host}', 'Claude'));
+  assert.strictEqual(fr.Lp('send.confirm', 1), one.replace('{n}', '1').replace('{host}', 'Claude'));
+  assert.strictEqual(fr.Lp('send.confirm', 2), other.replace('{n}', '2').replace('{host}', 'Claude'));
 });
 
 test('L and Lp are never shadowed, and no L() result is joined with +', () => {
@@ -359,7 +359,7 @@ test('L and Lp are never shadowed, and no L() result is joined with +', () => {
   const rest = html.replace(chromeRegion(html), '');
   const decls = [...rest.matchAll(/(?:\bvar\b|\blet\b|\bconst\b|,)\s*(Lp?)\s*=(?!=)/g)].map(m => m[0].trim());
   assert.deepStrictEqual(decls, [', L =', ', Lp =']);
-  assert.match(rest, /var _l = makeL\(LANG\), L = _l\.L, Lp = _l\.Lp;/);
+  assert.match(rest, /var _l = makeL\(LANG, data\.host\), L = _l\.L, Lp = _l\.Lp;/);
   const params = [...rest.matchAll(/function\s*[\w$]*\s*\(([^)]*)\)/g)].filter(m => m[1].split(',').some(p => /^\s*Lp?\s*$/.test(p)));
   assert.deepStrictEqual(params.map(m => m[0]), []);
   assert.doesNotMatch(rest, /function\s+Lp?\s*\(/);

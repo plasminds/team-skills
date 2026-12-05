@@ -111,6 +111,26 @@ Use one method or the other, not both, or every skill will show up twice.
 
 **Launching the next phase:** with `Next step: launch` in the profile's *Run preferences*, a handoff starts the next session itself, detached (`setsid -f claude -p …` on Linux, `nohup claude -p … &` elsewhere). `claude` writes under `~/.claude`, so the command runs outside the sandbox and asks for permission each time unless your settings allow it. The new session runs until it needs you, then waits in the session history (VS Code) or `/resume`. A gate it reaches opens in your browser. Each time it waits for you, and when it ends, it sends one line to the session you launched the chain from (Claude Code's cross-session messages): what waits, and in which session. A launch that is refused or fails is not retried: the session ends with the prompt to paste.
 
+### Codex (experimental)
+
+Built from the Codex docs, never run on Codex; no support promised. Every Codex claim here is unverified.
+
+Symlink the skills, so a `git pull` updates them:
+
+```bash
+git clone https://github.com/plasminds/team-skills.git
+mkdir -p ~/.agents/skills
+for d in team-skills/skills/team-*; do ln -s "$PWD/$d" ~/.agents/skills/; done
+```
+
+Windows route (unverified): copy them instead with `cp -r team-skills/skills/team-* ~/.agents/skills/`. Use one method, not both.
+
+- Do not copy `agents/` on Codex. The seats are read-only by instruction plus the clean-tree check after the run, nothing stronger; this corrects the Requirements line above for Codex.
+- Two kinds of failure to expect: the seatless skills (`team-view`, `team-scan`, `team-lessons`) rest on file reading and paths; the seat-based ones also rest on parallel seats and the wake rule.
+- There is no `/plugins` install.
+- The page's sent message says the command returned, not that Codex acted. Report failures at https://github.com/plasminds/team-skills/issues.
+- The experimental label is reviewed when the first Codex user reports.
+
 ## Usage
 
 Ask in plain language; the skills trigger on intent:

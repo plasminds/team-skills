@@ -887,7 +887,7 @@ const CHROME_TEXT = {
     'theme.toLight': 'Switch to light theme', 'theme.toDark': 'Switch to dark theme',
     'theme.lightTitle': 'Light theme ( d )', 'theme.darkTitle': 'Dark theme ( d )',
     'bar.reset': 'Reset', 'bar.acceptRecommended': 'Accept recommended', 'bar.acceptSuggestions': 'Accept the suggestions', 'bar.share': 'Share',
-    'bar.copy': 'Copy decisions', 'bar.send': 'Send to Claude', 'bar.keys': 'Keys',
+    'bar.copy': 'Copy decisions', 'bar.send': 'Send to {host}', 'bar.keys': 'Keys',
     'aria.keyboardKeys': 'Keyboard keys', 'aria.panes': 'Panes', 'aria.cards': 'Cards',
     'aria.keysNow': 'Keys that work now', 'aria.decisionsOut': 'Decisions to paste back',
     'kind.debate': 'Debate gate', 'kind.plan': 'Plan gate', 'kind.refactor': 'Refactor gate', 'kind.review': 'Review gate',
@@ -913,9 +913,9 @@ const CHROME_TEXT = {
     'copy.sentenceUndecided': '{id}. {title} Not decided yet.',
     'copy.sentenceMoot': '{id}. {title} Does not apply: {by} is "{value}".',
     'copy.sentenceNote': 'Note: {note}',
-    'copy.blockIntro': 'Same answers in the form Claude reads:',
+    'copy.blockIntro': 'Same answers in the form {host} reads:',
     'copy.toastDebate': 'Copied. Paste it into your reply.',
-    'copy.selectClaude': 'Select all and copy, then paste into Claude',
+    'copy.selectClaude': 'Select all and copy, then paste into {host}',
     'copy.selectAgent': 'Select all and copy, then paste into your coding agent, on your checkout of the branch',
     'copy.copiedShare': 'Copied. Send it back to whoever sent you this page.',
     'copy.selectShare': 'Select all and copy, then send it back to whoever sent you this page',
@@ -941,14 +941,14 @@ const CHROME_TEXT = {
     'ask.acceptanceNone': 'No case on this page.',
     'ask.acceptance': { one: '1 case to read. Nothing to send back.', other: '{n} cases to read. Nothing to send back.' },
     'copy.copiedAgent': 'Copied. Paste it into your coding agent, on your checkout of the branch.',
-    'send.confirm': { one: '{n} item undecided. Send anyway? Claude will ask about it.', other: '{n} items undecided. Send anyway? Claude will ask about them.' },
-    'send.sent': 'Sent. Claude has your decisions; you can close this tab.',
-    'send.failed': 'Could not reach Claude. Use Copy decisions and paste instead.',
+    'send.confirm': { one: '{n} item undecided. Send anyway? {host} will ask about it.', other: '{n} items undecided. Send anyway? {host} will ask about them.' },
+    'send.sent': 'Sent. {host} has your decisions; you can close this tab.',
+    'send.failed': 'Could not reach {host}. Use Copy decisions and paste instead.',
     'share.needNote': 'Say why you leave {ids} as is: its reader will see it. Write a note, then share.',
     'share.title': 'Share this page', 'share.submit': 'Share', 'share.cancel': 'Cancel', 'share.to': 'To (optional)',
     'share.what': 'What the reader gets', 'share.where': 'Where it goes',
-    'share.sent': 'Sent. Claude is sharing the page; you can close this tab.',
-    'share.failed': 'Could not reach Claude. Ask it in chat to share this gate.',
+    'share.sent': 'Sent. {host} is sharing the page; you can close this tab.',
+    'share.failed': 'Could not reach {host}. Ask it in chat to share this gate.',
     'lens.business': 'Biz', 'lens.tech': 'Tech', 'lens.businessWord': 'business', 'lens.techWord': 'tech',
     'lens.switch': 'Lens for the card and its evidence', 'lens.both': 'Both', 'lens.bothTitle': 'Both lenses  ( l )',
     'lens.count': '· {n}', 'lens.none': '· none',
@@ -976,7 +976,7 @@ const CHROME_TEXT = {
     'card.yourChoice': 'Your choice', 'card.hintMany': 'Press 1–{max} or click', 'card.hintOne': 'Press 1 or click',
     'card.decisionFor': 'Decision for {id}', 'card.lifts': 'lifts {ids}',
     'card.breaks': { one: 'Breaks {ids}: choosing it lifts it', other: 'Breaks {ids}: choosing it lifts them' },
-    'card.note': 'Note ', 'card.noteClaude': 'Note for Claude ', 'card.notePlaceholder': 'Optional: a note, or an edit to this choice',
+    'card.note': 'Note ', 'card.noteClaude': 'Note for {host} ', 'card.notePlaceholder': 'Optional: a note, or an edit to this choice',
     'ev.pickAria': 'Show the evidence for', 'ev.pick': 'Evidence for', 'ev.prev': 'Previous option', 'ev.next': 'Next option', 'ev.title': 'Evidence', 'ev.constraints': 'Constraints', 'ev.from': 'From {source}', 'ev.pageConstraints': 'Constraints on this page', 'ev.binds': 'On {ids}', 'ev.heldAll': 'Holds under every option',
     'ev.option': 'Option', 'ev.numbers': 'Numbers', 'ev.examples': 'Examples', 'ev.exGiven': 'Before', 'ev.exWhen': 'What is done', 'ev.exThen': 'After', 'ev.where': 'Where in the code',
     'ev.suggested': 'Suggested change', 'ev.ifChoose': 'if you choose {label}',
@@ -1017,7 +1017,7 @@ const CHROME_TEXT = {
     'help.rec': 'Choose the recommended option', 'help.sug': 'Choose the suggested option',
     'help.noteRow': 'Note on this card; on the last row of the list, a note on the whole page',
     'help.acceptAll': 'Accept the recommendation on every card still to decide', 'help.acceptSug': 'Accept the suggestion on every card still to decide',
-    'help.send': 'Send the decisions to Claude',
+    'help.send': 'Send the decisions to {host}',
     'help.copyAgent': 'Copy the prompt for your coding agent',
     'help.copyDecisions': 'Copy the decisions',
     'help.esc': 'Leave the search box, the note or the filter menu',
@@ -1145,8 +1145,8 @@ const CHROME_TEXT = {
     'share.reviewWhy': 'Not detected: needs the repo host\'s CLI (glab, gh…) logged in and an open merge/pull request for this branch.',
     'share.whereSelf': 'I\'ll send it myself',
     'share.whereReview': 'Comment on the merge/pull request',
-    'share.whereMail': 'Email: Claude prepares the draft',
-    'share.whereSlack': 'Slack: Claude prepares the message',
+    'share.whereMail': 'Email: {host} prepares the draft',
+    'share.whereSlack': 'Slack: {host} prepares the message',
     'share.phReview': '@username',
     'share.phMail': 'name@example.com',
     'share.phSlack': '@person or #channel',
@@ -1157,7 +1157,7 @@ const CHROME_TEXT = {
     'theme.toLight': 'Passer au thème clair', 'theme.toDark': 'Passer au thème sombre',
     'theme.lightTitle': 'Thème clair ( d )', 'theme.darkTitle': 'Thème sombre ( d )',
     'bar.reset': 'Réinitialiser', 'bar.acceptRecommended': 'Accepter la recommandation', 'bar.acceptSuggestions': 'Accepter les suggestions', 'bar.share': 'Partager',
-    'bar.copy': 'Copier les décisions', 'bar.send': 'Envoyer à Claude', 'bar.keys': 'Raccourcis',
+    'bar.copy': 'Copier les décisions', 'bar.send': 'Envoyer à {host}', 'bar.keys': 'Raccourcis',
     'aria.keyboardKeys': 'Raccourcis clavier', 'aria.panes': 'Volets', 'aria.cards': 'Cartes',
     'aria.keysNow': 'Raccourcis actifs maintenant', 'aria.decisionsOut': 'Décisions à recoller',
     'kind.debate': 'Gate de débat', 'kind.plan': 'Gate de plan', 'kind.refactor': 'Gate de refactorisation', 'kind.review': 'Gate de revue',
@@ -1183,9 +1183,9 @@ const CHROME_TEXT = {
     'copy.sentenceUndecided': '{id}. {title} Pas encore décidé.',
     'copy.sentenceMoot': '{id}. {title} Sans objet : {by} vaut « {value} ».',
     'copy.sentenceNote': 'Note : {note}',
-    'copy.blockIntro': 'Mêmes réponses, au format lu par Claude :',
+    'copy.blockIntro': 'Mêmes réponses, au format lu par {host} :',
     'copy.toastDebate': 'Copié. Collez-le dans votre réponse.',
-    'copy.selectClaude': 'Sélectionnez tout et copiez, puis collez dans Claude',
+    'copy.selectClaude': 'Sélectionnez tout et copiez, puis collez dans {host}',
     'copy.selectAgent': 'Sélectionnez tout et copiez, puis collez dans votre agent de code, sur votre copie de la branche',
     'copy.copiedShare': 'Copié. Renvoyez-le à la personne qui vous a envoyé cette page.',
     'copy.selectShare': 'Sélectionnez tout et copiez, puis renvoyez-le à la personne qui vous a envoyé cette page',
@@ -1211,14 +1211,14 @@ const CHROME_TEXT = {
     'ask.acceptanceNone': 'Aucun cas sur cette page.',
     'ask.acceptance': { one: '1 cas à lire. Rien à renvoyer.', other: '{n} cas à lire. Rien à renvoyer.' },
     'copy.copiedAgent': 'Copié. Collez-le dans votre agent de code, sur votre copie de la branche.',
-    'send.confirm': { one: '{n} élément non décidé. Envoyer quand même ? Claude vous posera la question.', other: '{n} éléments non décidés. Envoyer quand même ? Claude vous posera la question.' },
-    'send.sent': 'Envoyé. Claude a vos décisions ; vous pouvez fermer cet onglet.',
-    'send.failed': 'Claude est injoignable. Utilisez plutôt Copier les décisions, puis collez.',
+    'send.confirm': { one: '{n} élément non décidé. Envoyer quand même ? {host} vous posera la question.', other: '{n} éléments non décidés. Envoyer quand même ? {host} vous posera la question.' },
+    'send.sent': 'Envoyé. {host} a vos décisions ; vous pouvez fermer cet onglet.',
+    'send.failed': '{host} est injoignable. Utilisez plutôt Copier les décisions, puis collez.',
     'share.needNote': 'Dites pourquoi vous laissez {ids} tel quel : son lecteur le verra. Écrivez une note, puis partagez.',
     'share.title': 'Partager cette page', 'share.submit': 'Partager', 'share.cancel': 'Annuler', 'share.to': 'Destinataire (facultatif)',
     'share.what': 'Ce que le lecteur reçoit', 'share.where': 'Par où elle passe',
-    'share.sent': 'Envoyé. Claude partage la page ; vous pouvez fermer cet onglet.',
-    'share.failed': 'Claude est injoignable. Demandez-lui dans la conversation de partager cette page.',
+    'share.sent': 'Envoyé. {host} partage la page ; vous pouvez fermer cet onglet.',
+    'share.failed': '{host} est injoignable. Demandez-lui dans la conversation de partager cette page.',
     'lens.business': 'Métier', 'lens.tech': 'Technique', 'lens.businessWord': 'métier', 'lens.techWord': 'technique',
     'lens.switch': 'Lentille pour la carte et ses preuves', 'lens.both': 'Les deux', 'lens.bothTitle': 'Les deux lentilles  ( l )',
     'lens.count': '· {n}', 'lens.none': '· aucun',
@@ -1246,7 +1246,7 @@ const CHROME_TEXT = {
     'card.yourChoice': 'Votre choix', 'card.hintMany': 'Touches 1–{max} ou clic', 'card.hintOne': 'Touche 1 ou clic',
     'card.decisionFor': 'Décision pour {id}', 'card.lifts': 'lève {ids}',
     'card.breaks': { one: 'Rompt {ids} : le choisir le lève', other: 'Rompt {ids} : le choisir les lève' },
-    'card.note': 'Note ', 'card.noteClaude': 'Note pour Claude ', 'card.notePlaceholder': 'Facultatif : une note, ou une modification de ce choix',
+    'card.note': 'Note ', 'card.noteClaude': 'Note pour {host} ', 'card.notePlaceholder': 'Facultatif : une note, ou une modification de ce choix',
     'ev.pickAria': 'Afficher les preuves de', 'ev.pick': 'Preuves de', 'ev.prev': 'Option précédente', 'ev.next': 'Option suivante', 'ev.title': 'Preuves', 'ev.constraints': 'Contraintes', 'ev.from': 'Source : {source}', 'ev.pageConstraints': 'Contraintes de cette page', 'ev.binds': 'Sur {ids}', 'ev.heldAll': 'Tient quelle que soit l’option',
     'ev.option': 'Option', 'ev.numbers': 'Chiffres', 'ev.examples': 'Exemples', 'ev.exGiven': 'Avant', 'ev.exWhen': 'Ce que l\'on fait', 'ev.exThen': 'Après', 'ev.where': 'Où dans le code',
     'ev.suggested': 'Modification suggérée', 'ev.ifChoose': 'si vous choisissez {label}',
@@ -1287,7 +1287,7 @@ const CHROME_TEXT = {
     'help.rec': 'Choisir l\'option recommandée', 'help.sug': 'Choisir l\'option proposée',
     'help.noteRow': 'Note sur cette carte ; sur la dernière ligne de la liste, une note sur la page entière',
     'help.acceptAll': 'Accepter la recommandation sur chaque carte restant à décider', 'help.acceptSug': 'Accepter la suggestion sur chaque carte restant à décider',
-    'help.send': 'Envoyer les décisions à Claude',
+    'help.send': 'Envoyer les décisions à {host}',
     'help.copyAgent': 'Copier le prompt pour votre agent de code',
     'help.copyDecisions': 'Copier les décisions',
     'help.esc': 'Quitter la recherche, la note ou le menu des filtres',
@@ -1415,8 +1415,8 @@ const CHROME_TEXT = {
     'share.reviewWhy': 'Non détecté : nécessite le CLI de l\'hébergeur du dépôt (glab, gh…) connecté et une merge/pull request ouverte pour cette branche.',
     'share.whereSelf': 'Je l\'enverrai moi-même',
     'share.whereReview': 'Commenter la merge/pull request',
-    'share.whereMail': 'E-mail : Claude prépare le brouillon',
-    'share.whereSlack': 'Slack : Claude prépare le message',
+    'share.whereMail': 'E-mail : {host} prépare le brouillon',
+    'share.whereSlack': 'Slack : {host} prépare le message',
     'share.phReview': '@utilisateur',
     'share.phMail': 'nom@exemple.fr',
     'share.phSlack': '@personne ou #canal',
@@ -1425,14 +1425,15 @@ const CHROME_TEXT = {
 };
 // makeL(lang) gives L(key, vars): the string in that language, else in English, else the key itself, its {name}
 // placeholders filled from vars; and Lp(key, n, vars): the { one, other } form for n, {n} filled (French counts 0 and 1 as one).
-function makeL(lang) {
+function makeL(lang, host) {
   var own = Object.prototype.hasOwnProperty, code = own.call(CHROME_TEXT, lang) ? lang : 'en';
   function pick(key) {
     if (own.call(CHROME_TEXT[code], key)) return CHROME_TEXT[code][key];
     return own.call(CHROME_TEXT.en, key) ? CHROME_TEXT.en[key] : key;
   }
+  var hostName = host || 'Claude';
   function fill(s, vars) {
-    return String(s).replace(/\{(\w+)\}/g, function (m, name) { return vars && own.call(vars, name) ? String(vars[name]) : m; });
+    return String(s).replace(/\{(\w+)\}/g, function (m, name) { return vars && own.call(vars, name) ? String(vars[name]) : name === 'host' ? hostName : m; });
   }
   function L(key, vars) { return fill(pick(key), vars); }
   function Lp(key, n, vars) {
@@ -1451,7 +1452,7 @@ function makeL(lang) {
   // The page's language: every chrome string goes through L / Lp (CHROME_TEXT). render.js already wrote <html lang> and
   // the title; the script sets both again.
   var LANG = data.lang === 'fr' ? 'fr' : 'en';
-  var _l = makeL(LANG), L = _l.L, Lp = _l.Lp;
+  var _l = makeL(LANG, data.host), L = _l.L, Lp = _l.Lp;
   document.documentElement.lang = LANG;
   var items = data.items || [];
   // The page's cover (contract.md: the first context row). Each constraint is shown in full once, in its pane.

@@ -48,7 +48,7 @@ if (SHARE && flags.has('--serve')) { console.error('--share and --serve are excl
 const ACCEPT = flags.has('--accept-recommended');
 if (ACCEPT && (SHARE || flags.has('--serve'))) { console.error('--accept-recommended excludes --serve and --share\n' + USAGE); process.exit(2); }
 const argOf = name => { const a = args.find(x => x.startsWith(name + '=')); return a === undefined ? undefined : a.slice(name.length + 1); };
-const REVIEW = argOf('--review'), HEAD = argOf('--head'), REFS = argOf('--refs'), DIFF = argOf('--diff'), PAGE_URL = argOf('--page-url'), SUBMIT = argOf('--submit');
+const REVIEW = argOf('--review'), HEAD = argOf('--head'), REFS = argOf('--refs'), DIFF = argOf('--diff'), PAGE_URL = argOf('--page-url'), SUBMIT = argOf('--submit'), HOST = argOf('--host') || 'Claude';
 if (REVIEW !== undefined) {
   const bad = msg => { console.error('--review: ' + msg + '\n' + USAGE); process.exit(2); };
   if (!['github', 'gitlab'].includes(REVIEW)) bad('must be github or gitlab');
@@ -77,7 +77,7 @@ if (data.kind === 'acceptance' && (flags.has('--serve') || ACCEPT)) errors.push(
 if (errors.length) { console.error('invalid gate JSON:\n- ' + errors.join('\n- ')); process.exit(1); }
 warnings.forEach(w => console.error('warning: ' + w));
 
-const page = buildPage({ data, items, outcome, preset, channels, share: SHARE, story, context });
+const page = buildPage({ data, items, outcome, preset, channels, host: HOST, share: SHARE, story, context });
 // After _rev, like channels: pushing the branch must not reset saved choices.
 const repo = repoOf(path.dirname(path.resolve(src)));
 const files = repo ? projectFiles(page, repo.root) : [];
@@ -118,5 +118,5 @@ if (ACCEPT) {
 }
 if (flags.has('--serve')) {
   const base = out.replace(/\.html$/, '');
-  serve(html, base + '.decisions.txt', base + '.share.txt', { open: !flags.has('--no-open'), files: files.length ? { root: repo.root, list: files } : null });
+  serve(html, base + '.decisions.txt', base + '.share.txt', { open: !flags.has('--no-open'), files: files.length ? { root: repo.root, list: files } : null, host: HOST });
 }
