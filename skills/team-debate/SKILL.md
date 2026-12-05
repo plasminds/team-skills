@@ -114,6 +114,7 @@ Round 2 prompts repeat the role file's *Output Format*. Questions Round 2 raises
 
 ### Synthesis
 The synthesizer (a separate call from the Round 1 PO) writes the *Debate Summary* by `templates.md` § *Synthesis*.
+Before dispatching it, run `node <base directory>/../team-protocol/check.js cites <run folder>/r[12]-*.md` once. On exit 1, pass its `past EOF` and `not found` lines in the synthesizer's dispatch: on each position that rests on one it writes `citation missing: <cite> — file not found` (or `— line <n>, the file has <k> lines`), and the position keeps its count (`counting.md` § *Counting positions*); `unchecked` and `warning` lines are not passed. The record writer keeps each card's `citation missing` flag in the record. Read the output, relay none of it to the human.
 
 ### Reachability
 Before the gate writer, check every `unverified` premise in the synthesis by `reachability.md` § *Reachability check* (agent id `reach`). The gate writer reads the synthesis, that agent's file and each seat's last-round *Position* and *Trade-offs*, so it can attach each argument to its option.

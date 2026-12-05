@@ -2,6 +2,11 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.41.0 — 2026-12-05
+
+- **Citations checked before a debate's synthesis.** `check.js cites` reads each seat's `file:line` citations; a line that does not exist marks the position `citation missing`, which keeps its count.
+- **Links and a cold read at handoff.** Before the run folder is deleted, `check.js links` checks the paths of the files handed off, and a fresh reader checks that the handoff file alone carries every decision and open question (`handoff-checks.md`).
+
 ## 0.40.0 — 2026-12-04
 
 - **A "Whole page" note.** The last row of every deciding page; the block carries it as a `page note:` line and the record copies it. On a shared review, the note reaches the branch owner's page and the posted review.
