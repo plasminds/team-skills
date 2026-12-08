@@ -6,7 +6,7 @@ A pointer to a `team-protocol` section means that section of `team-protocol.md`,
 
 ## Plan (writers)
 
-Whatever the format, add `Status: draft`, the decision file's path and the final-review bullet of *Verification* below. A format's line that names its own execution skill (superpowers' "REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development …") becomes `Execute with: team-plan § Execution`. Traces cite decision ids only; a reviewer defect becomes a plain sentence; no run-folder paths. About 40 lines per task, 800 per plan; beyond, offer the human sub-plans. A step that changes a screen gives its states, exact copy and accessibility. Each step does its layer's job the way the profile's `## Layer practices` says, unless *Structure* names the departure. A step adds no CI job, dependency, removal or threshold the decision does not ask for and no step needs (`footprint.md` § *Fewer, not folded*). A claim about how a value is stored quotes its declaration (`reachability.md` § *Today's rules are in the code*). A step handles only states today's code produces: each guard, branch or test row for a case names an *Examples* id or the use case or screen that produces the case (`file:line`); a case the plan finds no path reaches is not written, not even as a defensive guard. Use the project's plan format if one exists; otherwise:
+Whatever the format, add `Status: draft`, the decision file's path and the final-review bullet of *Verification* below. A format's line that names its own execution skill (superpowers' "REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development …") becomes `Execute with: team-plan § Execution`. Traces cite decision ids only; a reviewer defect becomes a plain sentence; no run-folder paths. About 40 lines per task, 800 per plan; beyond, offer the human sub-plans. At most 7 steps, or the number the dispatch gives: the human's request may change it, the writer never. A step past it is not drafted: it goes one line each in `## Optional steps`, the plan's last section. A step that changes a screen gives its states, exact copy and accessibility. Each step does its layer's job the way the profile's `## Layer practices` says, unless *Structure* names the departure. A step adds no CI job, dependency, removal or threshold the decision does not ask for and no step needs (`footprint.md` § *Fewer, not folded*). A claim about how a value is stored quotes its declaration (`reachability.md` § *Today's rules are in the code*). A step handles only states today's code produces: each guard, branch or test row for a case names an *Examples* id or the use case or screen that produces the case (`file:line`); a case the plan finds no path reaches is not written, not even as a defensive guard. Use the project's plan format if one exists; otherwise:
 
 ```markdown
 # Plan — {topic}
@@ -55,12 +55,15 @@ _From debate decision: .council/decisions/YYYY-MM-DD-<topic>.md_
 [How we confirm each step and the whole works]
 - After the final review, offer `team-review` on the executed diff (own branch); its intent is this plan and the decision record
 - Final whole-branch review (opus): nothing smuggled in or dropped, the *Outcome* reached, each *Review Focus* line pinned by a test, no test that fabricates its state (`team-protocol` § *Execution*), no check weakened: [every item of `team-protocol` § *Weakened checks*, written out: the executing session may not load team-protocol]
+
+## Optional steps
+[Steps past the step budget, one line each: the move and its size, not drafted. "None" when the plan fits]
 ```
 
 ## Review (reviewers)
 
 - **CTO** — technical soundness, correct sequencing, testability, risk, adherence to quality gates; every structural choice a step makes is in *Structure*, a departure from the profile's `## Layer practices` included: a step whose data access, entry point, presenter or tests depart from their layer's line without one is a defect, and so is a departure whose stated limit holds only for the shape picked; no step breaks a `tech` constraint of *Constraints*; proposes the *Review Focus* lines: the inputs and states today's code produces, each with the use case or screen that produces it (`file:line`), that no *Examples* row names and that would most likely break the result, each given to the step whose failing test pins it.
-- **PO** — scope fidelity to the decision, value ordering, nothing smuggled in or dropped; no step breaks a `business` constraint or exceeds an accepted trade-off (e.g. a second duplicated pipeline where one was accepted).
+- **PO** — scope fidelity to the decision, value ordering, nothing smuggled in or dropped; no step breaks a `business` constraint or exceeds an accepted trade-off (e.g. a second duplicated pipeline where one was accepted); the plan has at most the step budget and each step past it is one line of `## Optional steps`, not drafted.
 - **UX** — dispatched whenever the plan changes something a user sees: flow, states, accessibility, copy; no step breaks a `business` constraint or exceeds an accepted trade-off on what the user meets.
 - **Ad-hoc specialist** — if the decision implicates another domain (e.g. a Performance Analyst for a perf change).
 
@@ -83,3 +86,29 @@ Build the page (`kind: "plan"`, `source` = the draft plan) by `team-view`'s `con
 - No step dependency graph: the order is the executor's concern, and the human approves the destination.
 
 If `.council/gates/` is gitignored and the plan location is not, also copy the approved sketches next to the plan (`<plan location>/YYYY-MM-DD-<topic>/`) and link those copies from its `## Outcome`: executors in a worktree see only committed files. Otherwise link the sketches where they are.
+
+## Plan without a debate
+
+No record in `.council/decisions/`, and the chat holds the human's own choices. The precondition has passed on them; the run folder is created and this file copied before the steps below. team-plan writes the record itself; no seat sits.
+
+1. **Restate.** In the user's language (the record keeps its English headings): one line per choice, `D1`, `D2`…, quoting the human's words; one line per constraint the human stated, `Constraint: "<their words>"`, or `Constraints: none stated`; then `Not decided here: <what the chat left open, or nothing>`. Ask `Write this record and plan it?`. A correction is applied and the list restated. This restate replaces the one-line restate of `team-protocol` § *Dispatch*: one list, one yes.
+2. **Only the human's choices.** A choice is a line the human typed or an option they picked. A bare "ok" or "yes" after Claude's or a role's recommendation is not one: ask for the choice in their words, or point to `team-debate`.
+3. **No open structural choice.** When a choice the plan's *Structure* needs is still open (`team-protocol` § *Structural choices*), offer no record: name the open choice and point to `team-debate`.
+4. **Write, then plan.** After a yes, write `.council/decisions/YYYY-MM-DD-<topic>.md` by the block below, then plan it from § 1 like any record. The record's *Constraints* copy only the constraints the restate listed. The plan's *Examples* and *Accepted Trade-offs* read `None recorded (decided in chat)`; its *Structure* lines say "the decision".
+
+```markdown
+# Decision record: <topic>
+Status: decided YYYY-MM-DD
+No debate seated. The human chose in chat.
+
+## Decisions
+- D1: "<the human's words>"
+
+## Constraints
+[each one the restate listed: `K<n> — <lens> — <text> — the human, <date>`; "None recorded" otherwise]
+
+## Not decided here
+[what the chat left open, or "Nothing"]
+
+Examples: none recorded (decided in chat)
+```

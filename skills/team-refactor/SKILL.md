@@ -101,7 +101,7 @@ Then the record writer writes the record and the exec brief, and you hand off (`
 ### 6. Execute
 Execute by `team-protocol` § *Execution*, from the exec brief. The steps are the approved Step Cards, sized S, M or L; each executor gets its batch's Step Cards and the exec brief's header.
 
-**Step 0 — safety net** (Safety Net): add characterization tests for every unpinned behavior the approved steps touch, run them green against the *untouched* code, then prove they bite: break the code deliberately (flip a rounding, a comparison, a constant), confirm a test fails, restore. Commit `test: characterize <scope>`.
+**Step 0 — safety net** (Safety Net): add characterization tests for every unpinned behavior the approved steps touch, run them green against the *untouched* code, then prove they bite: break the code deliberately (flip a rounding, a comparison, a constant), confirm a test fails, restore. Commit `test: characterize <scope>`. Step 0 adds new test files only; it edits none that exists.
 
 Then group the approved steps into **Step Batches** and dispatch a fresh executor per batch (`team-protocol` § *Execution*). It commits each step on its own, so Iron Laws 3 and 4 still hold per step.
 

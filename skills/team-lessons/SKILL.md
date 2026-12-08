@@ -9,6 +9,8 @@ One review finds a defect on one branch, and one refactor finds a smell in one p
 
 It reads what is present locally: records a project commits work on every machine; records left out of git only on the one that wrote them. On request only: nothing runs it after a review, and there is no card on any review gate. No page, no record: the report and the answer come back in chat, and the only files written are the rules files the human confirmed.
 
+**REQUIRED BACKGROUND:** follow `team-protocol` for dispatch.
+
 ## When
 
 - The user asks which mistakes keep coming back in reviews or refactors, for the lessons of past reviews, or to turn recurring findings into rules for the project.

@@ -2,6 +2,17 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.44.0 — 2026-12-08
+
+- **Plan step budget, outside-service reds.** Plans draft at most 7 steps unless the request says otherwise; the rest are one line each under `## Optional steps`. A red caused by an outside service is rerun once, then recorded and listed instead of stopping the plan; each batch ends by stopping its background processes and printing one progress line.
+- **Acceptance keeps and re-shoots.** A standing `Recette personal data` line in the profile skips the seat for kinds the human kept for good. On a new pushed head, only the cases whose screens depend on a changed file are re-shot.
+- **Refactor leaves test files alone; a publication language.** team-refactor never edits an existing test file: a diff guard catches it, and a `### Needs a test change` list holds the cards that would. A `Publication language` profile line sets the language of texts for other people.
+- **Accept recommended takes footprint cards.** On the page, the button and `A` also take a footprint card's recommended option, and grey only when a click would fill nothing. `--accept-recommended` is unchanged.
+- **Restate before dispatch.** A skill that dispatches agents restates a request that names nothing in one line ending in go?; a no, a stop or a question is not a yes.
+- **Plan from choices in chat.** With no decision record, team-plan restates the human's choices in their words, writes a short record after a yes, then plans; a bare ok is not a choice.
+- **Case heuristics for acceptance.** The Cases seat reads `heuristics.md`: a row sharpens or replaces a case, never adds one. Cases rules, heuristics.md included: 31 lines, 3584 bytes before; 45 lines, 5414 bytes after. Case count per page not measured here.
+- **Two diagrams.** The README's diagram is split in two: deciding and building, then showing and learning. team-plan takes your choices in chat; team-deck sits outside team-protocol.
+
 ## 0.43.0 — 2026-12-05
 
 - **A Codex host file.** `host-codex.md` maps the team-* skills onto Codex; unverified, never run. The README gains a Codex (experimental) section.

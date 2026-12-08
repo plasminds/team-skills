@@ -174,6 +174,7 @@ var viewTheme = (function () {
   // The review work order (preamble, briefs, Copy prompt, the reviewer's suggestions) belongs to a review share only; any other share page is a plain page sent as a file.
   var reviewShare = shareMode && data.kind === 'review';
   if (reviewShare) document.querySelector('.layout').classList.add('review-share');
+  var acceptPick = reviewShare ? function (it) { return reviewerSuggests(data, it); } : null;
   document.title = shareMode || !mode.decide ? data.title : data.title + L('title.suffix');
   // The page shell: its static English labels, in the page's language.
   [['reset', L('bar.reset')], ['recAllLabel', L('bar.acceptRecommended')], ['share', L('bar.share')], ['copyLabel', L('bar.copy')],
@@ -1838,7 +1839,7 @@ var viewTheme = (function () {
         s.node.appendChild(document.createTextNode(lifted ? L('card.liftedBy', { label: opt.label }) : by.length ? L('card.holdsLifted', { options: by.join(L('card.or')) }) : L('card.holds')));
       });
       // The counter counts the questions asked: an item with a default (settled, rejected, minor) is already answered, until its choice is cleared.
-      if (it.default == null || (!v && !moot)) { asked++; if (v || moot) done++; else if (it.footprint == null) leftForAccept++; }
+      if (it.default == null || (!v && !moot)) { asked++; if (v || moot) done++; else if (recommendedFor(it, acceptPick)) leftForAccept++; }
     });
     drawOutcomes();
     if (storyPage) { recapPaint(); pageMark.hidden = !pageNote().trim(); }
@@ -1853,7 +1854,7 @@ var viewTheme = (function () {
     document.getElementById('pfill').style.transform = 'scaleX(' + (asked ? done / asked : 1) + ')';
     listCount.textContent = asked - done ? L('list.toDecide', { n: asked - done }) : L('list.allDecided');
     var allDecided = asked === done;
-    // Only footprint cards left: Accept recommended has nothing to take, the human answers them.
+    // Accept recommended is greyed when a click would fill nothing: every open card has no recommendation and no default.
     document.getElementById('recAll').disabled = allDecided || !leftForAccept;
     document.getElementById('recAll').title = allDecided ? L('bar.allDecided') : '';
     paintRails(); legend();
@@ -2215,18 +2216,19 @@ var viewTheme = (function () {
     return { body: body.join('\n\n'), comments: comments };
   }
   // Accept recommended: every card without a choice takes its default, else its recommended option. Returns how many it set.
-  // A footprint card is skipped: the human answers it. render.js --accept-recommended runs this and decisionsBlock with
-  // node:vm, so its block is the one this page would send.
-  function acceptRecommended(items, state, pick) {
+  // A footprint card is skipped unless withFootprint: the page passes true (the human clicked), the CLI passes nothing and
+  // asks it in chat. render.js --accept-recommended runs this and decisionsBlock with node:vm, so its block is the one this page would send.
+  function acceptRecommended(items, state, pick, withFootprint) {
     var n = 0;
     items.forEach(function (it) {
-      if ((state[it.id] || {}).choice || it.footprint != null || mootBy(it, items, state)) return;
+      if ((state[it.id] || {}).choice || (it.footprint != null && !withFootprint) || mootBy(it, items, state)) return;
       // pick: a shared page takes the reviewer's picks only, never the agents' recommendation.
-      var rec = pick ? pick(it) : it.default || (it.options.filter(function (o) { return o.recommended; })[0] || {}).value;
+      var rec = recommendedFor(it, pick);
       if (rec) { state[it.id] = state[it.id] || {}; state[it.id].choice = rec; n++; }
     });
     return n;
   }
+  function recommendedFor(it, pick) { return pick ? pick(it) : it.default || (it.options.filter(function (o) { return o.recommended; })[0] || {}).value; }
   function decisionsBlock(data, items, state, mode) {
     var lines = ['GATE DECISIONS — ' + data.title];
     if (data.source) lines.push('record: ' + data.source);
@@ -2335,7 +2337,7 @@ var viewTheme = (function () {
     document.getElementById('toast').textContent = L('toast.reset');
   });
   document.getElementById('recAll').addEventListener('click', function () {
-    var n = acceptRecommended(items, state, reviewShare ? function (it) { return reviewerSuggests(data, it); } : null);
+    var n = acceptRecommended(items, state, acceptPick, true);
     save(); render(); applyFilters(true);
     document.getElementById('toast').textContent = n > 0 ? Lp('toast.accepted', n) : L('toast.noneRecommended');
   });

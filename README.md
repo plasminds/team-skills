@@ -12,12 +12,12 @@ The skills you call, in the order a project meets them:
 |-------|----------|------|--------------|
 | [`team-kickoff`](skills/team-kickoff/SKILL.md) | What are we building, and on what? | A new project or an empty directory, before any code | Vision → scan → debate → brief, profile, `CLAUDE.md`. |
 | [`team-debate`](skills/team-debate/SKILL.md) | Which way do we go? | Before the code exists | **PO, CTO, UX, Philosopher, Wildcard** debate; PO synthesis; decision recorded. |
-| [`team-plan`](skills/team-plan/SKILL.md) | How do we carry out the decision? | After a debate decision, before the code | Decision → implementation plan, reviewed by CTO, PO, UX, then executed from a fresh session. |
+| [`team-plan`](skills/team-plan/SKILL.md) | How do we carry out the decision? | After a debate decision, or your choices in chat, before the code | Decision → implementation plan of at most 7 steps by default, reviewed by CTO, PO, UX, then executed from a fresh session. With no debate, it writes a short record of your choices first. |
 | [`team-refactor`](skills/team-refactor/SKILL.md) | Is this code shaped for the next change? | Code exists; fixes preserve behavior | Structure review by 5 blind lenses, **Minimalist** gate. One behavior-preserving step per commit, behind characterization tests. |
 | [`team-review`](skills/team-review/SKILL.md) | Can this change merge as is? | Code exists; fixes change behavior | Diff or module review by 4 blind lenses; a **Verifier** refutes each finding. Output: a forge review or test-first fixes. |
 | [`team-doubt`](skills/team-doubt/SKILL.md) | Does this one claim hold? | Code exists; you or the user are about to rely on it | One fresh agent gets the code and the contract, not the reasoning, and tries to break the claim. Answer in chat; no page, no record. |
 | [`team-lessons`](skills/team-lessons/SKILL.md) | Which mistakes keep coming back in our reviews and refactors? | Review or refactor records exist; on request | Which mistakes keep coming back in your reviews and refactors, turned into path-scoped rules |
-| [`team-acceptance`](skills/team-acceptance/SKILL.md) | What does this branch do, shown case by case? | Branch pushed; the change shows in the app or in what it sends | Acceptance page (recette): each case with its steps, expected result and screenshots taken on a running env, a business view and a technical one. Nothing to decide. |
+| [`team-acceptance`](skills/team-acceptance/SKILL.md) | What does this branch do, shown case by case? | Branch pushed; the change shows in the app or in what it sends | Acceptance page (recette): each case with its steps, expected result and screenshots taken on a running env, a business view and a technical one. Nothing to decide. A new pushed head re-shoots only the cases it changed. |
 | [`team-deck`](skills/team-deck/SKILL.md) | Can the business validate this decision in one meeting? | A decision, spec or plan is written; before or after the meeting | One self-contained HTML deck (présentation) in the project's brand: one claim per 16:9 slide, the source's diagrams and tickets reused, open questions and a recap, a what-changed slide after. |
 | [`team-video`](skills/team-video/SKILL.md) | What does this branch do, in a short video for the team? | After team-acceptance; ffmpeg installed | A short mp4 (vidéo): its own shoot behind agreed writes, a recorded personal-data pass, chapters, optional CC0 or CC BY music. |
 
@@ -29,7 +29,13 @@ And the three they run on:
 | [`team-view`](skills/team-view/SKILL.md) | Gate → one HTML page in three panes, the same for every skill: the list in story order, the current card with your choice as one row per option, and the evidence pane that follows the option shown. **Send to Claude** returns your answers; **Share** (reviews) hands the gate to the branch owner; `--share` writes any gate as a standalone file. |
 | [`team-protocol`](skills/team-protocol/SKILL.md) | Shared rules every skill that dispatches agents loads: dispatch, agent contract, bridge, scope, handoff, execution. |
 
-![team-scan writes the project profile that team-debate, team-refactor and team-review read. team-kickoff runs team-scan, then team-debate, and team-debate's decision feeds team-plan. team-refactor and team-review hand each other work in both directions, and each takes the other's list in from the record: suspected bugs go to a review intake, structure to a refactor intake. A sweep runs them in order: review, refactor where a review asks, then one intake review. team-plan offers team-review after its plan is executed, and runs team-doubt on each one-way step; team-doubt answers in chat, with no gate. These skills run under team-protocol's shared rules, and the others end at a gate rendered by team-view, where you decide; team-acceptance also reads the profile and renders its page through team-view, with nothing to decide; only team-review's gate has Share, to the branch owner. team-deck reads a written decision or plan and produces one HTML deck for the business meeting, and team-video reads team-acceptance's page and produces an mp4 for the team; both read the profile's Brand line, which team-scan never writes (the first of the two to run asks for it), ship their own frame or engine instead of rendering through team-view, and have no gate. team-lessons reads past review and refactor records and, after your picks in chat, writes path-scoped rules files, with no gate.](docs/how-they-fit.svg)
+Deciding and building, each run ending at a gate where you decide:
+
+![team-scan writes the project profile that team-debate, team-refactor and team-review read. team-kickoff runs team-scan, then team-debate, and team-debate's decision feeds team-plan; team-plan also plans from your choices in chat, with no debate. team-refactor and team-review hand each other work in both directions, and each takes the other's list in from the record: suspected bugs go to a review intake, structure to a refactor intake. A sweep runs them in order: review, refactor where a review asks, then one intake review. team-plan offers team-review after its plan is executed, and runs team-doubt on each one-way step; team-doubt answers in chat, with no gate. All but team-scan run under team-protocol's shared rules, and all but team-doubt end at a gate rendered by team-view, where you decide; only team-review's gate has Share, to the branch owner.](docs/decide-and-build.svg)
+
+Showing and learning, with nothing to decide:
+
+![team-acceptance reads the project profile and renders its page through team-view, with nothing to decide; team-video reads that page and produces an mp4 with its own engine. team-lessons reads past review and refactor records and, after your picks in chat, writes path-scoped rules files. These three run under team-protocol's shared rules. team-deck, outside them, reads a written decision or plan and produces one HTML deck in its own frame. None has a gate. team-acceptance, team-video and team-deck read the profile; its Brand and Publication language lines are never written by team-scan: the first skill that needs one asks.](docs/show-and-learn.svg)
 
 ## What a run leaves
 
@@ -45,7 +51,7 @@ Everything a run produces is plain Markdown in your project, under `.council/` e
 ├── reviews/YYYY-MM-DD-*.md     # team-review: the record
 │   └── *.exec.md               # the executors' brief, own branch or audit; deleted after execution
 ├── author-notes/<branch>.md    # team-review: what the session that wrote the code tells the panel; deleted after the review
-├── acceptance/<topic>/         # team-acceptance: its capture script, screenshots and page
+├── acceptance/<topic>/         # team-acceptance: its capture script, cases list, screenshots and page
 ├── decks/<topic>.html          # team-deck: the deck, beside its slides and build file
 ├── video/<topic>/              # team-video: its shoot, slides file, personal-data record and the mp4
 ├── runs/<run>/                 # agent outputs during a run, deleted at its gate; execution gets a fresh one
@@ -59,7 +65,7 @@ Everything a run produces is plain Markdown in your project, under `.council/` e
 - **Separation of context.** Each role is its own agent. One context playing six roles is one opinion in six costumes.
 - **Evidence, counted.** Every claim cites code, docs or a skill, credited to its role. The roles share one model, so only positions with checkable evidence count toward a majority. With your yes, the Philosopher can sit on another vendor's model.
 - **Tensions surfaced, not smoothed.** A majority goes in the backlog with its dissent; a conflict with no majority goes to you.
-- **The human decides.** Agents recommend; the gate decides, structure included (a new package, layer or dependency rule is never a writer's call); Markdown stays the source of truth.
+- **The human decides.** A request that names nothing is restated in one line before any agent is dispatched. Agents recommend; the gate decides, structure included (a new package, layer or dependency rule is never a writer's call); Markdown stays the source of truth.
 - **Business and tech on one decision.** Every argument says which lens it belongs to. Each weighty card shows the constraints that bind it and what each option costs on each side, and the recommendation says what it accepts. Constraints and accepted trade-offs travel from the framing to the record, the plan and the profile; only you lift a constraint.
 - **Refuted before raised.** A finding reaches you only after an agent other than its author tried to prove it wrong (table below).
 - **KISS/YAGNI has teeth.** An abstraction needs a second use case that exists today. The Minimalist's KILL is a gate, not a vote.
@@ -73,10 +79,12 @@ What the repo enforces with a test or script, and what only a prompt asks for. F
 |---|---|---|---|
 | SKILL.md stays under 20,000 bytes | code | `test/skills/skill-size.test.js` | `every SKILL.md stays under the size Claude Code re-attaches whole after a compaction` |
 | team-protocol stays under 16,000 bytes | code | `test/agents/agents.test.js` | `team-protocol: the seat agent rule, under 16,000 bytes` |
+| Every skill that dispatches agents loads team-protocol (the restate rule) | code | `test/skills/restate.test.js` | `K19: every skill that dispatches agents carries a REQUIRED BACKGROUND line citing team-protocol` |
 | Every `§ *Section*` reference in skills resolves | code | `test/skills/refs.test.js` | ``every `file` § *Section* reference in skills/ names an existing heading`` |
 | Each skill description routes its own cases | code | `test/skills/routing.test.js` | `routing: every case ranks its skill first, against ours and the companions` |
 | A review card with no Fix is reported, a low card dropped | code | `skills/team-review/cards.sh` | `reports a card with no Fix`; `drops low cards` |
 | Diff guard before each commit | prompt | `skills/team-protocol/execution.md` | |
+| A refactoring never modifies an existing test file | prompt | `skills/team-refactor/templates.md` | |
 | Fences on an exec brief's files | prompt | `skills/team-protocol/scope.md` | |
 | Fixup loop bound of two, then halt (the test pins the wording, not the behavior) | prompt | `skills/team-protocol/execution.md` | |
 | Final rerun on the squashed tree | prompt | `skills/team-protocol/execution.md` | |
@@ -147,6 +155,8 @@ Ask in plain language; the skills trigger on intent:
 Or invoke one directly: `/team-refactor src/billing/invoice.js` after a manual install, or `/team-skills:team-refactor …` after a plugin install.
 
 Add `auto-accept` to skip the page at every gate of that run: each recommendation is taken, and Claude asks in chat only about what has none, what relies on a declined item, and what corrects something you said. The record says it was auto-accepted. It lasts one run, and never applies to a review you share with a branch owner. On team-review and team-refactor no page is built at all: the record writer takes the recommendations straight from the synthesis.
+
+What goes to other people (a review shared with a branch owner, an acceptance page, a deck, a video) is written in the profile's `Publication language`, asked once per project; without it, in the conversation's language.
 
 ## Try the gate page
 

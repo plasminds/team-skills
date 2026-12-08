@@ -89,3 +89,23 @@ test('council-structure K17: lifted rows move under ### Lifted, text verbatim', 
   const section = fence.slice(fence.indexOf('## Constraints'), fence.indexOf('## Known flakes'));
   assert.ok(section.split('\n').some(l => l.startsWith('### Lifted')), 'no ### Lifted in the fence Constraints section');
 });
+
+test('session-borrowings C5: the Recette personal data line is defined once in team-scan', () => {
+  const defs = fence.split('\n').filter(l => l.startsWith('- Recette personal data ('));
+  assert.strictEqual(defs.length, 1, defs.join('\n'));
+  assert.ok(defs[0].endsWith('the user, <date>'), defs[0]);
+  assert.ok(SCAN.includes('team-scan never writes the `Recette personal data` line'));
+});
+
+test('session-borrowings C12: the Publication language line is defined once in team-scan, cited by five skills', () => {
+  const defs = fence.split('\n').filter(l => l.startsWith('- Publication language ('));
+  assert.strictEqual(defs.length, 1, defs.join('\n'));
+  assert.ok(SCAN.includes('team-scan never writes the `Publication language` line'));
+  const skills = ['team-review', 'team-view', 'team-acceptance', 'team-deck', 'team-video'];
+  for (const s of skills) {
+    const text = read(`skills/${s}/SKILL.md`);
+    assert.ok(text.includes('Publication language'), s);
+    assert.ok(!text.includes('<fr | en'), s + ' must not define the line shape');
+  }
+  assert.ok(read('skills/team-view/contract.md').includes('`"fr"` or `"en"`'), 'contract lang rule kept');
+});

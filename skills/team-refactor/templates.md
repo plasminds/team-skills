@@ -14,6 +14,7 @@ The *only* shared context for the panel, so panelists don't each re-read the sam
 - **Intent**: the plan or decision record behind the scope, by path, when one exists (`.council/decisions/`, the project's plans). Panelists drop any hand-off line the Intent already answers.
 - Quality-gate commands, each with its result (`team-protocol` § *Code scope*).
 - *Settled*, *Ungated*, *Unformatted*, *Known flakes* and the *Diff guard*, by `team-protocol` § *Code scope*
+- The *Diff guard* gets one more line, the project's test-file pattern, read from the project's test layout: `git diff --cached --name-status HEAD | grep -v '^A' | grep -E '<the project's test-file pattern>' && echo 'GUARD: existing test file modified'`. The `A` test files Step 0 adds pass; any other status (`M`, `R`, `D`) on a test file is a hit. When Recon finds no test layout, the step runs without this guard line and the Code Brief says so
 - **Layer practices**: the profile's lines for the layers in scope, and each file in scope that departs from its line, with the way it takes instead
 - Upcoming change, if the user named one (Sequencing orders toward it)
 - For a diff scope: the changed line ranges per file (`git diff --unified=0`), so panelists can tell new code from old.
@@ -76,10 +77,14 @@ version of each side, each side's step as a Step Card, and a suggested default]
 
 ### Next run
 [Kept steps beyond the cap of 8, ranked, one line each]
+
+### Needs a test change
+[Cards whose refactoring would modify an existing test file, one line each: card id, file, what the test would need. Not in the backlog, never a step]
 ```
 
 - **Gate verdicts.** `SHRINK` replaces the card with its smaller version. `KILL — behavior change` sends it to *For team-review*, as a lane hand-off line, whoever found it. Any other `KILL` sends it to *Considered and rejected*, unless the gate listed it as found by two or more independent panelists: then it is a tension, Minimalist against its authors.
 - **Low cards.** A `low` card never becomes a step; it goes to *Leave alone*.
+- **Needs a test change.** A card whose *Do* or *Safety net* needs an existing test file edited never becomes a step; it goes to *Needs a test change*.
 - **Conflicts.** A card the gate kept but two panelists conflict on is settled by `counting.md`; a card's `Evidence` line is the evidence `counting.md` counts. A majority's move is a step, with the dissent in the `against` of its Approve option. With no majority, it is a tension, neither side's step is in *Steps*, and the tension names the slot where the winning side's step goes. The record writer puts the chosen side's step in that slot once the human picks a side.
 - **Caps are yours, not the human's.** At most 8 steps after Step 0; the rest go in *Next run*. A long backlog gets rubber-stamped.
 - **Structural choices** (`team-protocol` § *Structural choices*). A step that makes one (a new package or module, a dependency rule, a folder convention, a departure from a layer practice) is a major decision, its options including leaving the structure as it is. A new layer or a changed public contract is beyond a refactor: recommend `team-debate` instead of deciding here.
@@ -100,7 +105,7 @@ Build the page by `team-view`'s `contract.md`, from the synthesis:
 ## Record and exec brief (record writer)
 
 From the synthesis, the Code Brief and the decisions block (on an auto-accept run with no page: the human's chat answer where one was given, else each item's default, else its recommended option, from the synthesis's *Options*), write two files:
-- **The record**, `.council/refactors/YYYY-MM-DD-<topic>.md`, for humans and future refactors: `Status: approved, not executed`, the synthesis, the Code Brief's quality-gate commands with their results (*Quality gates*), the human's decisions with their notes and the `page note:` line, rejected cards, tensions and the *Next run* list. An auto-accept run adds *"Auto-accepted: every recommendation taken without opening the page"*.
+- **The record**, `.council/refactors/YYYY-MM-DD-<topic>.md`, for humans and future refactors: `Status: approved, not executed`, the synthesis, the Code Brief's quality-gate commands with their results (*Quality gates*), the human's decisions with their notes and the `page note:` line, rejected cards, tensions, the *Next run* list and the *Needs a test change* list. A step reverted at execution for this reason is written by the orchestrator's append under *Reverted or blocked* as `needs a test change: <file>`. An auto-accept run adds *"Auto-accepted: every recommendation taken without opening the page"*.
 - **New known flakes**: append each test the Code Brief lists under *Known flakes* that the profile's `## Known flakes` lacks, one line each in that section's format.
 - **The exec brief**, `.council/refactors/YYYY-MM-DD-<topic>.exec.md`, by `team-protocol` § *Writers*: the header takes its quality-gate commands, known flakes and *Diff guard* from the Code Brief; then Safety Net's Step 0 spec, then the approved Step Cards in order.
 
@@ -113,12 +118,12 @@ After execution, the record is completed by `team-protocol` § *Writers*; its *N
 Why: <card ids + principle>
 Do: <1–5 bullets of mechanics>
 Fence: <files and behaviors not to touch>. Format only the lines you change.
-Verify: <exact test/lint/typecheck commands>, then the header's *Diff guard* on the staged change: a `GUARD:` line, a staged file the card does not name or its *Fence* rules out, or a failed format check → unstage, revert, reply `stopped — <the hit>`
+Verify: <exact test/lint/typecheck commands>, then the header's *Diff guard* on the staged change: a `GUARD: existing test file modified` hit → unstage, revert, reply `reverted — needs a test change: <file>`; a `GUARD:` line, a staged file the card does not name or its *Fence* rules out, or a failed format check → unstage, revert, reply `stopped — <the hit>`
 Commit: refactor(<scope>): <Named refactoring> in <target>
 On red: revert the step, report why, stop.
 ```
 
-Executors run the steps in order, run *Verify* and commit after each one. Reply with one line per step: commit hash, `reverted — <reason>`, or `stopped — <the diff guard's hit>`. A red that passes on a rerun: `team-protocol` § *Execution*, *Known flakes*.
+Executors run the steps in order, run *Verify* and commit after each one. Reply with one line per step: commit hash, `reverted — <reason>`, `reverted — needs a test change: <file>`, or `stopped — <the diff guard's hit>`. A red that passes on a rerun: `team-protocol` § *Execution*, *Known flakes*.
 
 ## Final review (reviewer)
 

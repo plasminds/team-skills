@@ -901,7 +901,7 @@ const CHROME_TEXT = {
     'list.findings': 'Findings', 'list.decisions': 'Decisions', 'list.cards': 'Cards',
     'section.decisions': 'Decisions', 'section.tensions': 'Tensions', 'section.questions': 'Questions for the author',
     'section.minor': 'Minor items', 'section.settled': 'Settled without you', 'section.rejected': 'Considered and rejected',
-    'section.footprint': 'Outside the code', 'row.footprint': 'What this changes beyond the code: answer each one, Accept recommended leaves them open.',
+    'section.footprint': 'Outside the code', 'row.footprint': 'What this changes beyond the code: check each one, Accept recommended takes the recommended option.',
     'footprint.ci': 'CI and infrastructure', 'footprint.deps': 'Dependency or licence', 'footprint.surface': 'New repo surface', 'footprint.removal': 'Removal',
     'footprint.behavior': 'Behavior users see', 'footprint.yourWork': 'Your own work', 'footprint.threshold': 'Invented threshold',
     'server.opened': 'Opened {path} in your editor.', 'server.gone': 'The page is no longer served: open {path} yourself.',
@@ -1171,7 +1171,7 @@ const CHROME_TEXT = {
     'list.findings': 'Constats', 'list.decisions': 'Décisions', 'list.cards': 'Cartes',
     'section.decisions': 'Décisions', 'section.tensions': 'Tensions', 'section.questions': 'Questions pour l\'auteur',
     'section.minor': 'Points mineurs', 'section.settled': 'Réglé sans vous', 'section.rejected': 'Envisagé et rejeté',
-    'section.footprint': 'Hors du code', 'row.footprint': 'Ce que cela change au-delà du code : répondez à chacun, Accepter la recommandation les laisse ouverts.',
+    'section.footprint': 'Hors du code', 'row.footprint': 'Ce que cela change au-delà du code : vérifiez chacun, Accepter la recommandation prend l\'option recommandée.',
     'footprint.ci': 'CI et infrastructure', 'footprint.deps': 'Dépendance ou licence', 'footprint.surface': 'Nouvelle surface du dépôt', 'footprint.removal': 'Suppression',
     'footprint.behavior': 'Comportement visible', 'footprint.yourWork': 'Votre propre travail', 'footprint.threshold': 'Seuil inventé',
     'server.opened': '{path} ouvert dans votre éditeur.', 'server.gone': 'La page n\'est plus servie : ouvrez {path} vous-même.',
@@ -1534,6 +1534,7 @@ function makeL(lang, host) {
   // The review work order (preamble, briefs, Copy prompt, the reviewer's suggestions) belongs to a review share only; any other share page is a plain page sent as a file.
   var reviewShare = shareMode && data.kind === 'review';
   if (reviewShare) document.querySelector('.layout').classList.add('review-share');
+  var acceptPick = reviewShare ? function (it) { return reviewerSuggests(data, it); } : null;
   document.title = shareMode || !mode.decide ? data.title : data.title + L('title.suffix');
   // The page shell: its static English labels, in the page's language.
   [['reset', L('bar.reset')], ['recAllLabel', L('bar.acceptRecommended')], ['share', L('bar.share')], ['copyLabel', L('bar.copy')],
@@ -3454,7 +3455,7 @@ function makeL(lang, host) {
         s.node.appendChild(document.createTextNode(lifted ? L('card.liftedBy', { label: opt.label }) : by.length ? L('card.holdsLifted', { options: by.join(L('card.or')) }) : L('card.holds')));
       });
       // The counter counts the questions asked: an item with a default (settled, rejected, minor) is already answered, until its choice is cleared.
-      if (it.default == null || (!v && !moot)) { asked++; if (v || moot) done++; else if (it.footprint == null) leftForAccept++; }
+      if (it.default == null || (!v && !moot)) { asked++; if (v || moot) done++; else if (recommendedFor(it, acceptPick)) leftForAccept++; }
     });
     drawOutcomes();
     if (storyPage) { recapPaint(); pageMark.hidden = !pageNote().trim(); }
@@ -3469,7 +3470,7 @@ function makeL(lang, host) {
     document.getElementById('pfill').style.transform = 'scaleX(' + (asked ? done / asked : 1) + ')';
     listCount.textContent = asked - done ? L('list.toDecide', { n: asked - done }) : L('list.allDecided');
     var allDecided = asked === done;
-    // Only footprint cards left: Accept recommended has nothing to take, the human answers them.
+    // Accept recommended is greyed when a click would fill nothing: every open card has no recommendation and no default.
     document.getElementById('recAll').disabled = allDecided || !leftForAccept;
     document.getElementById('recAll').title = allDecided ? L('bar.allDecided') : '';
     paintRails(); legend();
@@ -3831,18 +3832,19 @@ function makeL(lang, host) {
     return { body: body.join('\n\n'), comments: comments };
   }
   // Accept recommended: every card without a choice takes its default, else its recommended option. Returns how many it set.
-  // A footprint card is skipped: the human answers it. render.js --accept-recommended runs this and decisionsBlock with
-  // node:vm, so its block is the one this page would send.
-  function acceptRecommended(items, state, pick) {
+  // A footprint card is skipped unless withFootprint: the page passes true (the human clicked), the CLI passes nothing and
+  // asks it in chat. render.js --accept-recommended runs this and decisionsBlock with node:vm, so its block is the one this page would send.
+  function acceptRecommended(items, state, pick, withFootprint) {
     var n = 0;
     items.forEach(function (it) {
-      if ((state[it.id] || {}).choice || it.footprint != null || mootBy(it, items, state)) return;
+      if ((state[it.id] || {}).choice || (it.footprint != null && !withFootprint) || mootBy(it, items, state)) return;
       // pick: a shared page takes the reviewer's picks only, never the agents' recommendation.
-      var rec = pick ? pick(it) : it.default || (it.options.filter(function (o) { return o.recommended; })[0] || {}).value;
+      var rec = recommendedFor(it, pick);
       if (rec) { state[it.id] = state[it.id] || {}; state[it.id].choice = rec; n++; }
     });
     return n;
   }
+  function recommendedFor(it, pick) { return pick ? pick(it) : it.default || (it.options.filter(function (o) { return o.recommended; })[0] || {}).value; }
   function decisionsBlock(data, items, state, mode) {
     var lines = ['GATE DECISIONS — ' + data.title];
     if (data.source) lines.push('record: ' + data.source);
@@ -3951,7 +3953,7 @@ function makeL(lang, host) {
     document.getElementById('toast').textContent = L('toast.reset');
   });
   document.getElementById('recAll').addEventListener('click', function () {
-    var n = acceptRecommended(items, state, reviewShare ? function (it) { return reviewerSuggests(data, it); } : null);
+    var n = acceptRecommended(items, state, acceptPick, true);
     save(); render(); applyFilters(true);
     document.getElementById('toast').textContent = n > 0 ? Lp('toast.accepted', n) : L('toast.noneRecommended');
   });

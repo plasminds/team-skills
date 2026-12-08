@@ -1,14 +1,17 @@
 # team-acceptance templates
 
-What each agent writes. The orchestrator copies this file and team-view's `contract.md` into the run folder and points each agent to its section.
+What each agent writes. The orchestrator copies this file, `heuristics.md` and team-view's `contract.md` into the run folder and points each agent to its section.
 
 ## Cases list (cases seat)
 
-`<run folder>/cases.md`, one block per case, in the conversation's language, ids `C1`, `C2`… in the order a reader would try them:
+`<run folder>/cases.md`, one block per case, in the `Publication language`, else the conversation's, ids `C1`, `C2`… in the order a reader would try them:
+
+A case only for a behaviour the diff adds or changes; its `Behaviour:` line names it. `heuristics.md` sharpens how a case shows it, never adds a case.
 
 ```
 ### C1 — <what the user does, as a title>
 Rule: <the business rule it falls under, in the business's words; it becomes the page section>
+Behaviour: <the behaviour the diff adds or changes that this case shows, in one line; in the chat list, not on the page>
 Steps:
 1. <one action the reader can repeat>
 Expected: <what the screen shows, or what the app sends (an email, a text message, a file), after the last step>
@@ -34,7 +37,7 @@ After the cases, `## Data plan`, for the environment step 0 named:
 
 ## Acceptance page (maker)
 
-`.council/acceptance/<topic>/<topic>.acceptance.json`, by `contract.md` § *Acceptance pages*, in the conversation's `lang`:
+`.council/acceptance/<topic>/<topic>.acceptance.json`, by `contract.md` § *Acceptance pages*, in the `Publication language`, else the conversation's (`lang`):
 - `title`: `Recette — <what the branch does>` (`Acceptance — …` in English); `branch`, `commit` (short SHA of the presented head), `date`.
 - **Cover**: no `summary`, no `story`. The first context row, in `lang`: `title` what the branch does (≤ 70 characters), `why` what it brings in one line, `facts` *Environment* (the env and the test data created) and *Not shown* (the ids of the cases with an `unshown`, the reasons left on their cards, then the `Not visible:` line of the cases list), one or two sentences each. The page lists it first, then the cases in their Rule sections.
 - One case per checked line of the cases list: `group` = its Rule, `steps`, `expected`, `figures` (its `Shows:` screenshots in that order, paths relative to the JSON, a caption saying what to look at), or `unshown` (why, in one sentence); a case shown in part has both, its `unshown` naming what is missing and why; `tech` from its How, Files and Data. The figures are the case's card; its steps and expected result go to the evidence pane.

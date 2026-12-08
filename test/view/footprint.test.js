@@ -1,5 +1,6 @@
 // Footprint cards: what a run changes outside the code it targets (a CI job, a dependency, a removal, the human's own work).
-// The human answers each one: never minor, no default, outside the story and the cap, skipped by Accept recommended.
+// The human answers each one: never minor, no default, outside the story and the cap. The page's Accept recommended
+// takes it (its recommended option); the CLI --accept-recommended leaves it open.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -76,7 +77,7 @@ function htmlOf(gate) {
   return fs.readFileSync(f.replace(/\.gate\.json$/, '.html'), 'utf8');
 }
 
-test('on the page: an open section after the story, its class tag, and Accept recommended leaves it open', async () => {
+test('on the page: Accept recommended takes the footprint card too', async () => {
   const dom = await boot(htmlOf(planGate()));
   assert.deepStrictEqual(dom.document.querySelectorAll('.gname').map(textOf), ['Outside the code', 'Minor items']);
   assert.ok(dom.document.querySelectorAll('.sec-hint').map(textOf).some(t => t.startsWith('What this changes beyond the code')));
@@ -84,8 +85,28 @@ test('on the page: an open section after the story, its class tag, and Accept re
   const recAll = dom.document.getElementById('recAll');
   assert.strictEqual(recAll.disabled, false);
   recAll.click();
-  assert.strictEqual(recAll.disabled, true, 'only the footprint card is left: nothing for Accept recommended to take');
-  assert.ok(/ 1 of 2$/.test(textOf(dom.document.getElementById('ptxt'))), textOf(dom.document.getElementById('ptxt')));
+  assert.strictEqual(recAll.disabled, true, 'every card has a choice');
+  assert.ok(/ 2 of 2$/.test(textOf(dom.document.getElementById('ptxt'))), textOf(dom.document.getElementById('ptxt')));
+  const pressed = [];
+  const walk = n => { if (n.attrs && n.attrs['aria-pressed'] === 'true') pressed.push(n.dataset.value); (n.children || []).forEach(walk); };
+  walk(dom.document.getElementById('d-F1'));
+  assert.deepStrictEqual(pressed, ['approve'], 'F1 = approve');
+});
+
+test('on the page: Accept recommended is greyed exactly when a click would fill nothing', async () => {
+  const none = await boot(htmlOf(planGate({ decisions: [card('D1', { options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }] })] })));
+  assert.strictEqual(none.document.getElementById('recAll').disabled, true);
+  const fp = await boot(htmlOf(planGate({ decisions: [FP({ options: [{ value: 'a', label: 'A', recommended: true }, { value: 'b', label: 'B' }] })] })));
+  assert.strictEqual(fp.document.getElementById('recAll').disabled, false);
+});
+
+test('the wording: the page takes footprint cards, the CLI leaves them open', () => {
+  const read = p => fs.readFileSync(require('node:path').join(__dirname, '../../skills', p), 'utf8');
+  const contract = read('team-view/contract.md');
+  assert.ok(contract.includes('`--accept-recommended` leaves it open'));
+  assert.ok(contract.includes("page's *Accept recommended* takes"));
+  assert.ok(read('team-protocol/footprint.md').includes('Accept recommended takes them'));
+  assert.ok(read('team-protocol/auto-accept.md').includes('every footprint card'));
 });
 
 test('French chrome for the section and every class', async () => {

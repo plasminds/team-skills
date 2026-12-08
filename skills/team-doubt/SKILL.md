@@ -9,6 +9,8 @@ One claim, one fresh agent whose job is to break it. The author's own re-check r
 
 No run folder, no page, no record: the answer comes back in chat.
 
+**REQUIRED BACKGROUND:** follow `team-protocol` for dispatch.
+
 ## When
 
 - The user asks "are we sure?", "double-check this", "prove me wrong", "is this really safe?".

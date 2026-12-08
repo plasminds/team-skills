@@ -1,6 +1,6 @@
 ---
 name: team-plan
-description: Use when a debate decision is recorded under `.council/decisions/` and the next step is planning how to carry it out, or when the user asks to plan the debate's decision. Also when executing a plan this skill wrote (its top names a `.council/decisions/` file). Not for planning work no debate decided.
+description: Use when a debate decision is recorded under `.council/decisions/` and the next step is planning how to carry it out, or when the user asks to plan the debate's decision. Also when executing a plan this skill wrote (its top names a `.council/decisions/` file). Also when no debate ran and the human's choices are in chat. Not for work nobody decided.
 ---
 
 # team-plan
@@ -11,7 +11,7 @@ The second half of the debate workflow. `team-debate` decides **what**; `team-pl
 
 ## Preconditions
 
-- **A resolved decision**: read the most recent (or user-specified) file in `.council/decisions/YYYY-MM-DD-<topic>.md`. If none exists, no debate has run — stop and point the user to `team-debate` first. A decision carrying `Implemented by:`, picked by recency or named by the user, gets this line: `<decision file> already carries Implemented by: <plan path> (read from its header, not checked against the code).` then one question, AskUserQuestion: `Plan this decision again?` with options `Plan it again`, `Pick another decision` (omitted when no other record exists) and `Stop`; the answer never refuses.
+- **A resolved decision**: read the most recent (or user-specified) file in `.council/decisions/YYYY-MM-DD-<topic>.md`. If none exists and the chat holds the human's choices, write one from the run-folder copy of `templates.md` § *Plan without a debate*; else stop and point the user to `team-debate`. A decision carrying `Implemented by:`, picked by recency or named by the user, gets this line: `<decision file> already carries Implemented by: <plan path> (read from its header, not checked against the code).` then one question, AskUserQuestion: `Plan this decision again?` with options `Plan it again`, `Pick another decision` (omitted when no other record exists) and `Stop`; the answer never refuses.
 - **Project profile**: read `.council/project-profile.md`. If it is missing, run `team-scan` at once, announced in one line.
 
 ## Flow
@@ -50,6 +50,8 @@ Writers type in a settled design. Before any draft, list:
 
 ### 2. Draft the plan
 Writers produce a step-by-step implementation plan in the project's plan format, or the conventions of the planning skill the profile's Process domain lists, or else `templates.md` § *Plan*. The plan implements the debate's chosen direction; it does not relitigate it.
+
+The plan has at most 7 steps, or the number the human's request names; give the writer that number.
 
 Writers and fixers write the plan files in the profile's *Run preferences* `Plan location` folder (`.council/plans/` when the line is missing), as `YYYY-MM-DD-<topic>.md`, sub-plans beside it, not in the run folder: that path replaces the run-folder line of `team-protocol` § *Agent contract*. Agent ids: `evidence`, `spike-<n>`, `index`, `plan-<part>`, `fix-<part>`, `review-<role>`, `reach`, `footprint`, `gate`, `record`.
 
@@ -104,14 +106,15 @@ Planning sessions never implement. The executing session, opened by the handoff,
 Rules of this skill's own, on top of `team-protocol` § *Execution*:
 1. Batch as the plan's *Execution economy* says; a plan without one batches by `team-protocol` § *Execution*. Executors run on sonnet, opus for a design-heavy step. Each gets its batch's steps and the plan's *Goal* and *Outcome*, never the decision record.
 2. The executor writes a failing test first when a step changes behavior, commits each step on its own, and replies with one line per step: commit hash, `blocked — <reason>`, or `stopped — <the diff guard's hit>`.
-3. After each batch, run the *Verification* commands yourself. Red → one fresh executor gets the failure output, the batch's steps and their commits, and fixes it as a `fixup!` of the step at fault. Still red → stop and ask the human. Never resume the batch's executor.
+3. After each batch, run the *Verification* commands yourself. Red → one fresh executor gets the failure output, the batch's steps and their commits, and fixes it as a `fixup!` of the step at fault. Still red → stop and ask the human. Never resume the batch's executor. A red whose cause is an outside service (the failure output shows an HTTP 4xx/5xx from a host the project does not own, or that host's sandbox down) is rerun once; still red, it does not stop the plan: write its request, status and body under the plan's `## Execution` section and list it in the closing message. When the batch's diff touches the code that builds or sends that request, the red is ours (rule 3). The final rerun follows the same rule, overriding the **Final rerun** rule of `execution.md` by name (`team-protocol/SKILL.md:8`: the caller wins for its own flow): such a red is written `Final rerun: <command(s)> red (outside service) <squashed sha>`, with no halt, no `stopped` status and no `Executed, final rerun red (kept)` opening. A cause that is unclear is ours: the rule above applies.
+3b. At the end of each batch, stop the background processes you started (check with `ps`; none may outlive its batch), then print one line in chat: `Batch <n> — steps <a–b> — <green | red, fixup sent | outside-service red>`.
 4. A step marked `one-way`, once its batch is green: run `team-doubt` on it before the next batch. The step's sentence is the claim, its commit's diff the artifact, the plan's *Outcome* and *Constraints* the contract. A confirmed break goes to a fresh executor as a `fixup!` of that step, and team-doubt checks the fix; a break still confirmed after its third round → stop and ask the human.
 5. A plan split into sub-plans: before each sub-plan's first batch, sweep it again and ask (`footprint.md` § *During execution*).
 6. Last, the final reviewer (opus) reads the full diff against the plan: nothing smuggled in, nothing dropped, the *Outcome* reached, each *Review Focus* line pinned by a test, no test that fabricates its state (`team-protocol` § *Execution*), no check weakened (`team-protocol` § *Weakened checks*). Its `fix` findings go to fresh executors as `fixup!` commits (`team-protocol` § *Execution*).
 
 Whichever path ran, offer, never impose, `team-review` on the executed diff, as a review of your own branch: the final reviewer checks conformance to the plan, not correctness or security. Its Recon takes this plan and the decision record as the intent.
 
-Set `Status: executed` on the plan when done, and whenever it becomes `executed` (a final rerun kept red included), put `Implemented by: <plan path>` under the `Status:` line of the decision record named at the plan's top; when the header already holds the key, append this plan to its value unless it is already listed, plans separated by commas (a single value is a list of one), never add a second line; a plan that stopped, a drop after a red final rerun included, gets none. Then run `node <base directory>/../team-protocol/check.js index .council/decisions <plan location>` once; on exit 1, put its `key disagrees` lines in the closing message as written; never edit a record to clear one.
+Set `Status: executed` on the plan when done, and whenever it becomes `executed` (a final rerun kept red included), put `Implemented by: <plan path>` under the `Status:` line of the decision record named at the plan's top; when the header already holds the key, append this plan to its value unless it is already listed, plans separated by commas (a single value is a list of one), never add a second line; a plan that stopped, a drop after a red final rerun included, gets none. Then run `node <base directory>/../team-protocol/check.js index .council/decisions <plan location>` once; on exit 1, put its `key disagrees` lines in the closing message as written; never edit a record to clear one. List each outside-service red there too, with its evidence.
 ## Rationalizations
 
 The shared ones are in `team-protocol`. These are the planner's own.

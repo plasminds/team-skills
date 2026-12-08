@@ -46,6 +46,31 @@ test("E8: team-plan's decision pick says so and asks before planning an implemen
   assert.ok(bullet.includes('never refuses'), bullet);
 });
 
+test("E6/E7: team-plan writes a record from the human's choices in chat, then plans", () => {
+  const bullet = pre.split('\n').find(l => l.startsWith('- **A resolved decision**'));
+  assert.ok(bullet.includes("the chat holds the human's choices"), bullet);
+  assert.ok(bullet.includes('run-folder copy of'), bullet);
+  assert.ok(bullet.includes('`templates.md` § *Plan without a debate*'), bullet);
+  assert.ok(bullet.includes('point the user to `team-debate`'), bullet);
+  const desc = PLAN.split('\n').find(l => l.startsWith('description:'));
+  assert.ok(desc.includes("the human's choices are in chat"), desc);
+  assert.ok(!desc.includes('Not for planning work no debate decided'), desc);
+});
+
+test("S6/K18/K22: the chat record's shape", () => {
+  const t = read(path.join(ROOT, 'skills', 'team-plan', 'templates.md'));
+  let fence = false;
+  const heads = t.split('\n').filter(l => { if (l.startsWith('```')) fence = !fence; return !fence && l.startsWith('## '); });
+  assert.strictEqual(heads[heads.length - 1], '## Plan without a debate');
+  const sec = t.slice(t.indexOf('## Plan without a debate'));
+  for (const p of ['Status: decided YYYY-MM-DD', 'No debate seated. The human chose in chat.', '## Not decided here',
+    'Examples: none recorded (decided in chat)', 'Write this record and plan it?', 'A bare "ok" or "yes"', 'is not one',
+    'point to `team-debate`', '`team-protocol` § *Structural choices*', 'Constraints: none stated',
+    'replaces the one-line restate of `team-protocol` § *Dispatch*', 'the record keeps its English headings']) {
+    assert.ok(sec.includes(p), p);
+  }
+});
+
 test('Implemented by is a header key, never a Status value', () => {
   const text = read(path.join(ROOT, 'skills', 'team-debate', 'templates.md'));
   const line = text.split('\n').find(l => l.includes('Status: decided YYYY-MM-DD'));
@@ -79,4 +104,31 @@ test('council-structure E11: approval writes Status: approved, execution overwri
   assert.ok(full.includes('`Status: approved`'), full);
   assert.ok(full.includes('executed'), full);
   assert.ok(full.includes('stopped — <reason>'), full);
+});
+
+test('C2: team-plan drafts within a step budget of 7, the rest one line each in ## Optional steps, checked by the PO', () => {
+  const t = read(path.join(ROOT, 'skills', 'team-plan', 'templates.md'));
+  assert.ok(t.includes('At most 7 steps'), 'templates.md lacks the step budget');
+  const block = t.slice(t.indexOf('```markdown'), t.indexOf('## Review (reviewers)'));
+  assert.ok(block.includes('## Optional steps'), 'template block lacks ## Optional steps');
+  const po = t.split('\n').find(l => l.startsWith('- **PO**'));
+  assert.ok(po.includes('step budget'), po);
+  assert.ok(PLAN.includes('at most 7 steps'), 'SKILL.md § 2 lacks the step budget');
+});
+
+test('C3/C4: team-plan reruns an outside-service red once, records it, and cleans up per batch', () => {
+  for (const s of ['outside service', 'rerun once', 'is ours', 'touches the code', 'Final rerun', 'red (outside service)', 'overriding the **Final rerun** rule', 'no halt', 'background processes', 'Batch <n>', 'closing message']) {
+    assert.ok(exec.includes(s), s);
+  }
+});
+
+test('C8: team-refactor never edits an existing test file: Code Brief guard, Verify reply, needs-a-test-change list, Step 0', () => {
+  const t = read(path.join(ROOT, 'skills', 'team-refactor', 'templates.md'));
+  const s = read(path.join(ROOT, 'skills', 'team-refactor', 'SKILL.md'));
+  for (const x of ['--name-status HEAD', 'existing test file modified', 'without this guard line', 'needs a test change', '### Needs a test change', 'no existing test\'s expected value changed at all']) {
+    assert.ok(t.includes(x), x);
+  }
+  const verify = t.split('\n').find(l => l.startsWith('Verify:'));
+  assert.ok(verify.includes('needs a test change'), verify);
+  assert.ok(s.includes('new test files only'), 'SKILL.md Step 0 lacks the new-test-files rule');
 });

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <style>
+    .bg { fill: #ffffff; stroke: #d1d9e0; }
+    .mask, .box, .accent { fill: #ffffff; }
+    .box { stroke: #1f2328; }
+    .accent { stroke: #3b5bdb; stroke-width: 1.5; }
+    .zone { fill: none; stroke: #59636e; stroke-dasharray: 5 4; }
+    .name { fill: #1f2328; font-size: 13px; }
+    .name, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    .sub { fill: #59636e; }
+    .wire { fill: none; stroke: #59636e; }
+    .head { fill: #59636e; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1d1d1a; stroke: #34332e; }
+      .mask, .box, .accent { fill: #1d1d1a; }
+      .box { stroke: #ecebe4; }
+      .accent { stroke: #7d9cff; }
+      .zone, .wire { stroke: #a3a299; }
+      .name { fill: #ecebe4; }
+      .sub, .head { fill: #a3a299; }
+    }
+  </style>
+  <rect class="bg" x="0.5" y="0.5" width="859" height="439" rx="10"/>
+
+  <!-- zone: acceptance, video, lessons dispatch agents; deck does not -->
+  <rect class="zone" x="212" y="28" width="420" height="276" rx="8"/>
+  <rect class="mask" x="220" y="20" width="236" height="16"/>
+  <text x="228" y="32" class="sub"><tspan class="mono">team-protocol</tspan> · shared rules: dispatch</text>
+
+  <!-- profile → acceptance, video, deck -->
+  <path class="wire" d="M174 82 H236"/>
+  <path class="head" d="M236 77 L244 82 L236 87 Z"/>
+  <path class="wire" d="M99 108 V162 Q99 170 107 170 H236"/>
+  <path class="head" d="M236 165 L244 170 L236 175 Z"/>
+  <path class="wire" d="M99 162 V350 Q99 358 107 358 H236"/>
+  <path class="head" d="M236 353 L244 358 L236 363 Z"/>
+  <text class="sub" x="24" y="388">Brand and Publication language</text>
+  <text class="sub" x="24" y="402">lines: team-scan never writes</text>
+  <text class="sub" x="24" y="416">them; the first skill asks</text>
+
+  <!-- acceptance → its page on team-view; acceptance page → video -->
+  <path class="wire" d="M404 82 H672"/>
+  <path class="head" d="M672 77 L680 82 L672 87 Z"/>
+  <text class="sub" x="624" y="76" text-anchor="end">page</text>
+  <path class="wire" d="M324 108 V136"/>
+  <path class="head" d="M319 136 L324 144 L329 136 Z"/>
+  <text class="sub" x="332" y="130">its page</text>
+
+  <!-- own outputs, no gate -->
+  <path class="wire" d="M404 170 H672"/>
+  <path class="head" d="M672 165 L680 170 L672 175 Z"/>
+  <text class="sub" x="624" y="164" text-anchor="end">own engine, not team-view</text>
+  <text class="sub" x="688" y="174">mp4 · no gate</text>
+  <path class="wire" d="M404 258 H672"/>
+  <path class="head" d="M672 253 L680 258 L672 263 Z"/>
+  <text class="sub" x="624" y="252" text-anchor="end">picks in chat, not team-view</text>
+  <text class="sub" x="688" y="262">rules files · no gate</text>
+  <path class="wire" d="M404 358 H672"/>
+  <path class="head" d="M672 353 L680 358 L672 363 Z"/>
+  <text class="sub" x="624" y="352" text-anchor="end">own frame, not team-view</text>
+  <text class="sub" x="688" y="362">HTML deck · no gate</text>
+
+  <!-- boxes -->
+  <rect class="box" x="24" y="56" width="150" height="52" rx="6"/>
+  <text class="name" x="99" y="78" text-anchor="middle">team-scan</text>
+  <text class="sub" x="99" y="96" text-anchor="middle">project profile</text>
+
+  <rect class="box" x="244" y="56" width="160" height="52" rx="6"/>
+  <text class="name" x="324" y="78" text-anchor="middle">team-acceptance</text>
+  <text class="sub" x="324" y="96" text-anchor="middle">cases → screenshots</text>
+
+  <rect class="box" x="244" y="144" width="160" height="52" rx="6"/>
+  <text class="name" x="324" y="166" text-anchor="middle">team-video</text>
+  <text class="sub" x="324" y="184" text-anchor="middle">acceptance page → mp4</text>
+
+  <rect class="box" x="244" y="232" width="160" height="52" rx="6"/>
+  <text class="name" x="324" y="254" text-anchor="middle">team-lessons</text>
+  <text class="sub" x="324" y="272" text-anchor="middle">past records → rules</text>
+
+  <rect class="box" x="244" y="332" width="160" height="52" rx="6"/>
+  <text class="name" x="324" y="354" text-anchor="middle">team-deck</text>
+  <text class="sub" x="324" y="372" text-anchor="middle">decision or plan → deck</text>
+
+  <rect class="accent" x="680" y="56" width="156" height="52" rx="6"/>
+  <text class="name" x="758" y="78" text-anchor="middle">team-view</text>
+  <text class="sub" x="758" y="96" text-anchor="middle">nothing to decide</text>
+</svg>

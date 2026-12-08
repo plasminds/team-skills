@@ -36,9 +36,9 @@ Then ask the questions with AskUserQuestion, each with 2-4 options, the recommen
 
 1. Cases (default: every case with figures; a case marked unshown is skipped; a case shown in part is filmed for its figures and the skipped steps are named at the end)
 2. Gestures to film (default: proposed from the steps; the next message lists what each writes, and nothing is filmed without your yes)
-3. Language (default: the Brand line's, else the acceptance page's); found on the acceptance page
+3. Language (default: the `Publication language` line's, else the Brand line's, else the acceptance page's); found on the acceptance page
 4. Music (default: no; yes means I propose one CC0 or CC BY track and ask again before downloading it)
-5. Brand, only when the profile has no Brand line: name, logo, colour set, language. Default: the one team-scan § Run preferences defines. I record it in .council/project-profile.md, section Run preferences, and do not ask again; edit that line to change it. Found in the project: the name (the `origin` repository name, the app's title, its logo files' names); the logo (logo files in the project; one whose wordmark is white or light is offered only with a note that it needs a dark background); the colour set (the project's theme config: Vuetify `themes`, Tailwind `theme.colors`, CSS custom properties such as `--primary`); the language (the acceptance page's).
+5. Brand, only when the profile has no Brand line: name, logo, colour set, language; when the `Publication language` line is missing too, the language is asked as that line, in the same question. Default: the one team-scan § Run preferences defines. I record it in .council/project-profile.md, section Run preferences, and do not ask again; edit that line to change it. Found in the project: the name (the `origin` repository name, the app's title, its logo files' names); the logo (logo files in the project; one whose wordmark is white or light is offered only with a note that it needs a dark background); the colour set (the project's theme config: Vuetify `themes`, Tailwind `theme.colors`, CSS custom properties such as `--primary`); the language (the acceptance page's).
 
 AskUserQuestion takes at most 4 questions per call, so the brand question may go in a second call.
 

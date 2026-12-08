@@ -22,10 +22,10 @@ Turns a written decision, spec or plan into one self-contained HTML deck for a b
 Ask the questions with AskUserQuestion, each with 2-4 options, the recommended one first and marked, then work. Before asking, search the project for every answer it holds and offer what you found as options, each with its source `file:line`; free text only when nothing is found. The questions:
 
 1. Audience (default: the business side)
-2. Language (default: the Brand line's, else the document's); found in the source document
+2. Language (default: the `Publication language` line's, else the Brand line's, else the document's); found in the source document
 3. Length (default: a cover, one slide per decision, a recap; at most 12 before the recap, the minor decisions folded into one slide, which I say here)
 4. When (default: before the meeting; after it, a "what changed" slide is added)
-5. Brand, only when the profile has no Brand line: name, logo, colour set, language. Default: the one team-scan § Run preferences defines. I record it in .council/project-profile.md, section Run preferences, and do not ask again; edit that line to change it. Found in the project: the name (the `origin` repository name, the app's title, its logo files' names); the logo (logo files in the project; the logo sits on the primary colour, in the top bar of every slide and on the cover, so offer the one that reads on it: a white or light wordmark on a dark primary); the colour set (the project's theme config: Vuetify `themes`, Tailwind `theme.colors`, CSS custom properties such as `--primary`); the language (the source document's).
+5. Brand, only when the profile has no Brand line: name, logo, colour set, language; when the `Publication language` line is missing too, the language is asked as that line, in the same question. Default: the one team-scan § Run preferences defines. I record it in .council/project-profile.md, section Run preferences, and do not ask again; edit that line to change it. Found in the project: the name (the `origin` repository name, the app's title, its logo files' names); the logo (logo files in the project; the logo sits on the primary colour, in the top bar of every slide and on the cover, so offer the one that reads on it: a white or light wordmark on a dark primary); the colour set (the project's theme config: Vuetify `themes`, Tailwind `theme.colors`, CSS custom properties such as `--primary`); the language (the source document's).
 
 AskUserQuestion takes at most 4 questions per call, so the brand question may go in a second call.
 

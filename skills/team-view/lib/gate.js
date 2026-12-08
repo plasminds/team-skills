@@ -249,7 +249,7 @@ function loadGate(src, { share: SHARE, preset: PRESET }) {
   }
 
   // footprint: what the run changes outside the code (a CI job, a dependency, a removal, your own work…). The human
-  // answers each one: never minor, no default, and Accept recommended leaves it open.
+  // answers each one: never minor, no default, and the CLI leaves it open.
   function checkFootprint(item, where) {
     if (item.footprint == null) return;
     const id = item.id || where;

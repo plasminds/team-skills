@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 436" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <style>
+    .bg { fill: #ffffff; stroke: #d1d9e0; }
+    .mask, .box, .accent { fill: #ffffff; }
+    .box { stroke: #1f2328; }
+    .accent { stroke: #3b5bdb; stroke-width: 1.5; }
+    .zone { fill: none; stroke: #59636e; stroke-dasharray: 5 4; }
+    .name { fill: #1f2328; font-size: 13px; }
+    .name, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    .sub { fill: #59636e; }
+    .wire { fill: none; stroke: #59636e; }
+    .dash { fill: none; stroke: #59636e; stroke-dasharray: 4 3; }
+    .head { fill: #59636e; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1d1d1a; stroke: #34332e; }
+      .mask, .box, .accent { fill: #1d1d1a; }
+      .box { stroke: #ecebe4; }
+      .accent { stroke: #7d9cff; }
+      .zone, .wire, .dash { stroke: #a3a299; }
+      .name { fill: #ecebe4; }
+      .sub, .head { fill: #a3a299; }
+    }
+  </style>
+  <rect class="bg" x="0.5" y="0.5" width="939" height="435" rx="10"/>
+
+  <!-- zone -->
+  <rect class="zone" x="212" y="28" width="420" height="380" rx="8"/>
+  <rect class="mask" x="220" y="20" width="334" height="16"/>
+  <text x="228" y="32" class="sub"><tspan class="mono">team-protocol</tspan> · shared rules: dispatch, counting, handoff</text>
+
+  <!-- kickoff → scan, scan → debate, refactor, review -->
+  <path class="wire" d="M244 82 H107 Q99 82 99 90 V128"/>
+  <path class="head" d="M94 128 L99 136 L104 128 Z"/>
+  <path class="wire" d="M174 162 H236"/>
+  <path class="head" d="M236 157 L244 162 L236 167 Z"/>
+  <path class="wire" d="M99 188 V242 Q99 250 107 250 H236"/>
+  <path class="head" d="M236 245 L244 250 L236 255 Z"/>
+  <path class="wire" d="M99 250 V330 Q99 338 107 338 H236"/>
+  <path class="head" d="M236 333 L244 338 L236 343 Z"/>
+  <!-- kickoff → debate, debate → plan -->
+  <path class="wire" d="M324 108 V128"/>
+  <path class="head" d="M319 128 L324 136 L329 128 Z"/>
+  <path class="wire" d="M404 162 H436"/>
+  <path class="head" d="M436 157 L444 162 L436 167 Z"/>
+  <!-- your choices in chat → plan, no debate -->
+  <circle class="head" cx="744" cy="150" r="3"/>
+  <path class="wire" d="M744 150 H612"/>
+  <path class="head" d="M612 145 L604 150 L612 155 Z"/>
+  <text class="sub" x="644" y="143">choices in chat</text>
+  <!-- every gate → team-view -->
+  <path class="wire" d="M404 82 H752"/>
+  <path class="head" d="M752 77 L760 82 L752 87 Z"/>
+  <path class="wire" d="M384 136 V130 Q384 122 392 122 H752"/>
+  <path class="head" d="M752 117 L760 122 L752 127 Z"/>
+  <path class="wire" d="M604 176 H752"/>
+  <path class="head" d="M752 171 L760 176 L752 181 Z"/>
+  <path class="wire" d="M404 250 H752"/>
+  <path class="head" d="M752 245 L760 250 L752 255 Z"/>
+  <path class="wire" d="M404 350 H752"/>
+  <path class="head" d="M752 345 L760 350 L752 355 Z"/>
+  <text class="sub" x="744" y="344" text-anchor="end">Share → owner</text>
+
+  <!-- dashed: refactor <-> review hand-off, plan -> review, plan -> doubt -->
+  <path class="dash" d="M364 276 V304"/>
+  <path class="head" d="M359 304 L364 312 L369 304 Z"/>
+  <path class="dash" d="M284 312 V284"/>
+  <path class="head" d="M279 284 L284 276 L289 284 Z"/>
+  <path class="dash" d="M464 188 V246 A4 4 0 0 1 464 254 V318 Q464 326 456 326 H412"/>
+  <path class="head" d="M412 321 L404 326 L412 331 Z"/>
+  <path class="dash" d="M556 188 V246 A4 4 0 0 1 556 254 V264"/>
+  <path class="head" d="M551 264 L556 272 L561 264 Z"/>
+  <text class="sub" x="372" y="291">suspected bugs</text>
+  <text class="sub" x="372" y="305">→ intake</text>
+  <text class="sub" x="292" y="291">structure</text>
+  <text class="sub" x="292" y="305">→ intake</text>
+  <text class="sub" x="472" y="214">offered after</text>
+  <text class="sub" x="472" y="228">execution</text>
+  <text class="sub" x="564" y="214">one-way</text>
+  <text class="sub" x="564" y="228">step</text>
+  <text class="sub" x="640" y="294">verdict in chat</text>
+  <text class="sub" x="640" y="308">no gate</text>
+  <text x="228" y="392" class="sub"><tspan class="mono">sweep</tspan> · review → refactor where asked → intake review</text>
+
+  <!-- boxes -->
+  <rect class="box" x="24" y="136" width="150" height="52" rx="6"/>
+  <text class="name" x="99" y="158" text-anchor="middle">team-scan</text>
+  <text class="sub" x="99" y="176" text-anchor="middle">project profile</text>
+
+  <rect class="box" x="244" y="56" width="160" height="52" rx="6"/>
+  <text class="name" x="324" y="78" text-anchor="middle">team-kickoff</text>
+  <text class="sub" x="324" y="96" text-anchor="middle">new project</text>
+
+  <rect class="box" x="244" y="136" width="160" height="52" rx="6"/>
+  <text class="name" x="324" y="158" text-anchor="middle">team-debate</text>
+  <text class="sub" x="324" y="176" text-anchor="middle">debate → decision</text>
+
+  <rect class="box" x="444" y="136" width="160" height="52" rx="6"/>
+  <text class="name" x="524" y="158" text-anchor="middle">team-plan</text>
+  <text class="sub" x="524" y="176" text-anchor="middle">decision → plan</text>
+
+  <rect class="box" x="244" y="224" width="160" height="52" rx="6"/>
+  <text class="name" x="324" y="246" text-anchor="middle">team-refactor</text>
+  <text class="sub" x="324" y="264" text-anchor="middle">panel → backlog</text>
+
+  <rect class="box" x="244" y="312" width="160" height="52" rx="6"/>
+  <text class="name" x="324" y="334" text-anchor="middle">team-review</text>
+  <text class="sub" x="324" y="352" text-anchor="middle">panel → verified findings</text>
+
+  <rect class="box" x="488" y="272" width="136" height="52" rx="6"/>
+  <text class="name" x="556" y="294" text-anchor="middle">team-doubt</text>
+  <text class="sub" x="556" y="312" text-anchor="middle">one claim → verdict</text>
+
+  <rect class="accent" x="760" y="56" width="156" height="308" rx="6"/>
+  <text class="name" x="838" y="196" text-anchor="middle">team-view</text>
+  <text class="sub" x="838" y="216" text-anchor="middle">Gate:</text>
+  <text class="sub" x="838" y="232" text-anchor="middle">you decide</text>
+</svg>

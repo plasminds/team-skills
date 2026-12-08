@@ -26,7 +26,7 @@ The section works only while it is short: forty cards get approved unread, like 
 
 - **One card per item, `footprint` set.** Its `title` says what changes, concretely: "Adds a nightly scheduled CI job", not "When does the suite run?". Its `source` names the plan line or step it comes from. A card with no options of its own gets Approve and Decline.
 - **Options name what they add.** An option, on any card, that adds a footprint item says so in its label ("Path-filtered per push, plus a nightly scheduled job"), and the item gets its own footprint card too.
-- **Accept recommended leaves them open**, and they do not count toward the ~7 weighty cards. An auto-accept run asks them in chat (`auto-accept.md`).
+- **The page's Accept recommended takes them** (their recommended option; a card with no options of its own has Approve recommended), and they do not count toward the ~7 weighty cards. An auto-accept run with no page asks them in chat (`auto-accept.md`).
 
 ## Footprint sweep
 

@@ -85,6 +85,21 @@ test('mootBy: a child is moot when its root answered outside "when", or negative
   assert.strictEqual(prompt.mootBy(mootItems[2], mootItems, { D1: { choice: 'ws' } }), null);
 });
 
+test('accept recommended: a footprint card is taken only with the fourth argument', () => {
+  const fp = (id, options) => ({ kind: 'decision', id, title: 'F', footprint: 'ci', options });
+  const rec = [{ value: 'a', label: 'A', recommended: true }, { value: 'b', label: 'B' }];
+  const ap = [{ value: 'approve', label: 'Approve', recommended: true }, { value: 'decline', label: 'Decline', negative: true }];
+  const plain = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+  const its = [fp('F1', rec), fp('F2', ap), fp('F3', plain)];
+  const without = {};
+  assert.strictEqual(prompt.acceptRecommended(its, without), 0);
+  const withIt = {};
+  assert.strictEqual(prompt.acceptRecommended(its, withIt, null, true), 2);
+  assert.strictEqual(withIt.F1.choice, 'a');
+  assert.strictEqual(withIt.F2.choice, 'approve');
+  assert.strictEqual((withIt.F3 || {}).choice, undefined);
+});
+
 test('a moot card writes "= moot (...)" in the decisions block, whatever it stored', () => {
   const out = prompt.decisionsBlock(D, mootItems, { D1: { choice: 'hand' }, M3: { choice: 'fix' } });
   assert.match(out, /^M3 = moot \(D1 = hand\)$/m);

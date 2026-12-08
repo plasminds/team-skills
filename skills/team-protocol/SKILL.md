@@ -11,6 +11,7 @@ Not Claude Code, or a tool named here is missing: read `host-codex.md` beside th
 
 ## Dispatch
 
+- **Restate.** Nothing named (path, record, branch, MR/PR, ticket; a URL naming none is none)? One line, user's language, ending in go?: question, deliverable's shape. Any reply but a correction, a no, a stop or a question is a yes; a correction is restated.
 - **One agent per role, dispatched in parallel.** Never play the roles yourself in one context (one context, one opinion in several costumes).
 - **Separation of context.** Every agent gets the minimum it needs; none receives the conversation, the raw transcripts or another agent's output unless its caller says so. The caller's table says what each one receives.
 - **Agents return async.** Send every agent of a round in one message. Each completion wakes you for a turn that re-reads the whole run: until the round's last agent is back, answer a notice in one line under 10 words — no tool call, no Read, no summary of the reply. Then read the replies once and take the next step.
