@@ -16,11 +16,9 @@ A panel of refactoring lenses reviews a scoped piece of code in **isolated conte
 1. **Behavior-preserving only.** Any observable change — outputs, rounding, error types, side effects, call order, emails, logs relied on — is a *For team-review* item. It is never a backlog step, even if the user said "fix it while you're there" or "whatever, make it clean".
 2. **No safety net, no refactor.** Code the step touches must be pinned by tests first, and the tests must be proven to bite (see Step 0). Characterization tests of unchanged behavior are this skill's work; a missing test for new or changed behavior is team-review's.
 3. **One named refactoring per commit.** Structure and behavior never share a commit (Beck, *Tidy First*).
-4. **Red means revert.** A failing gate after a step → `git checkout` the step, shrink it, retry. Never debug forward.
+4. **Red means revert.** A failing gate after a step → the executor reverts the step with `git checkout`, reports why and stops; the step goes under *Reverted or blocked*. Never debug forward.
 5. **An abstraction needs a present second case.** Roadmap talk ("we plan to add providers"), TODOs, and "might" are not cases. Two real call sites today, or it doesn't exist.
 6. **Stay inside the approved scope.** No drive-by edits outside the files and steps the human approved.
-
-**Violating the letter of these laws is violating their spirit.**
 
 ## The Panel
 
@@ -130,7 +128,7 @@ The shared ones are in `team-protocol`. These are the refactor's own.
 | "Parameterize and move are one gesture" | Two refactorings are two steps and two commits, so each one can be reverted alone. |
 | "It went red, I'll just fix the test" | The test is the spec. Revert the step. |
 | "It passed on a rerun, it's a flake" | `team-protocol` § *Execution*, *Known flakes*: only a listed flake passes a rerun. Any other red reverts. |
-| "The linter trips on the moved code; one `eslint-disable` and it's green" | That is a weakened check (`team-protocol` § *Weakened checks*): it lowers the bar the step is measured against. Revert, shrink the step, retry. |
+| "The linter trips on the moved code; one `eslint-disable` and it's green" | That is a weakened check (`team-protocol` § *Weakened checks*): it lowers the bar the step is measured against. Revert the step and report it. |
 | "These two copies look alike; merging them is a dedup" | Copies that behave differently (a fallback, an error type, a branch) are two behaviors. Merging them changes one: a *For team-review* line, never a step. |
 | "Fresh code, but run all six to be thorough" | Three lenses plus the gate cover it (§ *Panel size*); a review hand-off earns six. |
 
