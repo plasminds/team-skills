@@ -2,6 +2,13 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.45.0 — 2026-12-10
+
+- **Prompt audit.** No leaked ids from this repository's own profile or debates (`KS10`, `K9` with line numbers) in the skills. Incident stories and "the human settled it" become present-tense reasons; aliases (`CEO SHARE`, `.ceo.json`, `council`, `needs`) are stated as accepted, not "still read". "Do NOT" becomes "Don't" in every role, and the "letter and spirit" line after the Iron Laws is gone. The README gives the panel sizes the skills use.
+- **Over-cap findings reach the synthesis.** A review seat still writes at most 5 cards; each finding past the cap is one `over cap:` line under *Not raised*, so the synthesis sees it.
+- **Delegation by effort, not by grep count.** A human follow-up goes to a sonnet evidence agent when it takes more than a few tool calls.
+- **One rule per conflict.** The verifier writes only in the run folder, like every other agent. A red refactor step is reverted, reported and listed under *Reverted or blocked*; nobody shrinks and retries it. Parallel runs create worktrees with `git worktree add`, without naming another plugin's skill.
+
 ## 0.44.0 — 2026-12-08
 
 - **Plan step budget, outside-service reds.** Plans draft at most 7 steps unless the request says otherwise; the rest are one line each under `## Optional steps`. A red caused by an outside service is rerun once, then recorded and listed instead of stopping the plan; each batch ends by stopping its background processes and printing one progress line.

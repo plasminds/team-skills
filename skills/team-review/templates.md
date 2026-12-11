@@ -24,7 +24,7 @@ The *only* shared context for the seats, so the seats don't each re-read the sam
 
 ## Finding Card (seats)
 
-At most 5 cards: the cap forces prioritization. Then a *For team-refactor* list (≤ 3 lines, by `team-protocol` § *Lane hand-offs*) of structural trouble you stumbled on, never a card.
+At most 5 cards, the most severe: they are what the verifier checks. Each further finding with a scenario is one line under *Not raised*, `over cap: <title> — <file:line> — <severity>`, so the synthesis can still rank it. Then a *For team-refactor* list (≤ 3 lines, by `team-protocol` § *Lane hand-offs*) of structural trouble you stumbled on, never a card.
 
 ```markdown
 ### <PREFIX>-<n>: <defect> in <file:line>

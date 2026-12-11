@@ -59,5 +59,5 @@ paths:
 | Excuse | Reality |
 |--------|---------|
 | "I'll write the rules before asking, the kinds are obvious" | The picks and the confirmation are the human's. Nothing is written before both. |
-| "Put them in `CLAUDE.md`, it is simpler" | The human settled it before drafting: path-scoped rules load only when the files match. `CLAUDE.md` is never touched. |
+| "Put them in `CLAUDE.md`, it is simpler" | Path-scoped rules load only when the files match; `CLAUDE.md` loads in every session. `CLAUDE.md` is never touched. |
 | "A kind seen twice is enough" | The bar is 3 branches or dates. Two is a coincidence the report does not list. |

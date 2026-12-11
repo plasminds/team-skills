@@ -20,8 +20,6 @@ A panel of seats (Security among them where the change crosses a trust boundary)
 5. **Fix test-first, one finding per commit.** A test that reproduces the defect fails, the fix makes it pass, one commit carries both (exceptions: `templates.md` § *Fix card*).
 6. **The human submits a review; Claude publishes one only when the human chose Publish in the Share dialog.** Otherwise a shared review stays pending until the human submits it.
 
-**Violating the letter of these laws is violating their spirit.**
-
 Laws 3 and 4 are the master text of the diff-scope and structure lines every seat file repeats (a role file is its agent's whole prompt). Change them here first, then in each seat's `roles/role-*.md`.
 
 ## The Panel
