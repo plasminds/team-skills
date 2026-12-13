@@ -25,6 +25,7 @@ Write each outcome into `<run folder>/host-report.md` (see Host report).
 | `/clear` | unverified: say "start a new session" | Paste only: the human pastes the handoff block into a new session |
 | `Skill tool` | unverified: open the skill's `SKILL.md` and follow it | Read the file by path from the run folder, else in place |
 | `Agent tool` | unverified: spawn a seat with the role file and the seat type in the spawn prompt | The `general-purpose` row below |
+| `WebSearch` / `WebFetch` | unverified: Codex's web search, when the user's Codex config enables it; the profile's `Web search` line governs it as on Claude | Treat the line as `no`: each public fact is `unverified — web` |
 | `run_in_background` | unverified: run the command in the foreground and wait for it | Run it with a timeout and read its output once it ends |
 | `.claude/` | unverified: team-lessons still writes `.claude/rules/<topic>.md`, then prints "paste into AGENTS.md, or list the file in project_doc_fallback_filenames (unverified)" | Print the rule text and the target path, and let the human place it |
 | `CLAUDE.md` | unverified: Codex reads `AGENTS.md`, so read a project's `AGENTS.md` for its conventions | `CLAUDE.md` is still read where a skill names it |

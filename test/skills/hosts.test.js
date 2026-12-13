@@ -8,7 +8,7 @@ const SKILLS = path.join(ROOT, 'skills');
 const HOST = path.join(SKILLS, 'team-protocol', 'host-codex.md');
 const ISSUES = 'https://github.com/plasminds/team-skills/issues';
 const TERMS = ['AskUserQuestion', 'SendMessage', 'ListAgents', 'claude -p', '/clear', 'Skill tool', 'Agent tool',
-  'run_in_background', '.claude/', 'CLAUDE.md', '<base directory>'];
+  'run_in_background', '.claude/', 'CLAUDE.md', '<base directory>', 'WebSearch'];
 const BANNED = /\b(worked|succeeded|success|ok|fine)\b/i;
 
 const read = f => fs.readFileSync(f, 'utf8');

@@ -48,6 +48,8 @@ Templates live in `roles/` next to this file. Each role is a lens with its own `
 **Data evidence**: when an option's worth rests on how often a case occurs or how much a screen holds, the evidence pass also measures it in the data.
 - Read-only queries only, on an environment the profile's `Data evidence envs` line names. With no line, ask once, with a proposal, and record the answer (`team-scan` § *Run preferences*).
 - List every command that runs outside the sandbox (a tunnel, a database client) in one chat message, and run them after a yes, each as a single plain command.
+
+**Web evidence**: when an option's worth rests on a public fact (a dependency's behaviour, a service's limits, a standard), the evidence pass checks it on the web, by `web-search.md`; each such claim carries its URL in place of `file:line`. Offline, the fact is `unverified — web` among its open questions.
 - Save each query and its result to `<run folder>/data/`: aggregates only, never a row that identifies a customer. Name the period and the row count.
 - End with the loaded case (the p90 day, the fullest list) for figures to be drawn on (`figures.md` rule 9).
 
@@ -133,7 +135,7 @@ Then hand off (`team-protocol` § *Handoff*) with the prompt `run team-plan on <
 
 | Agent | Type | Model | Tool budget |
 |-------|------|-------|-------------|
-| Evidence pass | analyst | sonnet | ~15, ~25 with data evidence |
+| Evidence pass | analyst | sonnet | ~15; +10 with data evidence, +5 with web evidence |
 | Round 1 roles, ad-hoc specialists | analyst | sonnet | ~12 |
 | Outsider | analyst | sonnet | 1 (its file) |
 | Round 2: Philosopher, conflicting pairs, contradicted seats | analyst | sonnet | ~5 |

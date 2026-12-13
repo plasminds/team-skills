@@ -2,6 +2,10 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.47.0 — 2026-12-13
+
+- **Agents search the web for public facts.** After a yes asked once per project and recorded as the profile's `Web search` line, agents look up a library's behaviour, an API's limits or a standard themselves, at most 3 searches, cite the URL, and never put the project, its code or its data in a query. The debate and plan evidence passes check such facts before the roles start. With no yes, the fact is marked `unverified — web`.
+
 ## 0.46.0 — 2026-12-13
 
 - **No seat learns the human's lean.** A debate's seats get a copy of the framing without which option the human proposed or favours, without the answers expected from them, and with the options listed under letters in neutral wording. No agent gets the lean, the synthesizer included.

@@ -17,7 +17,7 @@ Not Claude Code, or a tool named here is missing: read `host-codex.md` beside th
 - **Agents return async.** Send every agent of a round in one message. Each completion wakes you for a turn that re-reads the whole run: until the round's last agent is back, answer a notice in one line under 10 words — no tool call, no Read, no summary of the reply. Then read the replies once and take the next step.
 - **Pass the model and budget** from the caller's table to every dispatch.
 - **Seat agent.** Dispatch each agent as its type: the caller's `Type` column, or outside a table `maker` if it writes a project file or code, `judge` if it weighs other agents' output on opus, else `analyst`. Use `team-skills:team-<type>` if the session lists it, else `team-<type>`, else `general-purpose`, said once in one line before the first dispatch. Pass the model either way.
-- **Skill files go into the run folder first.** The skill's base directory (`~/.claude/skills/…` or the plugin cache) is outside the project: a Read there waits on a permission prompt. Once the caller's preconditions pass, create the run folder; the run's first action copies, in one Bash call, every skill file you or an agent will Read (`team-view`'s two only for an agent building a page or sketch): `cp <base directory>/{templates.md,roles/role-*.md} <base directory>/../team-protocol/{counting.md,bridge.md,scope.md,execution.md,auto-accept.md,lane-handoffs.md,machine-tools.md,reachability.md,footprint.md,off-model.md,handoff-checks.md,host-codex.md,launch.md} <base directory>/../team-view/{contract.md,figures.md} <run folder>/ && cp <base directory>/../team-protocol/SKILL.md <run folder>/team-protocol.md`. Check overrides with `[ -d .council/role-overrides ] && ls .council/role-overrides` (a bare `ls` fails on a missing folder). Leave out what the caller lacks (team-kickoff's debate run copies team-debate's). Point each agent to its copy; a pointer to a `team-protocol` section means that section of `team-protocol.md`. Scripts run through Bash (`render.js`, `cards.sh`, `check.js`) and project overrides need no copy. **You read the copies too:** before the copy, only the SKILL.md the Skill tool loaded; after, sections from the copy (`grep -n '^## ' <run folder>/templates.md` first). A file not copied: copy it then, never Read it in place.
+- **Skill files go into the run folder first.** The skill's base directory (`~/.claude/skills/…` or the plugin cache) is outside the project: a Read there waits on a permission prompt. Once the caller's preconditions pass, create the run folder; the run's first action copies, in one Bash call, every skill file you or an agent will Read (`team-view`'s two only for an agent building a page or sketch): `cp <base directory>/{templates.md,roles/role-*.md} <base directory>/../team-protocol/{counting.md,bridge.md,scope.md,execution.md,auto-accept.md,lane-handoffs.md,machine-tools.md,reachability.md,footprint.md,off-model.md,web-search.md,handoff-checks.md,host-codex.md,launch.md} <base directory>/../team-view/{contract.md,figures.md} <run folder>/ && cp <base directory>/../team-protocol/SKILL.md <run folder>/team-protocol.md`. Check overrides with `[ -d .council/role-overrides ] && ls .council/role-overrides` (a bare `ls` fails on a missing folder). Leave out what the caller lacks (team-kickoff's debate run copies team-debate's). Point each agent to its copy; a pointer to a `team-protocol` section means that section of `team-protocol.md`. Scripts run through Bash (`render.js`, `cards.sh`, `check.js`) and project overrides need no copy. **You read the copies too:** before the copy, only the SKILL.md the Skill tool loaded; after, sections from the copy (`grep -n '^## ' <run folder>/templates.md` first). A file not copied: copy it then, never Read it in place.
 - **Role overrides.** Templates live in the caller's `roles/`. A project may override any of them with `.council/role-overrides/role-<name>.md`; the project file wins. `<name>` is the role's file name.
 - **Roles are lenses.** A role is named after what it looks at, never after a person. This holds for built-in roles, ad-hoc specialists and project overrides.
 - **Ad-hoc specialists.** When you summon one, write it 3–5 tests, no names.
@@ -33,7 +33,7 @@ Writers keep the orchestrator short. Gate JSON, decision, refactor and review re
 
 ## Off-model seat
 
-The caller names the seat that can go off-model. Before the roster line that seats it, read `off-model.md` (copied to the run folder): why, when to offer it, and how to run it.
+The caller names the seat that can go off-model. Before the roster line that seats it, read the copy of `off-model.md`: why, when to offer it, and how to run it.
 
 ## Run folder
 
@@ -56,7 +56,7 @@ Append this block to every dispatch prompt, with the budget, run folder and agen
 - Reply with: the file path, one line per position, card, verdict or defect (id + title), the questions for the human, and what you settled alone (`question → answer — source`). Nothing else.
 ```
 
-Drop the *Tool rules* line when the user has none. A caller may add lines above the budget (team-refactor adds "Start from the Code Brief").
+Drop the *Tool rules* line when the user has none. Add `web-search.md`'s line. A caller may add lines above the budget (team-refactor adds "Start from the Code Brief").
 
 **A writer whose output is a project file** (a plan, a record, an exec brief, a gate JSON) writes it there: its project path replaces the run-folder line, as `- Write your full output to <project path>.` An off-model seat replaces that line too (`off-model.md`).
 
@@ -101,7 +101,7 @@ For team-refactor and team-review: read `lane-handoffs.md` (copied to the run fo
 
 ## Handoff
 
-Each gate ends a session. **An open answer.** An UNDECIDED, or a note that asks a question: one check (an evidence agent if it needs code), then one question in chat that states only what the run's files hold and flags the rest as unchecked. The record says "gate pick X, changed in chat to Y" and quotes the human; a card made moot is recorded `moot`. Write the record the next phase needs. Before deleting the run folder, run the links check and the cold read (`handoff-checks.md` § *Order at handoff*); unless the profile's `Next step` is `paste`, also read `launch.md` (`<run folder>/launch.md`). Evidence, settled notes and sketches worth keeping go to `.council/decisions/<name>-sources/`. Then delete the run folder. **Commit** as the profile's *Run preferences* say (`team-scan`). With no `Commit records` line, ask once with AskUserQuestion: *"Commit `<the files the next phase reads>` now, as one docs commit?"*, naming each gitignored one (`git check-ignore`), and record the answer as that line. Worktree executors only see committed files, and a commit after the handoff costs turns at the session's largest context.
+Each gate ends a session. **An open answer.** An UNDECIDED, or a note that asks a question: one check (an evidence agent if it needs code), then one question in chat that states only what the run's files hold and flags the rest as unchecked. The record says "gate pick X, changed in chat to Y" and quotes the human; a card made moot is recorded `moot`. Write the record the next phase needs. Before deleting the run folder, run the links check and the cold read (`handoff-checks.md` § *Order at handoff*); unless the profile's `Next step` is `paste`, also read the copy of `launch.md`. Evidence, settled notes and sketches worth keeping go to `.council/decisions/<name>-sources/`. Then delete the run folder. **Commit** as the profile's *Run preferences* say (`team-scan`). With no `Commit records` line, ask once with AskUserQuestion: *"Commit `<the files the next phase reads>` now, as one docs commit?"*, naming each gitignored one (`git check-ignore`), and record the answer as that line. Worktree executors only see committed files, and a commit after the handoff costs turns at the session's largest context.
 
 **The handoff** ends your last message: `/clear`, then the next prompt alone in a fenced code block, whole and ready to paste (paths filled in, nothing else inside):
 
@@ -155,7 +155,7 @@ Only on an `auto-accept` run: read `auto-accept.md` (copied to the run folder).
 - A count in `tags` that includes a position with no `file:line`, doc, output or measurement
 - Opening a run-folder file other than the synthesis or a skill-file copy
 - Starting the next phase in the session that ran the gate
-- An external model CLI called without a yes on record
+- An external model CLI or a web search without a yes on record
 - A gate auto-accepted in a run the human did not invoke with `auto-accept`
 - A structural choice that reached the human only as a routine step, or not at all
 - A commit made without its brief's *Diff guard* run
