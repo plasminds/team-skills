@@ -2,6 +2,12 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.46.0 — 2026-12-13
+
+- **No seat learns the human's lean.** A debate's seats get a copy of the framing without which option the human proposed or favours, without the answers expected from them, and with the options listed under letters in neutral wording. No agent gets the lean, the synthesizer included.
+- **An Outsider seat.** It always sits, gets only the question and the lettered options, and reads nothing. Its first questions test the framing; the Philosopher answers its other points, and those no seat answered go under *Dissenting Views*.
+- **The PO weighs the upside.** A new PO test asks what each option's best case buys and what it opens up later.
+
 ## 0.45.0 — 2026-12-10
 
 - **Prompt audit.** No leaked ids from this repository's own profile or debates (`KS10`, `K9` with line numbers) in the skills. Incident stories and "the human settled it" become present-tense reasons; aliases (`CEO SHARE`, `.ceo.json`, `council`, `needs`) are stated as accepted, not "still read". "Do NOT" becomes "Don't" in every role, and the "letter and spirit" line after the Iron Laws is gone. The README gives the panel sizes the skills use.

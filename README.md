@@ -11,7 +11,7 @@ The skills you call, in the order a project meets them:
 | Skill | Question | When | What it does |
 |-------|----------|------|--------------|
 | [`team-kickoff`](skills/team-kickoff/SKILL.md) | What are we building, and on what? | A new project or an empty directory, before any code | Vision → scan → debate → brief, profile, `CLAUDE.md`. |
-| [`team-debate`](skills/team-debate/SKILL.md) | Which way do we go? | Before the code exists | **PO, CTO, UX, Philosopher, Wildcard** debate; PO synthesis; decision recorded. |
+| [`team-debate`](skills/team-debate/SKILL.md) | Which way do we go? | Before the code exists | **PO, CTO, UX, Philosopher, Wildcard** debate, with an **Outsider** told only the question; no seat learns which option you lean to; PO synthesis; decision recorded. |
 | [`team-plan`](skills/team-plan/SKILL.md) | How do we carry out the decision? | After a debate decision, or your choices in chat, before the code | Decision → implementation plan of at most 7 steps by default, reviewed by CTO, PO, UX, then executed from a fresh session. With no debate, it writes a short record of your choices first. |
 | [`team-refactor`](skills/team-refactor/SKILL.md) | Is this code shaped for the next change? | Code exists; fixes preserve behavior | Structure review by 5 blind lenses (3 on fresh code), **Minimalist** gate. One behavior-preserving step per commit, behind characterization tests. |
 | [`team-review`](skills/team-review/SKILL.md) | Can this change merge as is? | Code exists; fixes change behavior | Diff or module review by 3 or 4 blind lenses (Security when the code crosses a trust boundary); a **Verifier** refutes each finding. Output: a forge review or test-first fixes. |

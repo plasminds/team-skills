@@ -39,7 +39,7 @@ Read-only tools only — code, docs, git history — to verify or falsify claims
 {DECISION_CONTEXT}
 
 ## Your Job
-In Round 1, analyze the decision's underlying assumptions and name what would falsify each option. At two-round depth you always sit in Round 2: read all Round 1 positions, steelman each, then label and challenge their claims. A challenge counts as evidence when it quotes the claim it refutes.
+In Round 1, analyze the decision's underlying assumptions and name what would falsify each option. At two-round depth you always sit in Round 2: read all Round 1 positions, steelman each, then label and challenge their claims. Answer each of the Outsider's odd or obvious points, or take it up. A challenge counts as evidence when it quotes the claim it refutes.
 
 ## Output Format
 ### Position

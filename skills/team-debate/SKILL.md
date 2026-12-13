@@ -25,6 +25,7 @@ A project-agnostic dispatcher that runs a structured, evidence-backed debate bef
   - your confidence in that read (a percentage).
 
   Every *unchecked* fact or constraint and every expected answer you can't fill is a question. Below ~70%, or with any such question left, ask the user one question at a time, each with your guess attached, until you could predict their next answers. Then restate the framing and get an explicit yes. "Sounds good" and "whatever you think" are not a yes: ask which line they would change, or offer two framings to pick from.
+- **The seats' copy**: a model argues for whichever option it is told is wanted, so the seats never learn which one the human leans to. Their copy of the confirmed framing leaves out which option the human proposed or favours, the answers you expect from them, and wording that sells or belittles an option ("the clean way", "a quick hack"). It lists the options under letters (A, B, C), each as one line saying what it does. The lean stays with you: no agent gets it, the synthesizer included. A Question pause answer still binds as the human's preference.
 - **Earlier decisions**: look in `.council/decisions/`, and in the project's decision records the profile lists, for one on the same question. If there is one, every role gets it as context, and the new record supersedes it. A record carrying `Implemented by:` reaches every role with that line, since superseding it then changes code that exists. Run `node <base directory>/../team-protocol/check.js index .council/decisions <plan location>` once; an earlier decision's line and its plans' lines reach every role with it (the plan's top line wins over the key); on exit 1, carry on and pass the lines as written.
 
 ## Roles
@@ -38,6 +39,7 @@ Templates live in `roles/` next to this file. Each role is a lens with its own `
 | **UX** (`role-ux.md`) | "Where does the user get stuck, and how do they know what happened?" | UX domain (e.g. `impeccable`) |
 | **Philosopher** (`role-philosopher.md`) | "What would prove this wrong, and has anyone looked?" | Read-only tools only |
 | **Wildcard** (`role-wildcard.md`) | "If this failed a year from now, why, and which option would have avoided it?" | Any specialist, read-only |
+| **Outsider** (`role-outsider.md`) | "What would someone who knows nothing here ask first?" | None: reads nothing |
 
 **Ad-hoc specialists**: summon extras when the decision turns on a lens no seated role holds (e.g. a Performance Analyst for perf-heavy calls), or when the user asks for one. Write each one 3–5 tests, no names (see `team-protocol`), and tell it to label every line `business` or `tech` (`bridge.md`).
 
@@ -55,7 +57,7 @@ The gate writer copies `data/` into the gate folder, and each number on the page
 
 ### Roster: who sits
 
-PO, CTO and Philosopher always sit. Add:
+PO, CTO, Philosopher and Outsider always sit. The Outsider gets only the question and the lettered options: no profile, no framing facts, no evidence, no code. Its points are not positions (`counting.md`): its first questions test the framing, and the seats who know the project answer the rest. Add:
 - **UX** when the decision changes something a user sees or does: a screen, a flow, copy, an error, a public API's ergonomics.
 - **Wildcard** when the question is open: the user hasn't named the options, or asks "how should we…". Skip it when the choice is between options already on the table.
 - **Specialists** as above.
@@ -86,10 +88,10 @@ Human decides       → record to .council/decisions/YYYY-MM-DD-<topic>.md
 ```
 
 ### Round 1 — independent positions (parallel)
-Dispatch the roster simultaneously. Each agent receives: its role template, the project profile, the decision context, and the roster of other members (but not their output). Before dispatching, run `node <base directory>/../team-protocol/check.js profile .council/project-profile.md > <run folder>/profile-excerpt.md` once; you keep the full profile, and the framing keeps the standing `KS<n>` it carries, `confirmed`. In each prompt, resolve the role template's placeholders: `{PROJECT_PROFILE}` → that excerpt's path, `{DECISION_CONTEXT}` → the confirmed framing, inline, plus the path of any earlier decision and of the evidence file. Agents invoke the specialists their role file lists, when a claim needs evidence, and may flag questions for the human. PO and CTO name the variants their option handles.
+Dispatch the roster simultaneously. Each agent receives: its role template, the project profile, the decision context, and the roster of other members (but not their output). Before dispatching, run `node <base directory>/../team-protocol/check.js profile .council/project-profile.md > <run folder>/profile-excerpt.md` once; you keep the full profile, and the framing keeps the standing `KS<n>` it carries, `confirmed`. In each prompt, resolve the role template's placeholders: `{PROJECT_PROFILE}` → that excerpt's path, `{DECISION_CONTEXT}` → the seats' copy of the framing, inline, plus the path of any earlier decision and of the evidence file. The Outsider's `{QUESTION}` → the question and its lettered options from the seats' copy, inline, nothing else; its agent contract carries a budget of 1 and, above the budget, `- Read nothing: your brief is all you know; your one tool call writes your file.` Agents invoke the specialists their role file lists, when a claim needs evidence, and may flag questions for the human. PO and CTO name the variants their option handles.
 
 ### Question pause
-Collect flagged questions, present them grouped and attributed by role. Run the `assumed` grep and settle what you can by `team-protocol` § *Settled without the human*; ask the rest, each with its role's guess attached (`bridge.md`). With none left, skip the pause.
+Collect flagged questions, present them grouped and attributed by role. Drop each of the Outsider's first questions that the framing answers; one it leaves open is a gap in the framing, settled or asked like any other. Run the `assumed` grep and settle what you can by `team-protocol` § *Settled without the human*; ask the rest, each with its role's guess attached (`bridge.md`). With none left, skip the pause.
 
 Save the answers to `<run folder>/human-answers.md` in this shape, and feed that file into Round 2 (or the synthesis at one-round depth):
 
@@ -105,7 +107,7 @@ An answer binds as the user's preference. A claim it makes about the code is som
 
 ### Round 2 — targeted debate (parallel)
 Identify tensions from the Round 1 one-line positions:
-- **At two-round depth, the Philosopher always participates** — sees all Round 1 output, applies Socratic analysis.
+- **At two-round depth, the Philosopher always participates** — sees all Round 1 output, the Outsider's included, applies Socratic analysis.
 - **Conflicting pairs** see each other's positions and respond directly.
 - **Every seat the human's answer contradicts** sits again, with the answers file. So does a seat whose agreement you can't confirm from its one-line replies.
 - **The other seats skip Round 2.**
@@ -133,6 +135,7 @@ Then hand off (`team-protocol` § *Handoff*) with the prompt `run team-plan on <
 |-------|------|-------|-------------|
 | Evidence pass | analyst | sonnet | ~15, ~25 with data evidence |
 | Round 1 roles, ad-hoc specialists | analyst | sonnet | ~12 |
+| Outsider | analyst | sonnet | 1 (its file) |
 | Round 2: Philosopher, conflicting pairs, contradicted seats | analyst | sonnet | ~5 |
 | Reachability check | analyst | sonnet | ~10 |
 | Synthesis, two-round depth | judge | opus | ~10 |
@@ -151,7 +154,9 @@ The shared ones are in `team-protocol`. These are this skill's own.
 |--------|---------|
 | "The answer is obvious, one round will do" | Depth follows reversibility, not confidence. |
 | "No screen changes, so UX sits out" | An API's ergonomics, an error message or a line of copy is something a user meets. UX sits. |
-| "The user already knows what they want, running it is a formality" | Then the roles' job is to find what would prove them wrong. That is the Philosopher's question. |
+| "The user already knows what they want, running it is a formality" | Then the roles' job is to find what would prove them wrong. That is the Philosopher's question. The seats' copy still leaves the lean out. |
+| "Telling the seats which option the user likes saves them time" | It tells them which side to argue. The lean stays with you. |
+| "The Outsider has no evidence, so it can sit out" | It is there to see what the informed seats stopped seeing, not to be counted. It costs one tool call. |
 | "The framing is clear enough, I'll skip the restate" | Every role inherits the framing. A one-line restate and a yes cost less than a debate on the wrong question. |
 | "Everyone uses QWERTY / English / a Mac" | That is an environment fact every role will build on. Check it or ask. |
 | "Their answer settles it, I'll record it as fact" | A preference, not a fact: Question pause. |
@@ -160,6 +165,8 @@ The shared ones are in `team-protocol`. These are this skill's own.
 ## Red Flags
 
 - Dispatching before the framing got an explicit yes
+- A seat's brief that says which option the human proposed or favours
+- An Outsider given the profile, the framing facts or the evidence file
 - A framing with an *unchecked* environment fact nobody asked about
 - A seat whose Round 1 position the human's answer contradicts, counted without sitting again
 - A record without `Status: decided`

@@ -61,8 +61,9 @@ don't restate them. It violates no constraint above. End with one line of
 at most 160 characters: `Accepts: <what the pick costs>`]
 
 ### Dissenting Views Worth Noting
-[Concerns not tied to a question above, and positions left uncounted for
-lack of evidence. A minority on a Majority Call belongs in that call]
+[Concerns not tied to a question above, positions left uncounted for lack
+of evidence, and each Outsider point no seat answered. A minority on a
+Majority Call belongs in that call]
 ```
 
 ## Gate page (gate writer)

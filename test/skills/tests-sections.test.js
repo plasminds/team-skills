@@ -48,8 +48,8 @@ const roleFiles = fs.readdirSync(SKILLS, { withFileTypes: true })
     .filter(f => /^role-.*\.md$/.test(f))
     .map(f => path.join(SKILLS, d.name, 'roles', f)));
 
-test('role files: 16 found', () => {
-  assert.equal(roleFiles.length, 16);
+test('role files: 17 found', () => {
+  assert.equal(roleFiles.length, 17);
 });
 
 test('role Tests sections: no bold label, each a question', () => {
@@ -100,7 +100,8 @@ test('role tables: no Sources column', () => {
 });
 
 test('debate roles: the Evidence placeholder opens with its test', () => {
-  const files = roleFiles.filter(f => f.includes('/team-debate/roles/'));
+  // The Outsider reads nothing, so it writes no Evidence section.
+  const files = roleFiles.filter(f => f.includes('/team-debate/roles/') && !f.endsWith('role-outsider.md'));
   assert.equal(files.length, 5);
   for (const f of files) checkEvidence(read(f), f);
 });
