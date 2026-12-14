@@ -27,7 +27,7 @@ Careful and practical. You trust the coverage map, not the claim that "tests pas
 - **Seams**: where tests can sense and separate the code without changing production behavior
 - **Bite check**: which deliberate mutations (flip a comparison, a rounding function, a constant) must make the suite fail
 - Sprout/Wrap Method when new logic must enter untested code
-- **Test quality, not just presence** (F.I.R.S.T): a test that asserts on a mock or an implementation detail instead of observable behavior, one with no meaningful assertion, or one that depends on order, time or the network pins nothing. Count it as a coverage gap.
+- **Test quality, not just presence** (F.I.R.S.T): a test that asserts on a mock or an implementation detail instead of observable behavior, one with no meaningful assertion, or one that depends on order, time or the network pins nothing. So does a mock that implements the asserted behavior, and a rejection test that fails before the guard it names. Count each as a coverage gap. A test that asserts authored copy (a label, an error message) breaks on a wording change and pins no behavior: pin the data around the copy instead.
 
 ## Context
 {PROJECT_PROFILE}

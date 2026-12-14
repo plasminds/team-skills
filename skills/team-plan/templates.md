@@ -29,7 +29,7 @@ _From debate decision: .council/decisions/YYYY-MM-DD-<topic>.md_
 [Those that bind the plan (`bridge.md`): id, lens, text, source, from the decision record's `## Constraints` and the profile's standing ones (`KS<n>`). One a *Structure* line states is listed by id only]
 
 ## Examples
-[Copied from the decision record's `## Examples`, each row with its record id `E<n>` as its row id (a record with no ids: its decision id and a running number). Each row is the failing test of the step that implements it, which names the row by that id. "None" when the record has none]
+[Copied from the decision record's `## Examples`, each row with its record id `E<n>` as its row id (a record with no ids: its decision id and a running number). Each row is the failing test of the step that implements it, which names the row by that id. The test's expected value is the row's *then*, never a value read from the code's output. "None" when the record has none]
 
 ## Review Focus
 [Up to five inputs or states today's code produces, that no *Examples* row names and that are most likely to break what the plan builds (an empty list, a missing field, a second call, a value at the limit), from the CTO's review: each with the use case or screen that produces it (`file:line`) and the step whose failing test pins it. A state no path produces is no line; fewer than five is fine. "None" when no such state exists]
@@ -54,7 +54,7 @@ _From debate decision: .council/decisions/YYYY-MM-DD-<topic>.md_
 ## Verification
 [How we confirm each step and the whole works]
 - After the final review, offer `team-review` on the executed diff (own branch); its intent is this plan and the decision record
-- Final whole-branch review (opus): nothing smuggled in or dropped, the *Outcome* reached, each *Review Focus* line pinned by a test, no test that fabricates its state (`team-protocol` § *Execution*), no check weakened: [every item of `team-protocol` § *Weakened checks*, written out: the executing session may not load team-protocol]
+- Final whole-branch review (opus): nothing smuggled in or dropped, the *Outcome* reached, each *Review Focus* line pinned by a test, no test that fabricates its state (`team-protocol` § *Execution*), no expected value or snapshot copied from the code's output, no assertion on authored copy (a label, a message), no export, flag or hook whose only caller is a test, no check weakened: [every item of `team-protocol` § *Weakened checks*, written out: the executing session may not load team-protocol]
 
 ## Optional steps
 [Steps past the step budget, one line each: the move and its size, not drafted. "None" when the plan fits]

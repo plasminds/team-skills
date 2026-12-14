@@ -58,19 +58,19 @@ Append this block to every dispatch prompt, with the budget, run folder and agen
 
 Drop the *Tool rules* line when the user has none. Add `web-search.md`'s line. A caller may add lines above the budget (team-refactor adds "Start from the Code Brief").
 
-**A writer whose output is a project file** (a plan, a record, an exec brief, a gate JSON) writes it there: its project path replaces the run-folder line, as `- Write your full output to <project path>.` An off-model seat replaces that line too (`off-model.md`).
+**A writer whose output is a project file** (a plan, a record, an exec brief, a gate JSON) writes it there: its project path replaces the run-folder line, as `- Write your full output to <project path>.` An off-model seat replaces that line too (`off-model.md`). Such a writer also gets this line: `- Prose: one idea per sentence. Drop the "not B" of "A, not B" when B only negates A. End at the last fact. Work an edit into the sentences already there; append only when none can carry it.`
 
 An agent whose job is not to change the project (a role, a reviewer, an evidence pass) also gets this line: `- Leave the project tree as you found it. Scratch files (a probe test, a script) go in <run folder>; if a tool only runs them from inside the tree, delete them before you reply and say so.`
 
 ## Counting positions
 
-Every question the roles disagree on is settled by `counting.md` (copied to the run folder): the count goes in `tags` (`3–1`). The synthesizer and the writers apply it from their copy.
+Every question the roles disagree on is settled by `counting.md`: the count goes in `tags` (`3–1`). The synthesizer and the writers apply it from their copy.
 
 **Confidence.** `counting.md` § *Confidence* is the only definition of `high`, `med` and `low`; agents apply it from their copy.
 
 ## Bridge
 
-How business and tech meet on one decision is set by `bridge.md` (copied to the run folder): lenses, constraints and trade-offs. A caller that follows it names it in its REQUIRED BACKGROUND line; its role agents, synthesizer and writers apply it from their copy.
+How business and tech meet on one decision is set by `bridge.md`: lenses, constraints and trade-offs. A caller that follows it names it in its REQUIRED BACKGROUND line; its role agents, synthesizer and writers apply it from their copy.
 
 ## Structural choices
 
@@ -93,11 +93,11 @@ A git worktree with no `.council/project-profile.md` takes a sibling worktree's 
 
 ## Code scope
 
-For any caller that reads existing code (Recon, seats, executors): read `scope.md` (copied to the run folder).
+For any caller that reads existing code (Recon, seats, executors): read `scope.md`.
 
 ## Lane hand-offs
 
-For team-refactor and team-review: read `lane-handoffs.md` (copied to the run folder).
+For team-refactor and team-review: read `lane-handoffs.md`.
 
 ## Handoff
 
@@ -112,7 +112,7 @@ execute the review fixes in .council/reviews/2026-10-28-checkout.exec.md
 ```
 ````
 
-The next phase starts from that file, not from a context that holds the whole debate.
+The next phase starts from that file.
 
 **Launch.** Per the profile's `Next step` (`launch` | `paste`; none: ask in the commit question, record it), `launch`: the text of `launch.md`, read before the delete; `paste`: the handoff block alone.
 
@@ -122,15 +122,15 @@ At execution, first (nothing is copied yet): `mkdir -p <run folder> && cp <base 
 
 ## Weakened checks
 
-Read `## Weakened checks` in `execution.md` (copied to the run folder). A caller writes "no check weakened (`team-protocol` § *Weakened checks*)".
+Read `## Weakened checks` in `execution.md`. A caller writes "no check weakened (`team-protocol` § *Weakened checks*)".
 
 ## Sweep
 
-For a sweep of zones: read `## Sweep` in `execution.md` (copied to the run folder).
+For a sweep of zones: read `## Sweep` in `execution.md`.
 
 ## Auto-accept
 
-Only on an `auto-accept` run: read `auto-accept.md` (copied to the run folder).
+Only on an `auto-accept` run: read `auto-accept.md`.
 
 ## Rationalizations
 

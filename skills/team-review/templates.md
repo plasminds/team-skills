@@ -170,7 +170,7 @@ Commit: fix(<scope>): <defect>
 On red: revert your fix, report why, go on with your next card.
 ```
 
-Executors run the cards in order. For each: write the test, run it and see it fail, fix, see it pass, run *Verify*, commit test and fix together. A test that passes before the fix means the scenario does not reproduce: don't fix, reply `blocked — does not reproduce`. Two exceptions, named in the card's *Test first*: a *tests* finding, where the test is the fix and may pass at once (`Commit: test(<scope>): …`); a finding with no behavior to pin (a rename, a type annotation), `Test first: none — <why>`, where *Verify* carries the type check. A card from an intake (`HO`) whose *Fix* names a refactor's pinning test: *Test first* changes that test's expected value to the fixed behavior and shows it red, and the card names the test, so the change is announced (`team-protocol` § *Weakened checks*). When the repo's commit convention differs from the `Commit:` line, use the repo's. Reply with one line per finding: commit hash, `blocked — <reason>`, or `stopped — <the diff guard's hit>`.
+Executors run the cards in order. For each: write the test, run it and see it fail on its assertion, for the card's *Scenario* (an import or setup error is no red), fix, see it pass, run *Verify*, commit test and fix together. A test that passes before the fix means the scenario does not reproduce: don't fix, reply `blocked — does not reproduce`. Two exceptions, named in the card's *Test first*: a *tests* finding, where the test is the fix and may pass at once (`Commit: test(<scope>): …`); a finding with no behavior to pin (a rename, a type annotation), `Test first: none — <why>`, where *Verify* carries the type check. A card from an intake (`HO`) whose *Fix* names a refactor's pinning test: *Test first* changes that test's expected value to the fixed behavior and shows it red, and the card names the test, so the change is announced (`team-protocol` § *Weakened checks*). When the repo's commit convention differs from the `Commit:` line, use the repo's. Reply with one line per finding: commit hash, `blocked — <reason>`, or `stopped — <the diff guard's hit>`.
 
 ## Execution (orchestrator)
 
@@ -181,7 +181,8 @@ Last, the final reviewer runs § *Final review*. Its `fix` findings go to fresh 
 ## Final review (reviewer)
 
 Rerun the quality gates from the exec brief's header, then read the full diff against the exec brief:
-- each commit fixes exactly its finding, with a test that failed before it (or the exception its card names);
+- each commit fixes exactly its finding, with a test that failed before it for the card's *Scenario* (or the exception its card names);
+- no expected value or snapshot copied from the code's output, no assertion on authored copy, no export, flag or hook whose only caller is a test;
 - nothing smuggled in: no second finding in a commit, no refactoring its finding did not ask for, no formatting outside the changed lines;
 - no check weakened (`team-protocol` § *Weakened checks*); an intake fix that changes a pinning test's expected value names that test on its card;
 - the *Diff guard* clean on every commit.

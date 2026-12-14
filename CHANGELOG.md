@@ -2,6 +2,13 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.48.0 — 2026-12-14
+
+- **A test names the mistake it catches.** The review's Intent seat asks for a test only when it can name the plausible mistake and the check that misses it, never for an uncovered line, and never for a business rule again at a second layer. Its `tests` card's *Scenario* is that mistake.
+- **Tests that prove nothing.** Reviewers and final reviewers flag an expected value or snapshot copied from the code's output, a mock that implements the asserted behavior, a rejection test that fails before its guard, an assertion on authored copy, and an export or hook only a test calls. A plan's test takes its expected value from its *Examples* row.
+- **Red for the right reason.** A plan's or a review fix's failing test must fail on its assertion, for the step's or the card's reason; the plan executor quotes that line.
+- **Writers write sharper prose.** A writer of a record, a plan, a brief or a gate gets a prose line: one idea per sentence, no negated echo, no closing summary, edits that rewrite rather than append.
+
 ## 0.47.0 — 2026-12-13
 
 - **Agents search the web for public facts.** After a yes asked once per project and recorded as the profile's `Web search` line, agents look up a library's behaviour, an API's limits or a standard themselves, at most 3 searches, cite the URL, and never put the project, its code or its data in a query. The debate and plan evidence passes check such facts before the roles start. With no yes, the fact is marked `unverified — web`.
