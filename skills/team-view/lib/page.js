@@ -7,8 +7,10 @@ function buildPage({ data, items, outcome, preset, channels, host, share: SHARE,
   const page = { kind: data.kind === 'council' ? 'debate' : data.kind, title: data.title, date: data.date, source: data.source, outcome, figures: data.figures || [], items, lang: data.lang || 'en' };
   // An acceptance page names what it presents: the branch and its head.
   if (page.kind === 'acceptance') Object.assign(page, { branch: data.branch, commit: data.commit }, data.examples ? { examples: data.examples } : {});
+  // An explanation page names the commit it was written at and what changed since.
+  if (page.kind === 'explanation') Object.assign(page, { commit: data.commit, stamp: data.stamp });
   // A deciding page reads its order and its context rows, both computed once by loadGate; an acceptance page, its context rows only.
-  Object.assign(page, page.kind === 'acceptance' ? { context } : { story, context });
+  if (page.kind !== 'explanation') Object.assign(page, page.kind === 'acceptance' ? { context } : { story, context });
   if (SHARE) {
     Object.assign(page, { mode: 'share' }, page.kind === 'review' ? { preamble: data.preamble } : {}, preset ? { preset } : {});
     delete page.source; // a path in the sharer's repo
@@ -28,7 +30,7 @@ function renderHtml(page, template, { share: SHARE, title }) {
   // The chrome is English unless the gate says fr; the " · Gate" suffix is the same word in both languages.
   html = html.replace(/<html lang="[^"]*">/, () => `<html lang="${page.lang === 'fr' ? 'fr' : 'en'}">`);
   // A shared page and an acceptance page are documents, not gates: no " · Gate" suffix.
-  return titled(html, SHARE || page.kind === 'acceptance' ? title : title + ' · Gate');
+  return titled(html, SHARE || page.kind === 'acceptance' || page.kind === 'explanation' ? title : title + ' · Gate');
 }
 
 // The page names the gate in its <title>: the reader's tab shows it.

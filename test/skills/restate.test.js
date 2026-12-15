@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const SKILLS = path.join(ROOT, 'skills');
 const read = (...p) => fs.readFileSync(path.join(...p), 'utf8');
 
-const DISPATCHERS = ['team-debate', 'team-plan', 'team-review', 'team-refactor', 'team-acceptance', 'team-doubt', 'team-lessons', 'team-video'];
+const DISPATCHERS = ['team-debate', 'team-plan', 'team-review', 'team-refactor', 'team-acceptance', 'team-doubt', 'team-lessons', 'team-video', 'team-explain'];
 
 test('K19: every skill that dispatches agents carries a REQUIRED BACKGROUND line citing team-protocol', () => {
   for (const name of DISPATCHERS) {

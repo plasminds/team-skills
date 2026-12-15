@@ -112,7 +112,8 @@ function loadGate(src, { share: SHARE, preset: PRESET }) {
   const warnings = [];
   if (!data.title) errors.push('missing "title"');
   const ACCEPTANCE = data.kind === 'acceptance';
-  if (!ACCEPTANCE && (!Array.isArray(data.decisions) || !data.decisions.length)) errors.push('"decisions" must be a non-empty array');
+  const EXPLANATION = data.kind === 'explanation';
+  if (!ACCEPTANCE && !EXPLANATION && (!Array.isArray(data.decisions) || !data.decisions.length)) errors.push('"decisions" must be a non-empty array');
   if (data.summary != null) errors.push('"summary" is not read: put the page\'s cover in a context row (its why and facts), and an outcome in a context row\'s "outcome"');
   if (data.metrics) errors.push('top-level "metrics" is not supported — put each metric in the "metrics" of the item it measures');
 
@@ -352,6 +353,16 @@ function loadGate(src, { share: SHARE, preset: PRESET }) {
       ['given', 'when', 'then'].forEach(k => { if (typeof e[k] !== 'string' || !e[k].trim()) errors.push(`${where}.${k} must be a non-empty string`); });
     });
     return ids;
+  }
+
+  // kind "explanation": one item holding the page JSON `explain.js page` wrote; figures inline like any other.
+  // No refusal of its own: that writer writes nothing for a failing source (K12).
+  function explanationParts() {
+    const fig = (f, where) => { const o = Object.assign({}, f); embed(o, where); return o; };
+    const b = data.business || {}, t = data.tech || {};
+    const business = Object.assign({}, b, b.figure ? { figure: fig(b.figure, 'business.figure') } : {});
+    const tech = Object.assign({}, t, { figures: (t.figures || []).map((f, i) => fig(f, `tech.figures[${i}]`)) });
+    return { kind: 'explanation', id: 'X1', title: data.title, business, tech, open: data.open || [], options: [] };
   }
 
   // kind "acceptance": the cases to present, each with its screenshots (or why there are none) and a technical part.
@@ -650,6 +661,7 @@ function loadGate(src, { share: SHARE, preset: PRESET }) {
   });
 
   if (ACCEPTANCE) acceptanceCases().forEach(it => items.push(it));
+  if (EXPLANATION) items.push(explanationParts());
 
   const ids = new Set();
   items.forEach(it => {
@@ -790,7 +802,7 @@ function loadGate(src, { share: SHARE, preset: PRESET }) {
   const over70 = x => { if (typeof x.title === 'string' && x.title.length > 70) warnings.push(`${x.id} title is ${x.title.length} characters: keep a list title under 70`); };
   if (data.kind === 'acceptance') context.forEach(over70);
   // A deciding page shows the story: what no context row or card holds is not on it.
-  if (data.kind !== 'acceptance') {
+  if (data.kind !== 'acceptance' && !EXPLANATION) {
     if (data.kind === 'review' && !context.length) warnings.push('a review gate with no context row posts a review body with no verdict: put the cover first');
     outcome.forEach((o, i) => { if (!context.some(c => c.outcome === i)) warnings.push(`outcome[${i}] is not shown: name it in a context row's "outcome"`); });
     if (Array.isArray(data.figures) && data.figures.length) warnings.push('"figures" are not shown on a deciding gate: put each on the card or context row it shows');
@@ -845,7 +857,7 @@ function loadGate(src, { share: SHARE, preset: PRESET }) {
     const fps = items.filter(it => it.footprint != null);
     if (fps.length > 10) warnings.push(`${fps.length} footprint cards (${fps.map(it => it.id).join(', ')}): more than 10 get approved unread — drop the extras no step needs, ask the rest before their sub-plan, or split the decision`);
   }
-  const story = checkStory(data, ordered, context, errors, warnings);
+  const story = EXPLANATION ? undefined : checkStory(data, ordered, context, errors, warnings);
   return { data, items: ordered, outcome, errors, warnings, preset, story, context };
 }
 

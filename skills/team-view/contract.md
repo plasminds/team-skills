@@ -123,7 +123,7 @@ The gate JSON file is `<topic>.gate.json`; a `.ceo.json` reads the same. `kind: 
 
 ## Story
 
-A page that decides (every kind but acceptance) tells its story in order: context rows, then the cards, then the recap, in a list of two states (open, or a 52px rail), the card, and the evidence pane. The pane follows the option shown (the picked one, else the recommended, else the first), folds to a rail on the right (its close control, or `e`; the state is remembered and kept from card to card) and is not shown at all on a row or card with no evidence of its own. Every card opens story-first: its question, what is at stake, `detail`, up to three key numbers and one drawing (the card's first figure, else its own `code` diff when no option has code, else its `suggestion`, else its `examples` when no option has examples; drawn once, not repeated in the pane), then *Your choice*: one row per option, all of one shape (number, label, cost line, Recommended, a Breaks badge per constraint it breaks, a mark on the option the pane shows); a click or 1–n picks. Two fields set it: `context`, the rows between cards, and `story`, their order. There is no `summary`: the first context row is the page's cover.
+A page that decides (every kind but acceptance and explanation) tells its story in order: context rows, then the cards, then the recap, in a list of two states (open, or a 52px rail), the card, and the evidence pane. The pane follows the option shown (the picked one, else the recommended, else the first), folds to a rail on the right (its close control, or `e`; the state is remembered and kept from card to card) and is not shown at all on a row or card with no evidence of its own. Every card opens story-first: its question, what is at stake, `detail`, up to three key numbers and one drawing (the card's first figure, else its own `code` diff when no option has code, else its `suggestion`, else its `examples` when no option has examples; drawn once, not repeated in the pane), then *Your choice*: one row per option, all of one shape (number, label, cost line, Recommended, a Breaks badge per constraint it breaks, a mark on the option the pane shows); a click or 1–n picks. Two fields set it: `context`, the rows between cards, and `story`, their order. There is no `summary`: the first context row is the page's cover.
 
 ```json
 "context": [
@@ -140,12 +140,12 @@ A page that decides (every kind but acceptance) tells its story in order: contex
 - The recap, then the Whole page row, close the list; never write either. Ids starting with `_` are the page's own.
 - The renderer refuses: `"story" is not read on acceptance gates`; `"story" must be a non-empty array of ids`; `"story" is now a list of ids ("C1", "D1", ...): sections { "title", "show" } are no longer read`; `story[i] must be an id string`; `story[i] "X" is not a context row, a decision or a tension`; `story[i] "X" is a minor item: minor items stay in their own section`; `story[i] "X" is named twice`; `"context" must be an array of { "id", "title", "why"?, "detail"?, "outcome"?, "figures"?, "metrics"?, "facts"?, "cases"?, "note"? }`; `context[i] needs "id" and "title"`; `context[i] takes no "K": only id, title, why, detail, outcome, figures, metrics, facts, cases, note`; `context[i] id "X" is already used`; `context[i] id "X" is reserved: ids starting with "_" are the page's own`; `context[i].outcome N: the gate has M outcome entries`; `context[i].metrics must be an array`; and `why`/`detail` over their limits.
 - The renderer warns, on stderr, and the render still succeeds: `outcome[3] is not shown: name it in a context row's "outcome"` for each outcome entry no context row names; `"figures" are not shown on a deciding gate: put each on the card or context row it shows`; `D1 has 5 key metrics: the page shows 3 large, the rest in the evidence`; `D2 options "a" and "b" show the same figure: give an option a figure only where it lands differently` (an option with no figure is fine); `Q3, Q4 show the same figure: draw it once, on the card it explains; a figure several cards share goes in a context row before them` (one figure on two cards or context rows, options and cases included); `D1 option "a" label is 72 characters: keep it to 60 or less; the card's text can carry the rest` (an option label over 60 characters; nothing is cut).
-- Both fields are read on every kind; acceptance reads `context` only. A card of a deciding gate with several options reads like a debate card.
+- Both fields are read on every kind but explanation; acceptance reads `context` only. A card of a deciding gate with several options reads like a debate card.
 
 ## Field rules
-- `story` (every kind but acceptance): the order of the page, a list of context row and weighty card ids (*Story*).
-- `context` (every kind): the rows the story tells between cards, `[ { "id", "title", "why"?, "detail"?, "outcome"?, "figures"?, "metrics"?, "facts"?, "cases"?, "note"? } ]`; never decided, never counted (*Story*).
-- **No `outcome` on a card.** On every kind but acceptance the renderer refuses `decisions[i] ("D1").outcome is not read on a card: put its drawing in the card's "figures"`; a mockup used on two cards is copied into each one's `figures`. `outcome: n` belongs on a context row.
+- `story` (every kind but acceptance and explanation): the order of the page, a list of context row and weighty card ids (*Story*).
+- `context` (every kind but explanation): the rows the story tells between cards, `[ { "id", "title", "why"?, "detail"?, "outcome"?, "figures"?, "metrics"?, "facts"?, "cases"?, "note"? } ]`; never decided, never counted (*Story*).
+- **No `outcome` on a card.** On every kind but acceptance and explanation the renderer refuses `decisions[i] ("D1").outcome is not read on a card: put its drawing in the card's "figures"`; a mockup used on two cards is copied into each one's `figures`. `outcome: n` belongs on a context row.
 - Only `title` and `decisions` (each with `id` and `title`) are required, plus `outcome` for `plan` and `kickoff`; an acceptance page takes `cases` instead (*Acceptance pages*). Ids are unique across decisions, tensions, questions, settled and rejected items, stable from the synthesis to the record, never reused.
 - **No `summary`.** The renderer refuses it on every kind: `"summary" is not read: put the page's cover in a context row (its why and facts), and an outcome in a context row's "outcome"`. The cover is the first context row (*Story*); a review's cover facts also feed the posted review body (*Share fields*). It never counts cards: the renderer counts a review's findings.
 - **Every item** (decision, tension, rejected, settled) accepts `detail`, `why`, `tags`, `metrics`, `examples`, `code`, `figures`, `options`, `default` and the bridge fields `lens`, `constraints` and `accepts` (*Bridge fields*). Arguments (`for`, `against`) go on options and tension sides only, never on the item.
@@ -275,3 +275,23 @@ The reader is someone else, typically the owner of the branch the review looked 
 - The renderer also refuses `decisions`, `tensions`, `questions`, `settled`, `rejected`, `outcome` and `preamble` on this kind.
 
 Example: `examples/acceptance/export.acceptance.json`.
+
+## Explanation pages
+
+`kind: "explanation"`, written by `explain.js page` (team-explain) only, never by an agent (K12): a page that explains one subject of the code in two levels. Nothing on it is decided: no options, no note, no progress, no Copy or Send; it opens on the Business lens with Tech closed. It is rendered and opened, never served: `render.js` refuses `--serve` and `--accept-recommended`; it prints the page's size after its path. One reading column; `file:line` is plain text, never a file link.
+
+```json
+{ "kind": "explanation", "title": "How is an order cancelled?", "date": "2026-12-15", "lang": "en",
+  "commit": "9b1e4c7a2f",
+  "stamp": { "date": "2026-12-12", "later": 2, "changed": 2 },
+  "business": { "text": ["An order can be cancelled until it ships."],
+    "figure": { "src": "figure-1.svg", "caption": "Order cancellation, overview" },
+    "steps": [ { "n": 2, "text": "The code waits 30 days; you told me 15 on 2026-12-10.", "marks": ["the human", "gap"], "rests": ["T2", "T3"] } ] },
+  "tech": { "claims": [ { "id": "T2", "text": "Reminders go out 30 days after the due date.", "sources": [ { "kind": "code", "value": "src/invoices/reminder.js:18-24" } ], "marks": [] },
+                        { "id": "T3", "text": "The reminder should go after 15 days.", "sources": [ { "kind": "the human", "date": "2026-12-10" } ], "marks": ["the human"] } ],
+    "figures": [ { "src": "figure-2.svg", "caption": "Cancel before shipping" } ] },
+  "open": [ { "id": "T8", "mark": "contested", "text": "the second reader found a refund after shipping (src/orders/refund.js:88)" } ] }
+```
+
+- `commit` is the stamp sha; `date` the render day; `stamp.later` and `stamp.changed` the counts of later commits and of cited files changed since. `business.figure` is absent when the source has no overview. A source `kind` is `code`, `url` (`value` the link, `date` its read date), `the human`, `data` or `unverified`; a `contested` tag is a mark only. An `open` line without an id is `{ "text": … }`. `figures[].src` is relative to the JSON, as acceptance's `cases[].figures`.
+- The header shows the stamp: who wrote it and when, how many later changes, how many cited files changed. Marks (`the human`, `data`, `unverified`, `contested`, `gap`) and claim ids are text, never colour alone. What could not be established stays in view under both lenses.

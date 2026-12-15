@@ -19,6 +19,7 @@
 // --submit=comment|request-changes (with --review=github): the payload publishes the review at once (its event); without it, it stays pending.
 // GitLab publishes its draft notes with draft_notes/bulk_publish instead (SKILL.md, Share).
 // kind "acceptance" (team-acceptance): a page that presents a branch; rendered only (no --serve, --accept-recommended; --share writes it as a file), it prints its size after its path.
+// kind "explanation": the same, a page to read written by explain.js page; no project file becomes a link on it.
 // Cards with "at" inside the diff become comments; --diff=<unified diff file> says which lines are in it (default: all).
 // Internals live in lib/: gate.js (validation), page.js (page + HTML), share.js (presets, channels), review.js (--diff, review payloads), serve.js (local server), accept.js (--accept-recommended), files.js (project files the page names: IDE and remote links).
 const fs = require('fs');
@@ -74,13 +75,14 @@ if (CHANNELS_ARG !== undefined) {
 const { data, items, outcome, errors, warnings, preset, story, context } = loadGate(src, { share: SHARE, preset: PRESET });
 if (REVIEW !== undefined && data.kind !== 'review') { console.error('--review needs a review gate: only a team-review share becomes a ready-to-post review\n' + USAGE); process.exit(2); }
 if (data.kind === 'acceptance' && (flags.has('--serve') || ACCEPT)) errors.push('kind "acceptance" is a page to read, not a gate: --serve and --accept-recommended do not apply (nothing comes back from it)');
+if (data.kind === 'explanation' && (flags.has('--serve') || ACCEPT)) errors.push('kind "explanation" is a page to read, not a gate: --serve and --accept-recommended do not apply (nothing comes back from it)');
 if (errors.length) { console.error('invalid gate JSON:\n- ' + errors.join('\n- ')); process.exit(1); }
 warnings.forEach(w => console.error('warning: ' + w));
 
 const page = buildPage({ data, items, outcome, preset, channels, host: HOST, share: SHARE, story, context });
 // After _rev, like channels: pushing the branch must not reset saved choices.
 const repo = repoOf(path.dirname(path.resolve(src)));
-const files = repo ? projectFiles(page, repo.root) : [];
+const files = repo && data.kind !== 'explanation' ? projectFiles(page, repo.root) : [];
 if (files.length) {
   page.files = files;
   if (repo.blob) page.repo = { blob: repo.blob, forge: repo.forge, files: trackedFiles(repo.root, files) };
@@ -106,7 +108,7 @@ const out = outArg || src.replace(/(\.(ceo|gate))?\.json$/, '') + (SHARE ? '.sha
 fs.writeFileSync(out, html);
 console.log(out);
 // An acceptance page embeds its screenshots: its size says whether it goes as an attachment.
-if (data.kind === 'acceptance') {
+if (data.kind === 'acceptance' || data.kind === 'explanation') {
   const bytes = Buffer.byteLength(html);
   console.log('size: ' + (bytes < 1048576 ? Math.ceil(bytes / 1024) + ' KB' : (bytes / 1048576).toFixed(1) + ' MB'));
 }

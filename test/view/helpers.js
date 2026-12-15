@@ -86,6 +86,30 @@ function writeAcceptance(gate) {
   return file;
 }
 
+// A small explanation page: the JSON explain.js page writes (contract.md § Explanation pages), English, one overview, one step resting on two claims.
+function explanationGate(overrides) {
+  return Object.assign({
+    kind: 'explanation', title: 'How is an invoice reminder sent?', date: '2026-12-15', lang: 'en', commit: '9b1e4c7a2f',
+    stamp: { date: '2026-12-12', later: 2, changed: 2 },
+    business: { text: ['A reminder goes out after an invoice is late.'],
+      figure: { src: 'figure-1.svg', caption: 'Reminder overview' },
+      steps: [ { n: 2, text: 'The code waits 30 days; you told me 15 on 2026-12-10.', marks: ['the human', 'gap'], rests: ['T2', 'T3'] } ] },
+    tech: { claims: [
+      { id: 'T2', text: 'Reminders go out 30 days after the due date.', sources: [ { kind: 'code', value: 'src/invoices/reminder.js:18-24' } ], marks: [] },
+      { id: 'T3', text: 'The reminder should go after 15 days.', sources: [ { kind: 'the human', date: '2026-12-10' } ], marks: ['the human'] },
+      { id: 'T8', text: 'A refund can follow shipping.', sources: [ { kind: 'url', value: 'https://example.com/docs/refunds', date: '2026-12-11' } ], marks: ['contested'] }
+    ], figures: [ { src: 'figure-2.svg', caption: 'Reminder lanes' } ] },
+    open: [ { id: 'T8', mark: 'contested', text: 'the second reader found a refund after shipping (src/orders/refund.js:88)' } ]
+  }, overrides || {});
+}
+
+const SVG_OK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 120" role="img" aria-label="A lane"><text x="10" y="30" font-size="12">Billing</text></svg>';
+function writeExplanation(gate) {
+  const file = writeGate(gate);
+  ['figure-1.svg', 'figure-2.svg'].forEach(n => fs.writeFileSync(path.join(path.dirname(file), n), SVG_OK));
+  return file;
+}
+
 // The gate page text as render composes it: template.html with style.css, tokens.css and chrome.js inlined.
 function composedTemplate() {
   return composeTemplate(path.dirname(RENDER));
@@ -216,7 +240,7 @@ function argued(item) {
   return { ...rest, options: [approve, { value: 'decline', label: 'Decline', negative: true, recommended: recommended === 'decline' }] };
 }
 
-module.exports = { boot, tmpDir, argued, cover, fakeDom, composedTemplate, RENDER, shareGate, writeGate, render, pageData, TINY_PNG, acceptanceGate, writeAcceptance };
+module.exports = { boot, tmpDir, argued, cover, fakeDom, composedTemplate, RENDER, shareGate, writeGate, render, pageData, TINY_PNG, acceptanceGate, writeAcceptance, explanationGate, writeExplanation };
 
 // The DOM a fakeDom page built, as text: one line per element (tag, id, sorted classes, attributes, dataset, style keys,
 // other own primitive properties, own text), children indented by two spaces. script and style subtrees are skipped.

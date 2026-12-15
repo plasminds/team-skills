@@ -18,6 +18,7 @@ The skills you call, in the order a project meets them:
 | [`team-doubt`](skills/team-doubt/SKILL.md) | Does this one claim hold? | Code exists; you or the user are about to rely on it | One fresh agent gets the code and the contract, not the reasoning, and tries to break the claim. Answer in chat; no page, no record. |
 | [`team-lessons`](skills/team-lessons/SKILL.md) | Which mistakes keep coming back in our reviews and refactors? | Review or refactor records exist; on request | Which mistakes keep coming back in your reviews and refactors, turned into path-scoped rules |
 | [`team-acceptance`](skills/team-acceptance/SKILL.md) | What does this branch do, shown case by case? | Branch pushed; the change shows in the app or in what it sends | Acceptance page (recette): each case with its steps, expected result and screenshots taken on a running env, a business view and a technical one. Nothing to decide. A new pushed head re-shoots only the cases it changed. |
+| [`team-explain`](skills/team-explain/SKILL.md) | How does this part of the code work, in plain words? | Code exists; on request | A two-level explanation (explication) under `.council/explanations/`: business first, then each claim with its source, swimlanes; checked by a script and a second agent; one HTML page on request |
 | [`team-deck`](skills/team-deck/SKILL.md) | Can the business validate this decision in one meeting? | A decision, spec or plan is written; before or after the meeting | One self-contained HTML deck (présentation) in the project's brand: one claim per 16:9 slide, the source's diagrams and tickets reused, open questions and a recap, a what-changed slide after. |
 | [`team-video`](skills/team-video/SKILL.md) | What does this branch do, in a short video for the team? | After team-acceptance; ffmpeg installed | A short mp4 (vidéo): its own shoot behind agreed writes, a recorded personal-data pass, chapters, optional CC0 or CC BY music. |
 
@@ -52,6 +53,7 @@ Everything a run produces is plain Markdown in your project, under `.council/` e
 │   └── *.exec.md               # the executors' brief, own branch or audit; deleted after execution
 ├── author-notes/<branch>.md    # team-review: what the session that wrote the code tells the panel; deleted after the review
 ├── acceptance/<topic>/         # team-acceptance: its capture script, cases list, screenshots and page
+├── explanations/<slug>/        # team-explain: explanation.md, figure-N.svg, and on request the page
 ├── decks/<topic>.html          # team-deck: the deck, beside its slides and build file
 ├── video/<topic>/              # team-video: its shoot, slides file, personal-data record and the mp4
 ├── runs/<run>/                 # agent outputs during a run, deleted at its gate; execution gets a fresh one

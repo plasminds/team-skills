@@ -2,6 +2,13 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.49.0 — 2026-12-15
+
+- **team-explain.** A two-level explanation of one subject, business first then each claim with its source, kept under `.council/explanations/` and stamped.
+- **Checked three ways.** `explain.js check`, a second reader, the human; refuted lines stay, marked contested.
+- **A swimlane recipe.** In team-view's `figures.md`; `diagram-check.js` in team-protocol.
+- **Explanation pages.** team-view renders one on request, with its stamp and the cited files changed since.
+
 ## 0.48.0 — 2026-12-14
 
 - **A test names the mistake it catches.** The review's Intent seat asks for a test only when it can name the plausible mistake and the check that misses it, never for an uncovered line, and never for a business rule again at a second layer. Its `tests` card's *Scenario* is that mistake.

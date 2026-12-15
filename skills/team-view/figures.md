@@ -1,6 +1,6 @@
 # Drawing figures
 
-Read this before drawing any figure on a gate page: an `outcome` diagram or a figure on one item. Adapted for this page, dark and light, from [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT).
+Read this before drawing any figure on a gate page: an `outcome` diagram or a figure on one item, or a figure file for an explanation. Adapted for this page, dark and light, from [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT).
 
 ## Draw, or not
 
@@ -13,6 +13,7 @@ A figure earns its place when the human decides faster with it than without it. 
 | the target system: components and the calls between them | Architecture | `outcome` `system` |
 | the system today and after, side by side | Architecture + *Before/after* below | `outcome` `system`, refactor item |
 | a workflow: who calls whom, in what order | Sequence | `outcome` `system` |
+| one scenario across several actors: who does which step, where it branches | Swimlane | explanation figure files |
 | the life of one object (order, invoice, job) | State machine | `outcome`, item that adds or removes a state |
 | a data model that changes | ER / data model | `outcome`, migration item |
 | coupling, fan-in, a dependency cycle | Dependency graph | refactor item |
@@ -26,7 +27,7 @@ A figure earns its place when the human decides faster with it than without it. 
 | one rule's effect, case by case | no figure: `examples` (a table) | debate or plan item |
 | one screen in each of its states | `outcome` `states`, one wireframe each | `outcome` `ui` |
 
-Any type that compares two states (architecture, data model, state machine, dependency graph) uses the *Before/after* grammar below. The order the work runs in is the executor's concern: no Gantt, timeline or step graph on the page.
+Any type that compares two states (architecture, data model, state machine, dependency graph) uses the *Before/after* grammar below. The order the work runs in is the executor's concern: no Gantt, timeline or step graph on the page, except the Swimlane card, which serves an explanation's figure files.
 
 ## Rules for every figure
 
@@ -67,6 +68,16 @@ A screen mockup (a `ui` outcome's `before`, `after` or `states`, an option's ske
 
    Unchanged parts carry no word: they are the quiet context. Status lives in the word and the line style, never in colour.
    **Last, count:** the status words drawn on the diagram and the lines in the list are the same number, word for word. A mismatch is a line you forgot.
+
+## Figure files
+
+For a figure written as a standalone file (an explanation's `figure-N.svg`). Its colour fallbacks apply to standalone figure files only; a figure inside a gate keeps rule 1 as written.
+- The root `<svg>` carries `xmlns="http://www.w3.org/2000/svg"`, so an editor's Markdown preview shows the file.
+- Rule 1's colours get fallbacks, `style="fill: var(--surface, Canvas)"`, `var(--ink-2, GrayText)`, `var(--accent, Highlight)`, so a file stays readable outside a page. No hex colour.
+- The root has `role="img"` and a non-empty `aria-label` saying what the figure shows.
+- One SVG per file, `figure-N.svg` beside the Markdown that shows it as `![alt](figure-N.svg)`, the alt naming the scenario.
+- Checked by `skills/team-protocol/diagram-check.js`: rule 5's `viewBox` and `font-size`, and the accessibility line (not overlap or overflow).
+- Not checked, written for the Explainer: an overview's `aria-label` names the flow in one sentence; a swimlane's lists its steps in order and its choices; the caption (the Markdown alt) names the scenario only, short, so a screen reader does not read the same phrase twice.
 
 ## Types
 ### Architecture
@@ -193,3 +204,12 @@ A screen mockup (a `ui` outcome's `before`, `after` or `states`, an option's ske
 - Accent: root-cause bone with its tag, plus the effect box.
 **Budget:** 4 bones at 160 units pitch in about 800 wide (5 need about 1200), 3 sub-causes each, 2 accents.
 **Avoid:** a bone with no sub-causes; sub-causes restating the category; two accented root causes.
+
+### Swimlane
+**Shows:** one scenario, actor by actor, step by step.
+**Grammar:**
+- One swimlane per scenario, one grammar. A lane is one horizontal band per actor (a person, a service, a system), its name at its left edge.
+- A step is a box in its lane, a verb and an object. A choice is a diamond holding its letter A-G, its question beside it; each exit arrow carries its answer as label.
+- Time runs left to right; a message between lanes is an elbow arrow from the sender's step to the receiver's. Arrows and dashes follow rule 6, colours rule 1, size rule 5.
+**Budget:** rule 4 holds; one scenario per figure.
+**Avoid:** two scenarios in one figure; fewer boxes than the flow has.

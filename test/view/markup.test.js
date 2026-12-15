@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const { fakeDom, render, domText, cover, tmpDir } = require('./helpers');
+const { fakeDom, render, domText, cover, tmpDir, explanationGate, writeExplanation } = require('./helpers');
 
 const EXAMPLES = path.join(__dirname, '..', '..', 'examples');
 const FIXTURES = path.join(__dirname, 'markup');
@@ -67,7 +67,8 @@ const pages = {
   review: () => bootFrom(path.join(EXAMPLES, 'review-gate'), 'refund.gate.json'),
   acceptance: () => bootFrom(path.join(EXAMPLES, 'acceptance'), 'export.acceptance.json'),
   plan: () => bootFrom(gateInTmp(twoDecisions('plan')), 'g.gate.json'),
-  kickoff: () => bootFrom(gateInTmp(twoDecisions('kickoff')), 'g.gate.json')
+  kickoff: () => bootFrom(gateInTmp(twoDecisions('kickoff')), 'g.gate.json'),
+  explanation: () => { const file = writeExplanation(explanationGate()); return bootFrom(require('node:path').dirname(file), 'g.gate.json'); }
 };
 
 // The page script builds into the nodes it looks up by id or selector, not only under body: dump every top root.

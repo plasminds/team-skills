@@ -291,6 +291,15 @@ svg.ic { width: 16px; height: 16px; flex: none; display: block; }
 .case-shots .shots { grid-template-columns: 1fr; gap: 22px; margin-top: 18px; }
 .case-shots .shots img { width: auto; max-width: 100%; max-height: 72vh; }
 .case-shots figcaption { font-size: 14.5px; color: var(--ink-2); margin-top: 6px; max-width: 72ch; }
+/* An explanation: marks and ids are text; a dashed border says "check this" without colour. */
+.mark { display: inline-block; padding: 0 7px; border: 1px solid var(--ink-2); border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.mark.warn { border-style: dashed; }
+.ids { font-family: var(--mono); font-size: 13px; color: var(--ink-2); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.claims { padding-left: 0; list-style: none; }
+.claims li { margin: 0 0 14px; max-width: 72ch; }
+.claims .src, .claims .used { font-size: 13.5px; color: var(--ink-2); }
+.open-list { margin-top: 22px; max-width: 72ch; }
+.stamp { display: inline-flex; flex-direction: column; }
 .c-ev .replays { margin-top: 4px; }
 .c-ev .steps { font-size: 14.5px; }
 .c-ev .lead { font-size: 15px; }

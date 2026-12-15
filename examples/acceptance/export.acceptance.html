@@ -331,6 +331,15 @@ svg.ic { width: 16px; height: 16px; flex: none; display: block; }
 .case-shots .shots { grid-template-columns: 1fr; gap: 22px; margin-top: 18px; }
 .case-shots .shots img { width: auto; max-width: 100%; max-height: 72vh; }
 .case-shots figcaption { font-size: 14.5px; color: var(--ink-2); margin-top: 6px; max-width: 72ch; }
+/* An explanation: marks and ids are text; a dashed border says "check this" without colour. */
+.mark { display: inline-block; padding: 0 7px; border: 1px solid var(--ink-2); border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.mark.warn { border-style: dashed; }
+.ids { font-family: var(--mono); font-size: 13px; color: var(--ink-2); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.claims { padding-left: 0; list-style: none; }
+.claims li { margin: 0 0 14px; max-width: 72ch; }
+.claims .src, .claims .used { font-size: 13.5px; color: var(--ink-2); }
+.open-list { margin-top: 22px; max-width: 72ch; }
+.stamp { display: inline-flex; flex-direction: column; }
 .c-ev .replays { margin-top: 4px; }
 .c-ev .steps { font-size: 14.5px; }
 .c-ev .lead { font-size: 15px; }
@@ -893,6 +902,12 @@ const CHROME_TEXT = {
     'kind.debate': 'Debate gate', 'kind.plan': 'Plan gate', 'kind.refactor': 'Refactor gate', 'kind.review': 'Review gate',
     'kind.kickoff': 'Kickoff gate', 'kind.decision': 'Decision gate', 'kind.other': '{kind} gate',
     'kind.acceptance': 'Acceptance', 'list.cases': 'Cases', 'section.cases': 'Cases', 'list.caseCount': { one: '{n} case', other: '{n} cases' },
+    'kind.explanation': 'Explanation', 'list.explanation': 'Explanation', 'ask.explanation': 'Start with the Biz tab; the Tech tab holds each claim and its source.',
+    'stamp.written': { one: 'Written by an agent on {date}, before {n} later change', other: 'Written by an agent on {date}, before {n} later changes' },
+    'stamp.fresh': 'Written by an agent on {date}, at {sha}', 'stamp.changed': '{n} cited files changed since {sha}', 'stamp.changedOne': '1 cited file changed since {sha}', 'stamp.unchanged': 'No cited file changed since {sha}',
+    'ex.open': 'What I could not establish', 'ex.showClaim': 'Show claim {id}', 'ex.usedIn': 'Used in step {n}',
+    'src.human': 'the human, {date}', 'src.data': 'data reading, {date}', 'src.read': 'read {date}',
+    'mark.human': 'told by the human', 'mark.unverified': 'unverified', 'mark.data': 'from a data reading', 'mark.contested': 'contested', 'mark.gap': 'code and account differ',
     'meta.branch': 'Branch {branch} · commit {commit}', 'card.kindCase': 'Case',
     'case.steps': 'What we do', 'case.expected': 'Expected result', 'case.screens': 'Screenshots', 'case.unshown': 'Not shown',
     'case.how': 'How it works', 'case.files': 'Files', 'case.data': 'Data used',
@@ -1163,6 +1178,12 @@ const CHROME_TEXT = {
     'kind.debate': 'Gate de débat', 'kind.plan': 'Gate de plan', 'kind.refactor': 'Gate de refactorisation', 'kind.review': 'Gate de revue',
     'kind.kickoff': 'Gate de lancement', 'kind.decision': 'Gate de décision', 'kind.other': 'Gate {kind}',
     'kind.acceptance': 'Recette', 'list.cases': 'Cas', 'section.cases': 'Cas', 'list.caseCount': { one: '{n} cas', other: '{n} cas' },
+    'kind.explanation': 'Explication', 'list.explanation': 'Explication', 'ask.explanation': 'Commencez par l\'onglet Métier ; l\'onglet Technique donne chaque affirmation et sa source.',
+    'stamp.written': { one: 'Écrit par un agent le {date}, avant {n} changement ultérieur', other: 'Écrit par un agent le {date}, avant {n} changements ultérieurs' },
+    'stamp.fresh': 'Écrit par un agent le {date}, au commit {sha}', 'stamp.changed': '{n} fichiers cités modifiés depuis {sha}', 'stamp.changedOne': '1 fichier cité modifié depuis {sha}', 'stamp.unchanged': 'Aucun fichier cité modifié depuis {sha}',
+    'ex.open': 'Ce que je n\'ai pas pu établir', 'ex.showClaim': 'Afficher l\'affirmation {id}', 'ex.usedIn': 'Utilisé à l\'étape {n}',
+    'src.human': 'l\'humain, le {date}', 'src.data': 'lecture des données, le {date}', 'src.read': 'lu le {date}',
+    'mark.human': 'dit par l\'humain', 'mark.unverified': 'non vérifié', 'mark.data': 'lu dans les données', 'mark.contested': 'contesté', 'mark.gap': 'le code et le récit divergent',
     'meta.branch': 'Branche {branch} · commit {commit}', 'card.kindCase': 'Cas',
     'case.steps': 'Ce qu\'on fait', 'case.expected': 'Résultat attendu', 'case.screens': 'Captures d\'écran', 'case.unshown': 'Non montré',
     'case.how': 'Comment c\'est fait', 'case.files': 'Fichiers', 'case.data': 'Données utilisées',
@@ -1456,7 +1477,7 @@ function makeL(lang, host) {
   document.documentElement.lang = LANG;
   var items = data.items || [];
   // The page's cover (contract.md: the first context row). Each constraint is shown in full once, in its pane.
-  var coverRow = data.kind !== 'acceptance' && (data.context || [])[0] || null;
+  var coverRow = data.kind !== 'acceptance' && data.kind !== 'explanation' && (data.context || [])[0] || null;
   // lib/gate.js writes its built-in option labels in English: show them in the page's language. A label the gate's
   // author wrote stays as is; the decisions block carries values, never labels. A tension side keeps its name in o.side.
   var BUILT_IN = { approve: ['Approve', L('opt.approve')], decline: ['Decline', L('opt.decline')], defer: ['Defer', L('opt.defer')], 'keep-rejected': ['Keep rejected', L('opt.keepRejected')], revive: ['Revive', L('opt.revive')], ok: ['OK', L('opt.ok')], reopen: ['Reopen', L('opt.reopen')], ask: ['Ask the author', L('opt.askAuthor')], drop: ['Drop', L('opt.drop')] };
@@ -1512,7 +1533,7 @@ function makeL(lang, host) {
   // What a page of this kind lets its reader do. An acceptance page presents a branch: nothing to choose, note, copy or
   // send, and it opens on the business lens. Self-contained, so tests load it with node:vm.
   function pageMode(kind) {
-    if (kind !== 'acceptance') return { decide: true, lens: 'both', blocked: [] };
+    if (kind !== 'acceptance' && kind !== 'explanation') return { decide: true, lens: 'both', blocked: [] };
     return { decide: false, lens: 'business', blocked: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Tab', 'Enter', 'u', 'r', 'n', 'a', 'c', 's'] };
   }
   // The example ids the cases cite, and the examples of the list that no case cites (an observation, nothing to decide).
@@ -1823,10 +1844,19 @@ function makeL(lang, host) {
   head.appendChild(el('h1', null, data.title));
   var meta = el('div', 'meta');
   // The kind label: one key per kind the skills write (kind.<kind>), else the kind's own name.
-  var GATE_KINDS = ['debate', 'plan', 'refactor', 'review', 'kickoff', 'decision', 'acceptance'];
+  var GATE_KINDS = ['debate', 'plan', 'refactor', 'review', 'kickoff', 'decision', 'acceptance', 'explanation'];
   var gateKind = data.kind || 'decision';
   var kindLabel = GATE_KINDS.indexOf(gateKind) >= 0 ? L('kind.' + gateKind) : L('kind.other', { kind: cap(gateKind) });
   meta.appendChild(el('span', null, [kindLabel, data.date].filter(Boolean).join(' · ')));
+  // An explanation says when it was written and how far the code has moved since (two short lines, text only).
+  if (data.stamp) {
+    var st = data.stamp, sg = el('span', 'stamp'), sd = new Date(st.date + 'T00:00:00Z'), sopt = { day: 'numeric', month: 'short', timeZone: 'UTC' };
+    if (sd.getUTCFullYear() !== new Date(data.date + 'T00:00:00Z').getUTCFullYear()) sopt.year = 'numeric';
+    var sv = { date: sd.toLocaleDateString(LANG === 'fr' ? 'fr-FR' : 'en-GB', sopt), n: st.later, sha: String(data.commit || '').slice(0, 7) };
+    sg.appendChild(el('span', 'stamp-written', st.later > 0 ? Lp('stamp.written', st.later, sv) : L('stamp.fresh', sv)));
+    if (st.later > 0) sg.appendChild(el('span', 'stamp-changed', st.changed === 1 ? L('stamp.changedOne', sv) : st.changed > 1 ? Lp('stamp.changed', st.changed, { n: st.changed, sha: sv.sha }) : L('stamp.unchanged', sv)));
+    meta.appendChild(sg);
+  }
   if (data.branch) meta.appendChild(el('span', null, L('meta.branch', { branch: data.branch, commit: data.commit })));
   if (data.source) { var s = el('span', 'srcm'); s.appendChild(document.createTextNode(L('meta.record'))); s.appendChild(codeOrFile(data.source)); meta.appendChild(s); }
   if (data.preset) {
@@ -1843,7 +1873,7 @@ function makeL(lang, host) {
   // Sections, in page order: weighty decision groups, tensions, minor items, settled, rejected.
   var sections = [];
   // A section's name is its id (filters match on it); the list shows its label: a built-in section's in the page's language.
-  var SECTION_LABEL = { 'Cases': L('section.cases'), 'Decisions': L('section.decisions'), 'Tensions': L('section.tensions'), 'Questions for the author': L('section.questions'),
+  var SECTION_LABEL = { 'Cases': L('section.cases'), 'Explanation': L('list.explanation'), 'Decisions': L('section.decisions'), 'Tensions': L('section.tensions'), 'Questions for the author': L('section.questions'),
     'Minor items': L('section.minor'), 'Settled without you': L('section.settled'), 'Considered and rejected': L('section.rejected'),
     'Outside the code': L('section.footprint') };
   // A footprint card's class, as its tag reads (gate.js FOOTPRINT).
@@ -1863,7 +1893,7 @@ function makeL(lang, host) {
   // Its card and evidence pane rules in style.css start with .story-page, as do its list's.
   // An acceptance page takes the same list and pane shell; its headless section holds its context rows (the cover first),
   // its cases stay in their Rule sections, and it has no recap.
-  var storyPage = data.kind !== 'acceptance';
+  var storyPage = data.kind !== 'acceptance' && data.kind !== 'explanation';
   document.body.classList.add('story-page');
   var storyList = storyPage ? storyRows(data, items) : (data.context || []).map(function (c) { return { id: c.id, context: true, depth: 0, parent: null }; }), placed = {}, ctxById = {};
   storyList.forEach(function (r) { placed[r.id] = true; });
@@ -1880,6 +1910,7 @@ function makeL(lang, host) {
   items.filter(function (it) { return home(it).kind === 'decision' && home(it).minor && !placed[it.id]; }).forEach(function (it) { sectionFor('Minor items', true).items.push(it); });
   items.filter(function (it) { return home(it).kind === 'settled'; }).forEach(function (it) { sectionFor('Settled without you', true).items.push(it); });
   items.filter(function (it) { return home(it).kind === 'rejected'; }).forEach(function (it) { sectionFor('Considered and rejected', true).items.push(it); });
+  items.filter(function (it) { return it.kind === 'explanation'; }).forEach(function (it) { sectionFor('Explanation', false).items.push(it); });
   items.filter(function (it) { return it.kind === 'case'; }).forEach(function (it) { sectionFor(it.group || 'Cases', false).items.push(it); });
 
   // Rails: inside a section a card hangs under the card it refines, else under the first card it comes after,
@@ -1947,7 +1978,7 @@ function makeL(lang, host) {
   }
 
   // List pane: its head, search and the filter menu
-  var LIST_NAME = { review: L('list.findings'), debate: L('list.decisions'), plan: L('list.decisions'), acceptance: L('list.cases') };
+  var LIST_NAME = { review: L('list.findings'), debate: L('list.decisions'), plan: L('list.decisions'), acceptance: L('list.cases'), explanation: L('list.explanation') };
   var listName = Object.prototype.hasOwnProperty.call(LIST_NAME, data.kind) ? LIST_NAME[data.kind] : L('list.cards');
   var sideHead = document.getElementById('sideHead'), find = document.getElementById('find');
   sideHead.appendChild(el('h2', null, listName));
@@ -2309,6 +2340,89 @@ function makeL(lang, host) {
     cards[it.id] = { it: it, card: c, buttons: [], note: null, hay: hay, tabs: tb.tabs, noEv: !nBiz && !nTech };
     return c;
   }
+
+  // An explanation: one reading column. The Business lens first (a few lines, the overview, the steps), the Tech lens closed
+  // (the swimlanes, each claim with its source), and what could not be established in view under both lenses.
+  var MARK_TEXT = { 'the human': L('mark.human'), unverified: L('mark.unverified'), data: L('mark.data'), contested: L('mark.contested'), gap: L('mark.gap') };
+  var MARK_WARN = { unverified: 1, contested: 1, gap: 1 };
+  function markChip(m) { return el('span', 'mark' + (MARK_WARN[m] ? ' warn' : ''), (MARK_TEXT[m] || m)); }
+  function explainCard(it) {
+    var c = el('article', 'card'); c.id = 'd-' + it.id;
+    if (lensView !== 'both') c.dataset.lens = lensView;
+    var main = el('section', 'c-main panel'), body = el('div', 'c-scroll scroll'), claimEls = {};
+    main.setAttribute('aria-label', it.title);
+    var h = el('div', 'ch'); h.appendChild(inline(el('h2', 'ctitle'), it.title)); body.appendChild(h);
+    var biz = it.business || {}, tch = it.tech || {}, steps = biz.steps || [], claims = tch.claims || [];
+    var tb = lensTabBar(it, { business: steps.length, tech: claims.length });
+    body.appendChild(tb.bar);
+    var showClaim = function (id) {
+      setLens('both');
+      var t = claimEls[id];
+      if (t) { if (t.scrollIntoView) t.scrollIntoView({ block: 'center' }); t.focus(); }
+    };
+    var idButton = function (id) {
+      var b = el('button', 'ids', id); b.type = 'button'; b.setAttribute('aria-label', L('ex.showClaim', { id: id }));
+      b.addEventListener('click', function () { showClaim(id); });
+      return b;
+    };
+    var bz = el('div', 'blk'); bz.dataset.lens = 'business';
+    (biz.text || []).forEach(function (t) { bz.appendChild(inline(el('p', 'lead'), t)); });
+    if (biz.figure) { var bf = figures([biz.figure]); bf.className = 'case-shots'; bz.appendChild(bf); }
+    if (steps.length) {
+      var ol = el('ol', 'steps');
+      steps.forEach(function (s) {
+        var li = el('li'); inline(li, s.text);
+        (s.marks || []).forEach(function (m) { li.appendChild(document.createTextNode(' ')); li.appendChild(markChip(m)); });
+        (s.rests || []).forEach(function (id) { li.appendChild(document.createTextNode(' ')); li.appendChild(idButton(id)); });
+        ol.appendChild(li);
+      });
+      bz.appendChild(ol);
+    }
+    body.appendChild(bz);
+    var tz = el('div', 'blk'); tz.dataset.lens = 'tech';
+    if ((tch.figures || []).length) tz.appendChild(figures(tch.figures));
+    var usedIn = {};
+    steps.forEach(function (s) { (s.rests || []).forEach(function (id) { (usedIn[id] = usedIn[id] || []).push(s.n); }); });
+    var ul = el('ul', 'claims');
+    claims.forEach(function (cl) {
+      var li = el('li'); li.id = 'claim-' + cl.id; li.tabIndex = -1; li.setAttribute('tabindex', '-1'); claimEls[cl.id] = li;
+      li.appendChild(el('strong', null, cl.id)); li.appendChild(document.createTextNode(' ')); inline(li, cl.text);
+      (cl.marks || []).forEach(function (m) { li.appendChild(document.createTextNode(' ')); li.appendChild(markChip(m)); });
+      (cl.sources || []).forEach(function (src) {
+        if (src.kind === 'unverified') return;
+        var sp = el('div', 'src');
+        if (src.kind === 'code') sp.appendChild(el('code', null, src.value));
+        else if (src.kind === 'url') {
+          var u = null; try { u = new URL(src.value); } catch (e) { u = null; }
+          var a = el('a', 'xlink', u ? u.host + (u.pathname === '/' ? '' : u.pathname) : src.value);
+          a.href = src.value; a.rel = 'noopener noreferrer'; a.target = '_blank'; sp.appendChild(a);
+          if (src.date) sp.appendChild(document.createTextNode(' · ' + L('src.read', { date: src.date })));
+        }
+        else if (src.kind === 'the human') sp.appendChild(document.createTextNode(L('src.human', { date: src.date })));
+        else if (src.kind === 'data') sp.appendChild(document.createTextNode(L('src.data', { date: src.date })));
+        li.appendChild(sp);
+      });
+      if (usedIn[cl.id]) li.appendChild(el('div', 'used', Lp('ex.usedIn', usedIn[cl.id].length, { n: usedIn[cl.id].join(', ') })));
+      ul.appendChild(li);
+    });
+    tz.appendChild(ul);
+    body.appendChild(tz);
+    if ((it.open || []).length) {
+      var op = el('section', 'open-list'); op.appendChild(el('h3', null, L('ex.open')));
+      var oul = el('ul');
+      it.open.forEach(function (o) {
+        var li = el('li');
+        if (o.id) { li.appendChild(idButton(o.id)); li.appendChild(document.createTextNode(' ')); }
+        if (o.mark) { li.appendChild(markChip(o.mark)); li.appendChild(document.createTextNode(' ')); }
+        inline(li, o.text); oul.appendChild(li);
+      });
+      op.appendChild(oul); body.appendChild(op);
+    }
+    main.appendChild(body); c.appendChild(main);
+    var hay = [it.title, (biz.text || []).join(' '), steps.map(function (s) { return s.text; }).join(' '), claims.map(function (k) { return k.text; }).join(' ')].join(' ').toLowerCase();
+    cards[it.id] = { it: it, card: c, buttons: [], note: null, hay: hay, tabs: tb.tabs, noEv: true };
+    return c;
+  }
   var KIND_NAME = { decision: data.kind === 'review' ? L('card.kindFinding') : L('card.kindDecision'), tension: L('card.kindTension'), question: L('card.kindQuestion'), settled: L('card.kindSettled'), rejected: L('card.kindRejected') };
   // A card's options as toggle buttons in a group: the card's own row (numbered, opts.kbd) and the story's (no digit).
   function optionButtons(it, onChoose, opts) {
@@ -2491,6 +2605,7 @@ function makeL(lang, host) {
   }
   function card(it) {
     if (it.kind === 'case') return caseCard(it);
+    if (it.kind === 'explanation') return explainCard(it);
     var bare = bareOptions(it);
     var c = el('article', 'card scard' + (bare ? ' bare' : '')); c.id = 'd-' + it.id;
     var main = el('section', 'c-main panel'), body = el('div', 'c-scroll scroll'), pane = evPane(it.id, bare || it.options.length < 2);
@@ -3521,7 +3636,8 @@ function makeL(lang, host) {
     askEl.setAttribute('aria-label', L('ask.aria'));
     var preset = reviewShare && data.preset, k = data.kind, lead, how = '';
     var n = items.filter(function (it) { return (it.kind === 'decision' || it.kind === 'tension') && !choiceOf(it.id) && !mootBy(it, items, state); }).length;
-    if (k === 'acceptance') { var nc = (data.cases || items).length; lead = nc ? Lp('ask.acceptance', nc) : L('ask.acceptanceNone'); }
+    if (k === 'explanation') lead = L('ask.explanation');
+    else if (k === 'acceptance') { var nc = (data.cases || items).length; lead = nc ? Lp('ask.acceptance', nc) : L('ask.acceptanceNone'); }
     else if (k === 'plan') { lead = n ? Lp('ask.plan', n) : L('ask.planNone'); if (n) how = L('ask.planHow'); }
     else if (k === 'kickoff') { lead = n ? Lp('ask.kickoff', n) : L('ask.kickoffNone'); if (n) how = L('ask.kickoffHow'); }
     else if (k === 'refactor') { lead = n ? Lp('ask.refactor', n) : L('ask.refactorNone'); if (n) how = L('ask.refactorHow'); }
