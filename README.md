@@ -19,6 +19,7 @@ The skills you call, in the order a project meets them:
 | [`team-lessons`](skills/team-lessons/SKILL.md) | Which mistakes keep coming back in our reviews and refactors? | Review or refactor records exist; on request | Which mistakes keep coming back in your reviews and refactors, turned into path-scoped rules |
 | [`team-acceptance`](skills/team-acceptance/SKILL.md) | What does this branch do, shown case by case? | Branch pushed; the change shows in the app or in what it sends | Acceptance page (recette): each case with its steps, expected result and screenshots taken on a running env, a business view and a technical one. Nothing to decide. A new pushed head re-shoots only the cases it changed. |
 | [`team-explain`](skills/team-explain/SKILL.md) | How does this part of the code work, in plain words? | Code exists; on request | A two-level explanation (explication) under `.council/explanations/`: business first, then each claim with its source, swimlanes; checked by a script and a second agent; one HTML page on request |
+| [`team-journey`](skills/team-journey/SKILL.md) | Where does this feature stand, across its repos? | A subject has records; on request | One page per subject (suivi): its state with the plan's Status line, the next step and a prompt to copy, its records by kind, and a summary with swimlanes, choices, merge order and contracts written once by an agent. Export on request. |
 | [`team-deck`](skills/team-deck/SKILL.md) | Can the business validate this decision in one meeting? | A decision, spec or plan is written; before or after the meeting | One self-contained HTML deck (présentation) in the project's brand: one claim per 16:9 slide, the source's diagrams and tickets reused, open questions and a recap, a what-changed slide after. |
 | [`team-video`](skills/team-video/SKILL.md) | What does this branch do, in a short video for the team? | After team-acceptance; ffmpeg installed | A short mp4 (vidéo): its own shoot behind agreed writes, a recorded personal-data pass, chapters, optional CC0 or CC BY music. |
 
@@ -36,7 +37,7 @@ Deciding and building, each run ending at a gate where you decide:
 
 Showing and learning, with nothing to decide:
 
-![team-acceptance reads the project profile and renders its page through team-view, with nothing to decide; team-video reads that page and produces an mp4 with its own engine. team-lessons reads past review and refactor records and, after your picks in chat, writes path-scoped rules files. team-explain reads the code and keeps a two-level explanation; on request team-view renders it as a page. These four run under team-protocol's shared rules. team-deck, outside them, reads a written decision or plan and produces one HTML deck in its own frame, drawing its figures by team-view's figures.md. None has a gate. team-acceptance, team-video, team-explain and team-deck read the profile; its Brand and Publication language lines are never written by team-scan: the first skill that needs one asks.](docs/show-and-learn.svg)
+![team-acceptance reads the project profile and renders its page through team-view, with nothing to decide; team-video reads that page and produces an mp4 with its own engine. team-lessons reads past review and refactor records and, after your picks in chat, writes path-scoped rules files. team-explain reads the code and keeps a two-level explanation; on request team-view renders it as a page. team-journey follows one subject's records across its repos and renders one page per subject from its own template, drawing its swimlanes by team-view's figures.md. These five run under team-protocol's shared rules. team-deck, outside them, reads a written decision or plan and produces one HTML deck in its own frame, drawing its figures by team-view's figures.md. None has a gate. team-acceptance, team-video, team-explain and team-deck read the profile; its Brand and Publication language lines are never written by team-scan: the first skill that needs one asks.](docs/show-and-learn.svg)
 
 ## What a run leaves
 
@@ -54,6 +55,7 @@ Everything a run produces is plain Markdown in your project, under `.council/` e
 ├── author-notes/<branch>.md    # team-review: what the session that wrote the code tells the panel; deleted after the review
 ├── acceptance/<topic>/         # team-acceptance: its capture script, cases list, screenshots and page
 ├── explanations/<slug>/        # team-explain: explanation.md, figure-N.svg, and on request the page
+├── journeys/<slug>/            # team-journey: subject.json, journey.md, figure-N.svg, the page and its export; beside .bare in a bare layout
 ├── decks/<topic>.html          # team-deck: the deck, beside its slides and build file
 ├── video/<topic>/              # team-video: its shoot, slides file, personal-data record and the mp4
 ├── runs/<run>/                 # agent outputs during a run, deleted at its gate; execution gets a fresh one

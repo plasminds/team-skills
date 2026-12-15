@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="<!--LANG-->">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!--TITLE--></title>
+<style>
+/*TOKENS*/
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { font-size: 26px; margin: 0 0 8px; }
+h2 { font-size: 18px; margin: 28px 0 8px; }
+code, pre { font-family: var(--mono); font-size: 13px; }
+a { color: var(--ink); }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 8px 0; }
+.chips li { border: 1px solid var(--edge); border-radius: 999px; padding: 2px 12px; background: var(--panel); }
+.meta { color: var(--ink-3); margin: 4px 0 16px; }
+.top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 24px; }
+.top h1 { flex: 1 1 320px; }
+.switches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 13px; color: var(--ink-2); }
+.switches[hidden] { display: none; }
+.switches [role="group"] { display: inline-flex; align-items: center; gap: 6px; }
+.seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; }
+.seg button { font-size: 13px; color: var(--ink-2); background: transparent; border: 0; border-radius: 0; padding: 3px 10px; }
+.seg button + button { border-left: 1px solid var(--edge); }
+.seg button[aria-pressed="true"] { color: var(--ink); background: var(--primary); font-weight: 600; }
+.seg button:hover { background: var(--primary-hover); }
+.seg button:focus-visible { outline-offset: -2px; }
+[role="tablist"] { display: flex; gap: 4px; border-bottom: 1px solid var(--edge); margin: 16px 0; }
+[role="tablist"][hidden] { display: none; }
+[role="tab"] { font: inherit; color: var(--ink-2); background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; padding: 8px 16px; cursor: pointer; }
+[role="tab"][aria-selected="true"] { color: var(--ink); background: var(--panel); border-color: var(--edge); font-weight: 600; }
+:is([role="tab"], [role="tabpanel"], button):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+[role="tabpanel"][hidden] { display: none; }
+.mark { display: inline-block; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; font-size: 12px; color: var(--ink-2); }
+.mark.gone { border-style: dashed; }
+.empty { color: var(--ink-3); }
+.muted { color: var(--ink-3); }
+.note { border-left: 3px solid var(--amber); padding: 4px 12px; color: var(--ink-2); }
+pre { background: var(--panel); border: 1px solid var(--edge); border-radius: var(--r); padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+button { font: inherit; color: var(--ink); background: var(--primary); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+button:hover { background: var(--primary-hover); }
+button[hidden] { display: none; }
+details { margin: 8px 0; }
+summary { cursor: pointer; font-weight: 600; }
+li { overflow-wrap: anywhere; }
+.stamp { color: var(--ink-2); border-left: 3px solid var(--line); padding: 2px 12px; }
+.warn { border-left: 3px solid var(--amber); padding: 4px 12px; color: var(--ink); font-weight: 600; }
+h3 { font-size: 15px; margin: 20px 0 4px; }
+figure { margin: 8px 0 16px; }
+figure svg { max-width: 100%; height: auto; }
+figcaption { color: var(--ink-3); font-size: 13px; }
+.choices { list-style: none; padding: 0; }
+.choices li { margin: 6px 0; }
+.letter { display: inline-block; min-width: 1.6em; text-align: center; border: 1px solid var(--line); border-radius: 6px; font-weight: 600; background: var(--panel); }
+.merge { list-style: none; display: flex; flex-wrap: wrap; gap: 28px; padding: 0; margin: 8px 0; }
+.merge li { position: relative; flex: 1 1 200px; border: 1px solid var(--edge); border-radius: var(--r); padding: 8px 12px; background: var(--panel); }
+.merge li:not(:last-child)::after { content: "→"; position: absolute; right: -22px; top: 50%; transform: translateY(-50%); color: var(--ink-2); }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+th, td { border: 1px solid var(--edge); padding: 6px 10px; text-align: left; vertical-align: top; }
+.figure, figure { --surface: var(--panel); --surface-2: var(--raised); --accent: var(--ink); }
+@media print {
+  [role="tabpanel"][hidden] { display: block !important; }
+  [role="tablist"], button, .switches { display: none !important; }
+  details > * { display: block; }
+}
+</style>
+</head>
+<body>
+<script>
+/*STORAGE-START*/
+// Site storage can be missing (localStorage null), forbidden (SecurityError) or full (QuotaExceededError): whatever it does,
+// the reader's pick then lasts for this view only and the page's script goes on.
+function store() { try { return window.localStorage || null; } catch (e) { return null; } }
+function load(key) { try { var s = store(); return s ? s.getItem(key) : null; } catch (e) { return null; } }
+function save(key, value) { try { var s = store(); if (s) s.setItem(key, value); } catch (e) { /* this view only */ } }
+/*STORAGE-END*/
+/*THEME-START*/
+// The data-view-theme value: the reader's pick, else the system preference; dark is the tokens' default and needs no attribute (null).
+function themeOf(stored, prefersLight) {
+  var pick = stored === 'light' || stored === 'dark' ? stored : (prefersLight ? 'light' : 'dark');
+  return pick === 'light' ? 'light' : null;
+}
+/*THEME-END*/
+function prefersLight() { return !!window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches; }
+function setTheme(value) {
+  [document.documentElement, document.body].forEach(function (el) {
+    if (value) el.setAttribute('data-view-theme', value); else el.removeAttribute('data-view-theme');
+  });
+}
+// Before the page body, so the first paint already has the reader's theme.
+setTheme(themeOf(load('journey-theme'), prefersLight()));
+</script>
+<!--BODY-->
+<script type="application/json" id="strings"><!--STRINGS--></script>
+<script>
+/*TABS-START*/
+function nextTab(key, index, count) {
+  if (key === 'ArrowRight') return (index + 1) % count;
+  if (key === 'ArrowLeft') return (index - 1 + count) % count;
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  return index;
+}
+function select(ui, index) {
+  function put(el, k, v) { if (el.setAttribute) el.setAttribute(k, v); else el[k] = v; }
+  ui.tabs.forEach(function (t, i) { put(t, 'aria-selected', i === index ? 'true' : 'false'); put(t, 'tabindex', i === index ? '0' : '-1'); });
+  ui.panels.forEach(function (p, i) { p.hidden = i !== index; });
+  ui.copied.textContent = '';
+}
+/*TABS-END*/
+/*I18N-START*/
+function lookup(table, key) {
+  return key.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, table);
+}
+// A param `{ t: key }` is another label of the same table.
+function fillT(template, vars, table) {
+  return template.replace(/\{(\w+)\}/g, function (m, k) {
+    if (!(k in vars)) return m;
+    var v = vars[k];
+    return v !== null && typeof v === 'object' ? lookup(table, v.t) : String(v);
+  });
+}
+function dateLocale(lang) { return lang === 'fr' ? 'fr-FR' : 'en-GB'; }
+// The options of page.js fmtDate; the server decides whether the year shows (`data-y`).
+function formatDate(iso, lang, withYear) {
+  var opts = { day: 'numeric', month: 'short', timeZone: 'UTC' };
+  if (withYear) opts.year = 'numeric';
+  return new Date(iso + 'T00:00:00Z').toLocaleDateString(dateLocale(lang), opts);
+}
+function pickLang(stored, fallback) { return stored === 'en' || stored === 'fr' ? stored : fallback; }
+// Only the keys of this set hold markup from page.js's own table (n8); no data-raw mark on an element can add one.
+var RAW_KEYS = ['n8'];
+function writeMode(key) { return RAW_KEYS.indexOf(key) >= 0 ? 'html' : 'text'; }
+/*I18N-END*/
+// The theme switch: the pressed button follows the theme in force.
+(function () {
+  var buttons = [].slice.call(document.querySelectorAll('[data-theme]'));
+  function press(value) {
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-theme') === (value || 'dark') ? 'true' : 'false'); });
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var value = themeOf(b.getAttribute('data-theme'), prefersLight());
+      setTheme(value);
+      press(value);
+      save('journey-theme', b.getAttribute('data-theme'));
+    });
+  });
+  press(themeOf(load('journey-theme'), prefersLight()));
+})();
+// The language switch: every server label (`data-t`) is filled again from the embedded tables.
+(function () {
+  var tables = JSON.parse(document.getElementById('strings').textContent);
+  var buttons = [].slice.call(document.querySelectorAll('[data-lang]'));
+  var bar = document.querySelector('[role="tablist"]'), copied = document.getElementById('copied');
+  function apply(lang) {
+    var T = tables[lang];
+    document.documentElement.lang = lang;
+    [].slice.call(document.querySelectorAll('[data-t]')).forEach(function (el) {
+      var key = el.getAttribute('data-t'), raw = writeMode(key) === 'html', template = lookup(T, key);
+      if (typeof template !== 'string') return;
+      // A raw template takes no params: its markup is page.js's own text, never filled from the page.
+      var vars = !raw && el.hasAttribute('data-v') ? JSON.parse(el.getAttribute('data-v')) : {};
+      if (!raw && el.hasAttribute('data-d')) vars.date = formatDate(el.getAttribute('data-d'), lang, el.hasAttribute('data-y'));
+      var s = raw ? template : fillT(template, vars, T);
+      if (raw) el.innerHTML = s; else el.textContent = s;
+    });
+    bar.setAttribute('aria-label', T.tablist);
+    if (copied) { copied.dataset.done = T.copied; copied.dataset.pick = T.pick; copied.textContent = ''; }
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.getAttribute('data-lang')); save('journey-lang', b.getAttribute('data-lang')); });
+  });
+  var lang = pickLang(load('journey-lang'), document.documentElement.lang);
+  if (lang !== document.documentElement.lang) apply(lang);
+  document.querySelector('.switches').hidden = false;
+})();
+(function () {
+  var bar = document.querySelector('[role="tablist"]');
+  var ui = { tabs: [].slice.call(document.querySelectorAll('[role="tab"]')), panels: [].slice.call(document.querySelectorAll('[role="tabpanel"]')), copied: document.getElementById('copied') || { textContent: '' } };
+  bar.hidden = false;
+  select(ui, 0);
+  ui.tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(ui, i); });
+    t.addEventListener('keydown', function (e) {
+      var to = nextTab(e.key, i, ui.tabs.length);
+      if (to === i && ['ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(e.key) < 0) return;
+      e.preventDefault();
+      select(ui, to);
+      ui.tabs[to].focus();
+    });
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#dl-"]');
+    var d = a && document.getElementById(a.getAttribute('href').slice(1));
+    while (d && d.parentElement) { d = d.parentElement; if (d.tagName === 'DETAILS') d.open = true; }
+  });
+  var copy = document.getElementById('copy');
+  if (copy) {
+    copy.hidden = false;
+    copy.addEventListener('click', function () {
+      var code = document.getElementById('prompt'), status = document.getElementById('copied');
+      function pick() {
+        var r = document.createRange(); r.selectNodeContents(code);
+        var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        status.textContent = status.dataset.pick;
+      }
+      try { navigator.clipboard.writeText(code.textContent).then(function () { status.textContent = status.dataset.done; }, pick); } catch (e) { pick(); }
+    });
+  }
+  addEventListener('beforeprint', function () {
+    [].slice.call(document.querySelectorAll('details')).forEach(function (d) { d.open = true; });
+  });
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,12 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.50.0 — 2026-12-15
+
+- **team-journey.** One page per subject across repos: its state, the next step with a prompt to copy, and its records by kind.
+- **Written once, checked.** A summary, swimlanes, lettered choices, merge order and contracts, checked by a script.
+- **Export.** On request, without the prompt, stamped with its date.
+
 ## 0.49.1 — 2026-12-15
 
 - **Slide figures follow figures.md.** team-deck draws them by team-view's `figures.md`, with its own slide mapping.

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 528" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 616" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
   <style>
     .bg { fill: #ffffff; stroke: #d1d9e0; }
     .mask, .box, .accent { fill: #ffffff; }
@@ -20,10 +20,10 @@
       .sub, .head { fill: #a3a299; }
     }
   </style>
-  <rect class="bg" x="0.5" y="0.5" width="859" height="527" rx="10"/>
+  <rect class="bg" x="0.5" y="0.5" width="859" height="615" rx="10"/>
 
-  <!-- zone: acceptance, video, lessons, explain dispatch agents; deck does not -->
-  <rect class="zone" x="212" y="28" width="420" height="364" rx="8"/>
+  <!-- zone: acceptance, video, lessons, explain, journey dispatch agents; deck does not -->
+  <rect class="zone" x="212" y="28" width="420" height="452" rx="8"/>
   <rect class="mask" x="220" y="20" width="236" height="16"/>
   <text x="228" y="32" class="sub"><tspan class="mono">team-protocol</tspan> · shared rules: dispatch</text>
 
@@ -34,11 +34,11 @@
   <path class="head" d="M236 165 L244 170 L236 175 Z"/>
   <path class="wire" d="M99 162 V338 Q99 346 107 346 H236"/>
   <path class="head" d="M236 341 L244 346 L236 351 Z"/>
-  <path class="wire" d="M99 338 V438 Q99 446 107 446 H236"/>
-  <path class="head" d="M236 441 L244 446 L236 451 Z"/>
-  <text class="sub" x="24" y="476">Brand and Publication language</text>
-  <text class="sub" x="24" y="490">lines: team-scan never writes</text>
-  <text class="sub" x="24" y="504">them; the first skill asks</text>
+  <path class="wire" d="M99 338 V526 Q99 534 107 534 H236"/>
+  <path class="head" d="M236 529 L244 534 L236 539 Z"/>
+  <text class="sub" x="24" y="564">Brand and Publication language</text>
+  <text class="sub" x="24" y="578">lines: team-scan never writes</text>
+  <text class="sub" x="24" y="592">them; the first skill asks</text>
 
   <!-- acceptance → its page on team-view; acceptance page → video -->
   <path class="wire" d="M404 82 H672"/>
@@ -61,10 +61,14 @@
   <path class="head" d="M672 341 L680 346 L672 351 Z"/>
   <text class="sub" x="624" y="340" text-anchor="end">page via team-view, on request</text>
   <text class="sub" x="688" y="350">explanation · no gate</text>
-  <path class="wire" d="M404 446 H672"/>
-  <path class="head" d="M672 441 L680 446 L672 451 Z"/>
-  <text class="sub" x="624" y="440" text-anchor="end">own frame, team-view's figures.md</text>
-  <text class="sub" x="688" y="450">HTML deck · no gate</text>
+  <path class="wire" d="M404 434 H672"/>
+  <path class="head" d="M672 429 L680 434 L672 439 Z"/>
+  <text class="sub" x="624" y="428" text-anchor="end">own page, team-view's figures.md</text>
+  <text class="sub" x="688" y="438">subject page · no gate</text>
+  <path class="wire" d="M404 534 H672"/>
+  <path class="head" d="M672 529 L680 534 L672 539 Z"/>
+  <text class="sub" x="624" y="528" text-anchor="end">own frame, team-view's figures.md</text>
+  <text class="sub" x="688" y="538">HTML deck · no gate</text>
 
   <!-- boxes -->
   <rect class="box" x="24" y="56" width="150" height="52" rx="6"/>
@@ -87,9 +91,13 @@
   <text class="name" x="324" y="342" text-anchor="middle">team-explain</text>
   <text class="sub" x="324" y="360" text-anchor="middle">code → explanation</text>
 
-  <rect class="box" x="244" y="420" width="160" height="52" rx="6"/>
-  <text class="name" x="324" y="442" text-anchor="middle">team-deck</text>
-  <text class="sub" x="324" y="460" text-anchor="middle">decision or plan → deck</text>
+  <rect class="box" x="244" y="408" width="160" height="52" rx="6"/>
+  <text class="name" x="324" y="430" text-anchor="middle">team-journey</text>
+  <text class="sub" x="324" y="448" text-anchor="middle">records → subject page</text>
+
+  <rect class="box" x="244" y="508" width="160" height="52" rx="6"/>
+  <text class="name" x="324" y="530" text-anchor="middle">team-deck</text>
+  <text class="sub" x="324" y="548" text-anchor="middle">decision or plan → deck</text>
 
   <rect class="accent" x="680" y="56" width="156" height="52" rx="6"/>
   <text class="name" x="758" y="78" text-anchor="middle">team-view</text>
