@@ -2,6 +2,13 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.49.1 — 2026-12-15
+
+- **Slide figures follow figures.md.** team-deck draws them by team-view's `figures.md`, with its own slide mapping.
+- **Slide outlines.** Diagram outlines follow the text colour.
+- **The focus mark.** A filled box with an ink outline.
+- **README diagram.** The showing-and-learning diagram adds team-explain, and team-deck's link to team-view's `figures.md`.
+
 ## 0.49.0 — 2026-12-15
 
 - **team-explain.** A two-level explanation of one subject, business first then each claim with its source, kept under `.council/explanations/` and stamped.

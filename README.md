@@ -36,7 +36,7 @@ Deciding and building, each run ending at a gate where you decide:
 
 Showing and learning, with nothing to decide:
 
-![team-acceptance reads the project profile and renders its page through team-view, with nothing to decide; team-video reads that page and produces an mp4 with its own engine. team-lessons reads past review and refactor records and, after your picks in chat, writes path-scoped rules files. These three run under team-protocol's shared rules. team-deck, outside them, reads a written decision or plan and produces one HTML deck in its own frame. None has a gate. team-acceptance, team-video and team-deck read the profile; its Brand and Publication language lines are never written by team-scan: the first skill that needs one asks.](docs/show-and-learn.svg)
+![team-acceptance reads the project profile and renders its page through team-view, with nothing to decide; team-video reads that page and produces an mp4 with its own engine. team-lessons reads past review and refactor records and, after your picks in chat, writes path-scoped rules files. team-explain reads the code and keeps a two-level explanation; on request team-view renders it as a page. These four run under team-protocol's shared rules. team-deck, outside them, reads a written decision or plan and produces one HTML deck in its own frame, drawing its figures by team-view's figures.md. None has a gate. team-acceptance, team-video, team-explain and team-deck read the profile; its Brand and Publication language lines are never written by team-scan: the first skill that needs one asks.](docs/show-and-learn.svg)
 
 ## What a run leaves
 
