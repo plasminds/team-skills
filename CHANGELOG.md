@@ -4,8 +4,9 @@ What each version of team-skills changed, newest first.
 
 ## 0.51.1 — 2026-12-18
 
-- **CI on three systems.** The test job runs on ubuntu, macos and windows; tests that need `sh` or directory symlinks are skipped on Windows.
+- **CI on three systems.** The test job runs on ubuntu, macos and windows.
 - **macOS and Windows paths.** `check.js` keeps paths relative behind a symlinked root; team-journey stores repo paths with `/`.
+- **team-review's cards script is node.** `cards.js` replaces `cards.sh`, so team-review runs without a POSIX shell.
 
 ## 0.51.0 — 2026-12-18
 
