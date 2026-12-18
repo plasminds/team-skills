@@ -17,7 +17,7 @@ const STRINGS = {
     moreScenario: '1 more scenario on the Diagrams tab.', moreScenarios: '{n} more scenarios on the Diagrams tab.',
     merge: 'Merge order', contracts: 'Contracts', notes: 'Notes', colLink: 'Link', colContract: 'Contract', colChecked: 'Checked', checked: '✓ checked', notChecked: 'not checked',
     noDiagrams: 'No diagrams.', where: 'Where it stands', state: 'State', stateAsOf: 'State as of {date}',
-    inProgress: 'In progress', noPlan: '— no plan yet', executed: 'Executed', stoppedIn: 'Stopped in {member}', seeNext: 'see next step',
+    inProgress: 'In progress', noPlan: '— no plan yet', executed: 'Executed', stoppedIn: 'Stopped in {member}', waitingOnYou: 'Waiting on you in {member}', runStopped: 'Stopped on request in {member}', runBlocked: 'Blocked in {member}', seeNext: 'see next step',
     fromPlan: 'from {plan} · {member}', gone: 'gone', asOf: 'as of {date}', next: 'Next step', derived: 'derived',
     n1: 'A human is needed here, in {member}: {plan} stopped. Read its Execution section, then choose retry, keep or drop.', n1Label: 'If you choose retry, paste:',
     n2: 'Plan the decision, in {member}.', n3Draft: 'Approve {plan} at its gate, in {member}, then execute it.', n3None: 'No next step derived: {plan} has no Status line.',
@@ -44,7 +44,7 @@ const STRINGS = {
     moreScenario: '1 autre scénario dans l’onglet Schémas.', moreScenarios: '{n} autres scénarios dans l’onglet Schémas.',
     merge: 'Ordre de fusion', contracts: 'Contrats', notes: 'Notes', colLink: 'Lien', colContract: 'Contrat', colChecked: 'Vérifié', checked: '✓ vérifié', notChecked: 'non vérifié',
     noDiagrams: 'Aucun schéma.', where: 'Où en est-on', state: 'État', stateAsOf: 'État au {date}',
-    inProgress: 'En cours', noPlan: '— pas encore de plan', executed: 'Exécuté', stoppedIn: 'Arrêté dans {member}', seeNext: 'voir la prochaine étape',
+    inProgress: 'En cours', noPlan: '— pas encore de plan', executed: 'Exécuté', stoppedIn: 'Arrêté dans {member}', waitingOnYou: 'Vous attend dans {member}', runStopped: 'Arrêté à votre demande dans {member}', runBlocked: 'Bloqué dans {member}', seeNext: 'voir la prochaine étape',
     fromPlan: 'd’après {plan} · {member}', gone: 'disparu', asOf: 'au {date}', next: 'Prochaine étape', derived: 'déduit',
     n1: 'Il faut un humain ici, dans {member} : {plan} s’est arrêté. Lisez sa section Execution, puis choisissez retry, keep ou drop.', n1Label: 'Si vous choisissez retry, collez :',
     n2: 'Planifiez la décision, dans {member}.', n3Draft: 'Approuvez {plan} sur sa page de validation, dans {member}, puis exécutez-le.', n3None: 'Aucune prochaine étape déduite : {plan} n’a pas de ligne Status.',
@@ -195,9 +195,13 @@ function nextStep(subject) {
 }
 
 // The state beside the raw Status: line (Ruling): Stopped, Executed or In progress, and the plan that decides it.
+const RUN_NAMES_SET = new Set(['waitingOnYou', 'runBlocked', 'runStopped']);
+const RUN_NAMES = { 'waiting-on-you': 'waitingOnYou', blocked: 'runBlocked', stopped: 'runStopped' };
 function stateOf(latest) {
   const stopped = latest.find(l => word(l.plan.status) === 'stopped');
   if (stopped) return { name: 'stopped', deciding: stopped };
+  const live = latest.find(l => word(l.plan.status) !== 'executed' && l.plan.run && RUN_NAMES[l.plan.run.state]);
+  if (live) return { name: RUN_NAMES[live.plan.run.state], deciding: live };
   if (latest.length && latest.every(l => word(l.plan.status) === 'executed')) return { name: 'executed', deciding: latest[0] };
   return { name: 'inProgress', deciding: latest.find(l => word(l.plan.status) !== 'executed') || latest[0] || null };
 }
@@ -207,7 +211,7 @@ function stateBlock(subject, computed, opts, t) {
   const s = stateOf(currentPlans(subject));
   if (!s.deciding) return title + '\n<p>' + t('strong', 'inProgress') + ' ' + t('span', 'noPlan') + '</p>';
   const { member, plan } = s.deciding;
-  const head = s.name === 'stopped' ? t('strong', 'stoppedIn', { member: member.name }) + (opts.export ? '' : ' — ' + t('a href="#next-step"', 'seeNext')) : t('strong', s.name);
+  const head = s.name === 'stopped' ? t('strong', 'stoppedIn', { member: member.name }) + (opts.export ? '' : ' — ' + t('a href="#next-step"', 'seeNext')) : RUN_NAMES_SET.has(s.name) ? t('strong', s.name, { member: member.name }) : t('strong', s.name);
   const raw = plan.status ? ' <code>' + esc(plan.status) + '</code>' : '';
   const gone = plan.gone ? ' ' + t('span class="mark gone"', 'gone') + ' ' + t('span', 'asOf', null, plan.seen) : '';
   return title + '\n<p>' + head + raw + '</p>\n<p>' + t('span', 'fromPlan', { plan: plan.title, member: member.name }) + gone + '</p>';

@@ -573,7 +573,7 @@ test('video.js: a wrong call prints the usage and exits 2', () => {
   }
 });
 
-test('probe E5: an ffmpeg lacking xfade stops naming it and the install lines; none on PATH says not found', () => {
+test('probe E5: an ffmpeg lacking xfade stops naming it and the install lines; none on PATH says not found', { skip: process.platform === 'win32' && 'fake ffmpeg is a sh script' }, () => {
   const lacking = fakeFfmpeg({ filters: FILTERS });
   const r = video(['probe'], { PATH: `${lacking}:/usr/bin:/bin` });
   assert.strictEqual(r.status, 1, out(r));
@@ -585,7 +585,7 @@ test('probe E5: an ffmpeg lacking xfade stops naming it and the install lines; n
   assert.match(none.stderr, /Install it, then run team-video again\.\n$/);
 });
 
-test('probe: a complete ffmpeg prints what it found; --music asks for loudnorm and aac too', () => {
+test('probe: a complete ffmpeg prints what it found; --music asks for loudnorm and aac too', { skip: process.platform === 'win32' && 'fake ffmpeg is a sh script' }, () => {
   const full = fakeFfmpeg();
   const r = video(['probe'], { PATH: `${full}:/usr/bin:/bin` });
   assert.strictEqual(r.status, 0, out(r));
@@ -648,7 +648,7 @@ test('check: the stale lines come before validate, so an old slides file that no
   assert.match(broken.stderr, /invoice-export\.slides\.json is not JSON/);
 });
 
-test('check E2: a re-shot frame comes back unchecked with its new hash; render then refuses before Playwright or ffmpeg', () => {
+test('check E2: a re-shot frame comes back unchecked with its new hash; render then refuses before Playwright or ffmpeg', { skip: process.platform === 'win32' && 'fake ffmpeg is a sh script' }, () => {
   const p = project();
   const ffmpeg = fakeFfmpeg();
   const env = { PATH: `${ffmpeg}:/usr/bin:/bin` };
@@ -684,7 +684,7 @@ test('check Review Focus 2: a 40-word caption warns and exits 0; no Playwright e
   const q = project({ playwright: false });
   const none = video(['check', q.file]);
   assert.strictEqual(none.status, 1, out(none));
-  assert.ok(none.stderr.includes(`no Playwright found from ${fs.realpathSync(q.root)}; pass --from=<folder holding node_modules>`), none.stderr);
+  assert.ok(none.stderr.includes(`no Playwright found from ${fs.realpathSync.native(q.root)}; pass --from=<folder holding node_modules>`), none.stderr);
   assert.match(none.stdout, /^reading time /m); // the checks before it ran
   fakeModule(path.join(q.root, 'frontend', 'node_modules', 'playwright'), 'playwright');
   assert.strictEqual(video(['check', q.file]).status, 1);
@@ -692,7 +692,7 @@ test('check Review Focus 2: a 40-word caption warns and exits 0; no Playwright e
   assert.strictEqual(from.status, 0, out(from));
 });
 
-test('resolvePlaywright: plain, pnpm through @playwright/test, none, and a subfolder that needs --from', () => {
+test('resolvePlaywright: plain, pnpm through @playwright/test, none, and a subfolder that needs --from', { skip: process.platform === 'win32' && 'dir symlinks need privilege on Windows' }, () => {
   const { resolvePlaywright } = require(RENDER_LIB);
   const plain = tmpDir('pw-plain-');
   fakeModule(path.join(plain, 'node_modules', 'playwright'), 'playwright');

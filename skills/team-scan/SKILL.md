@@ -123,6 +123,7 @@ Standing answers to questions a run would otherwise ask every time; a run follow
 - Plan location: <folder> — <source: the folder found | default | the user, <date>>
 - Oversized scope: all zones | ask — <source>
 - Squash after execution: branch | run | none — <source>
+- Push: plan-approval | ask — <source>
 - Next step: launch | paste — <source>
 - Dependency scan (osv-scanner, sends the package list to api.osv.dev): yes | no — the user, <date>
 - Web search (sends search terms, never code or project data): yes | no — the user, <date>

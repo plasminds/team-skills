@@ -71,3 +71,11 @@ test('council-structure: check.js profile appears in team-debate only (D4)', () 
     if (fs.existsSync(path.join(ROOT, 'skills', d, 'SKILL.md'))) assert.ok(!has(d), d);
   }
 });
+
+test('H2: the plan template\'s Batches line parses with run.js\'s own reader', () => {
+  const { readBrief } = require(path.join(ROOT, 'skills/team-protocol/lib/plan.js'));
+  const line = section(read('skills/team-plan/templates.md'), 'Execution economy')
+    .split('\n').find(l => l.startsWith('- Batches:'));
+  assert.ok(line, 'a Batches line');
+  assert.deepEqual(readBrief('## Execution economy\n' + line + '\n').batches, [['1', '2'], ['3']]);
+});

@@ -627,3 +627,55 @@ test('Language switch: only a key of the client-side raw set is refilled as mark
   assert.strictEqual(writeMode('summary', true), 'text');
   assert.strictEqual(writeMode('fromPlan', true), 'text');
 });
+
+// A member whose plan P has a run started by run.js in its worktree, taken by `moves` (run.js argument lists) to a state; the page.
+const RUN_JS = path.join(SKILLS, 'team-protocol', 'run.js');
+const runPlan = status => plan('Plan — p', status, '## Steps\n1. First — Size: S.\n\n## Execution economy\n- Batches: [1]\n');
+function withRun(status, moves) {
+  const r = normalRepo('invoices', '412-invoice-dates');
+  record(r.dir, P, runPlan(status));
+  newSubject(r.dir, 'topic');
+  join(r.dir, 'topic', r.dir, [P]);
+  for (const args of [['init', P], ...moves]) {
+    const o = require('node:child_process').spawnSync(process.execPath, [RUN_JS, ...args, '--root', r.dir], { cwd: r.dir, encoding: 'utf8' });
+    assert.ok([0, 1, 3].includes(o.status), args.join(' ') + ': ' + o.stdout + o.stderr);
+  }
+  const state = JSON.parse(fs.readFileSync(path.join(r.dir, '.council/runs/2026-12-09-p-exec/run.json'), 'utf8')).state;
+  return { state, html: page(r.dir, r.dir, 'topic') };
+}
+const headline = (html, key, member) => '<strong data-t="' + key + '" data-v="{&quot;member&quot;:&quot;' + member + '&quot;}">';
+const GATE = ['gate', 'other', '1', '--ask', 'q', '--options', 'a,b'];
+
+test('E10: a member whose run waits at a gate → headline Waiting on you in invoices; both languages hold the key', () => {
+  const { state, html } = withRun('approved', [['next'], GATE]);
+  assert.strictEqual(state, 'waiting-on-you');
+  assert.ok(mainOf(html).includes(headline(html, 'waitingOnYou', 'invoices') + 'Waiting on you in invoices</strong>'));
+  const { en, fr } = tablesOf(html);
+  assert.strictEqual(en.waitingOnYou, 'Waiting on you in {member}');
+  assert.strictEqual(fr.waitingOnYou, 'Vous attend dans {member}');
+});
+
+test('E10: a run stopped by stop --after → headline Stopped on request; a blocked run → Blocked in invoices', () => {
+  const s = withRun('approved', [['next'], ['stop', '--now']]);
+  assert.strictEqual(s.state, 'stopped');
+  assert.ok(mainOf(s.html).includes(headline(s.html, 'runStopped', 'invoices') + 'Stopped on request in invoices</strong>'));
+  assert.strictEqual(tablesOf(s.html).fr.runStopped, 'Arrêté à votre demande dans {member}');
+  const b = withRun('approved', [['next'], ['blocked', '1', 'denied: gh pr view']]);
+  assert.strictEqual(b.state, 'blocked');
+  assert.ok(mainOf(b.html).includes(headline(b.html, 'runBlocked', 'invoices') + 'Blocked in invoices</strong>'));
+  assert.strictEqual(tablesOf(b.html).fr.runBlocked, 'Bloqué dans {member}');
+});
+
+test('K15: Status: stopped — final rerun red with a waiting run.json → Stopped in invoices, as today', () => {
+  const { state, html } = withRun('stopped — final rerun red', [['next'], GATE]);
+  assert.strictEqual(state, 'waiting-on-you');
+  assert.ok(mainOf(html).includes(headline(html, 'stoppedIn', 'invoices') + 'Stopped in invoices</strong>'));
+  assert.ok(!mainOf(html).includes('waitingOnYou'));
+});
+
+test('K15: Status: executed with a leftover waiting run.json → the executed headline', () => {
+  const { state, html } = withRun('executed', [['next'], GATE]);
+  assert.strictEqual(state, 'waiting-on-you');
+  assert.ok(mainOf(html).includes('<strong data-t="executed">Executed</strong>'));
+  assert.ok(!mainOf(html).includes('waitingOnYou'));
+});

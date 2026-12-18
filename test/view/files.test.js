@@ -49,7 +49,7 @@ function gitRepo() {
 test('repoOf links the pushed commit, else the pushed branch, else nothing', () => {
   const { root, git } = gitRepo();
   const sub = path.join(root, 'src');
-  assert.deepStrictEqual(repoOf(sub), { root: fs.realpathSync(root), blob: null, forge: 'github' });
+  assert.deepStrictEqual(repoOf(sub), { root: fs.realpathSync.native(root).split(path.sep).join('/'), blob: null, forge: 'github' });
   git('update-ref', 'refs/remotes/origin/feat', 'HEAD');
   const sha = git('rev-parse', 'HEAD');
   assert.strictEqual(repoOf(sub).blob, `https://github.com/acme/shop/blob/${sha}/`);
@@ -160,7 +160,7 @@ async function until(check) {
   for (let i = 0; i < 100 && !check(); i++) await new Promise(r => setTimeout(r, 20));
 }
 
-test('the server opens a file the page names in the editor and keeps serving', async t => {
+test('the server opens a file the page names in the editor and keeps serving', { skip: process.platform === 'win32' && 'fake editor is a sh script' }, async t => {
   const ed = fakeEditor('idea');
   const s = serveRepoGate(t, { TEAM_VIEW_EDITOR: ed.bin });
   const res = await post((await s.url) + 'open', JSON.stringify({ path: 'src/a.js', line: 1 }));
@@ -170,7 +170,7 @@ test('the server opens a file the page names in the editor and keeps serving', a
   assert.strictEqual(s.child.exitCode, null);
 });
 
-test('the server refuses to open a path the page does not name', async t => {
+test('the server refuses to open a path the page does not name', { skip: process.platform === 'win32' && 'fake editor is a sh script' }, async t => {
   const ed = fakeEditor('code');
   const s = serveRepoGate(t, { TEAM_VIEW_EDITOR: ed.bin });
   for (const p of ['src/missing.js', '../../etc/passwd', '/etc/passwd']) {

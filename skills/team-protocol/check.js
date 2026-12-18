@@ -26,7 +26,21 @@ function tracked(root) {
   return trackedCache.get(root);
 }
 
-const rel = (root, p) => path.relative(root, path.resolve(p)).split(path.sep).join('/');
+// Symlinks resolved on the deepest part that exists: a root behind one (macOS /var → /private/var) and a path from
+// process.cwd() (always resolved) must agree before path.relative.
+function real(p) {
+  let head = path.resolve(p);
+  const tail = [];
+  for (;;) {
+    try { return path.join(fs.realpathSync(head), ...tail); } catch (e) {
+      const up = path.dirname(head);
+      if (up === head) return path.resolve(p);
+      tail.unshift(path.basename(head));
+      head = up;
+    }
+  }
+}
+const rel = (root, p) => path.relative(real(root), real(p)).split(path.sep).join('/');
 const sameBase = (root, p) => tracked(root).filter(f => path.basename(f) === path.basename(p));
 function kindOf(p) {
   try { const s = fs.statSync(p); return s.isFile() ? 'file' : s.isDirectory() ? 'dir' : null; } catch (e) { return null; }

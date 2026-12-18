@@ -35,12 +35,12 @@ _From debate decision: .council/decisions/YYYY-MM-DD-<topic>.md_
 [Up to five inputs or states today's code produces, that no *Examples* row names and that are most likely to break what the plan builds (an empty list, a missing field, a second call, a value at the limit), from the CTO's review: each with the use case or screen that produces it (`file:line`) and the step whose failing test pins it. A state no path produces is no line; fewer than five is fine. "None" when no such state exists]
 
 ## Steps
-1. [Concrete, verifiable step] — Size: S|M|L[, design-heavy: <reason>][, one-way: <what a revert would not undo> (`execution.md` § *One-way changes*)]
+1. [Concrete, verifiable step] — Size: S|M|L[, design-heavy: <reason>][, one-way: <what a revert would not undo> (`execution.md` § *One-way changes*)][, needs-human: <what only the human can run: gh, a tunnel, the keyring>]
 2. ...
 
 ## Execution economy
 - Executors: sonnet; opus only for a step marked design-heavy, with the reason
-- Batches: [the batch rule of `team-protocol` § *Execution*, written out in full, or the project's own], one commit per step
+- Batches: [1, 2], [3] — the groups `run.js init` reads; the batch rule of `team-protocol` § *Execution*, written out in full, or the project's own; one commit per step
 - Reviews: the *Verification* commands after each batch, opus for the final whole-branch review; a red batch or a `fix` finding goes to a fresh executor, never a resumed one; fixups re-checked by `team-protocol` § *Execution*
 - Diff guard: [the commands of `team-protocol` § *Code scope*, filled in for this project; each executor runs them on its staged change before each commit]
 - One-way steps: [their numbers, or "none"]; each gets `team-doubt` once its batch is green, before the next batch (team-plan § *Execution*)

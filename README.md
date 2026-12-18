@@ -29,7 +29,7 @@ And the three they run on:
 |-------|--------------|
 | [`team-scan`](skills/team-scan/SKILL.md) | Project → `.council/project-profile.md` (stack, conventions, tools, expected load, limits), read by every other skill. |
 | [`team-view`](skills/team-view/SKILL.md) | Gate → one HTML page in three panes, the same for every skill: the list in story order, the current card with your choice as one row per option, and the evidence pane that follows the option shown. **Send to Claude** returns your answers; **Share** (reviews) hands the gate to the branch owner; `--share` writes any gate as a standalone file. |
-| [`team-protocol`](skills/team-protocol/SKILL.md) | Shared rules every skill that dispatches agents loads: dispatch, agent contract, bridge, scope, handoff, execution. |
+| [`team-protocol`](skills/team-protocol/SKILL.md) | Shared rules every skill that dispatches agents loads: dispatch, agent contract, bridge, scope, handoff, execution; `run.js`, the CLI that tracks a plan run. |
 
 Deciding and building, each run ending at a gate where you decide:
 
@@ -59,6 +59,7 @@ Everything a run produces is plain Markdown in your project, under `.council/` e
 ├── decks/<topic>.html          # team-deck: the deck, beside its slides and build file
 ├── video/<topic>/              # team-video: its shoot, slides file, personal-data record and the mp4
 ├── runs/<run>/                 # agent outputs during a run, deleted at its gate; execution gets a fresh one
+├── runs/<brief>-exec/          # a plan run: run.json and run.log, kept until `executed`
 ├── plans/YYYY-MM-DD-*.md       # team-plan: the plan (or the profile's Plan location)
 ├── gates/                      # team-view: each gate's JSON, page and what it leaves beside them (list: its SKILL.md, Gate files)
 └── role-overrides/role-*.md    # optional: override any role per project
@@ -91,7 +92,9 @@ What the repo enforces with a test or script, and what only a prompt asks for. F
 | A refactoring never modifies an existing test file | prompt | `skills/team-refactor/templates.md` | |
 | Fences on an exec brief's files | prompt | `skills/team-protocol/scope.md` | |
 | Fixup loop bound of two, then halt (the test pins the wording, not the behavior) | prompt | `skills/team-protocol/execution.md` | |
-| Final rerun on the squashed tree | prompt | `skills/team-protocol/execution.md` | |
+| Final rerun on the squashed tree | code | `skills/team-protocol/run.js` | `S6: done final-rerun red → a rerun-red waiting item, exit 3; green → phase push` |
+| A gate is a recorded stop; the CLI never pushes | code | `skills/team-protocol/run.js` | `E4: an unattended run with a green final rerun -> gate push wait, exit 3; run.log has no push line and the branch has no upstream` |
+| A run's state survives the session; cleanup kills only the run's own guarded processes | code | `skills/team-protocol/run.js` | `E15: after E1's stop, resume kills the guarded child and next prints dispatch 5 d23`; `E3: four spawned processes and one process started outside the CLI → green verify kills the four, the fifth is alive, run.log has one cleanup line` |
 | A finding is refuted before it is raised | prompt | `skills/team-review/SKILL.md` | |
 
 ## Install

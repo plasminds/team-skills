@@ -2,6 +2,12 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.52.0 — 2026-12-18
+
+- **Run CLI.** `run.js` tracks a plan run in `run.json` and `run.log`: the session loops on `next`, gates are recorded stops, and the CLI never pushes.
+- **Push and notify.** `Push: plan-approval | ask` in the profile's Run preferences; `TEAM_NOTIFY` names a command run once per waiting item.
+- **CI.** The test job runs on ubuntu, macos and windows.
+
 ## 0.51.0 — 2026-12-18
 
 - **Specialists on the roster.** team-debate, team-plan and team-review list the profile's specialists and any plainly-needed lens on one roster line, each `sits` or `out`.
