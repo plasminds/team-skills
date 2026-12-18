@@ -2,6 +2,13 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.51.1 — 2026-12-18
+
+- **CI on three systems.** The test job runs on ubuntu, macos and windows.
+- **macOS and Windows paths.** `check.js` keeps paths relative behind a symlinked root; team-journey stores repo paths with `/`.
+- **team-review's cards script is node.** `cards.js` replaces `cards.sh`, so team-review runs without a POSIX shell.
+- **Gate page on Windows.** Opening a file in the editor goes through cmd.exe, and a missing editor no longer stops the server.
+
 ## 0.51.0 — 2026-12-18
 
 - **Specialists on the roster.** team-debate, team-plan and team-review list the profile's specialists and any plainly-needed lens on one roster line, each `sits` or `out`.

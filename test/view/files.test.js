@@ -49,7 +49,7 @@ function gitRepo() {
 test('repoOf links the pushed commit, else the pushed branch, else nothing', () => {
   const { root, git } = gitRepo();
   const sub = path.join(root, 'src');
-  assert.deepStrictEqual(repoOf(sub), { root: fs.realpathSync(root), blob: null, forge: 'github' });
+  assert.deepStrictEqual(repoOf(sub), { root: fs.realpathSync.native(root).split(path.sep).join('/'), blob: null, forge: 'github' });
   git('update-ref', 'refs/remotes/origin/feat', 'HEAD');
   const sha = git('rev-parse', 'HEAD');
   assert.strictEqual(repoOf(sub).blob, `https://github.com/acme/shop/blob/${sha}/`);
@@ -152,8 +152,9 @@ function serveRepoGate(t, env) {
 function fakeEditor(name) {
   const dir = tmpDir('gate-ed-');
   const bin = path.join(dir, name), log = path.join(dir, 'args');
-  fs.writeFileSync(bin, `#!/bin/sh\necho "$@" > '${log}'\n`, { mode: 0o755 });
-  return { bin, log };
+  fs.writeFileSync(bin, `#!${process.execPath}\nrequire('node:fs').writeFileSync(${JSON.stringify(log)}, process.argv.slice(2).join(' ') + '\\n');\n`, { mode: 0o755 });
+  if (process.platform === 'win32') fs.writeFileSync(bin + '.cmd', `@"${process.execPath}" "${bin}" %*\r\n`);
+  return { bin: process.platform === 'win32' ? bin + '.cmd' : bin, log };
 }
 
 async function until(check) {
@@ -166,7 +167,7 @@ test('the server opens a file the page names in the editor and keeps serving', a
   const res = await post((await s.url) + 'open', JSON.stringify({ path: 'src/a.js', line: 1 }));
   assert.strictEqual(res.status, 204);
   await until(() => fs.existsSync(ed.log));
-  assert.strictEqual(fs.readFileSync(ed.log, 'utf8').trim(), `--line 1 ${path.join(fs.realpathSync(s.root), 'src', 'a.js')}`);
+  assert.strictEqual(fs.readFileSync(ed.log, 'utf8').trim(), `--line 1 ${path.join(fs.realpathSync.native(s.root), 'src', 'a.js')}`);
   assert.strictEqual(s.child.exitCode, null);
 });
 
@@ -185,6 +186,16 @@ test('the server says when no editor can be found', async t => {
   const res = await post((await s.url) + 'open', JSON.stringify({ path: 'src/a.js' }));
   assert.strictEqual(res.status, 500);
   assert.match(res.text, /TEAM_VIEW_EDITOR/);
+});
+
+test('a missing editor command does not take the server down', async t => {
+  const dir = tmpDir('gate-none-');
+  const s = serveRepoGate(t, { TEAM_VIEW_EDITOR: path.join(dir, 'no-such-editor') });
+  const url = await s.url;
+  await post(url + 'open', JSON.stringify({ path: 'src/a.js' }));
+  const again = await post(url + 'open', JSON.stringify({ path: 'src/missing.js' }));
+  assert.strictEqual(again.status, 404);
+  assert.strictEqual(s.child.exitCode, null);
 });
 
 test('the template links the files it names: the IDE when served, the remote repo otherwise', () => {

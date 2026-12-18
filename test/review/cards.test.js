@@ -6,13 +6,13 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SCRIPT = path.join(ROOT, 'skills', 'team-review', 'cards.sh');
+const SCRIPT = path.join(ROOT, 'skills', 'team-review', 'cards.js');
 
-// Writes the given seat files into a fresh run folder and runs cards.sh on it.
+// Writes the given seat files into a fresh run folder and runs cards.js on it.
 function run(files) {
   const dir = require('../view/helpers').tmpDir('cards-');
   for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), text);
-  const r = spawnSync('sh', [SCRIPT, dir], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [SCRIPT, dir], { encoding: 'utf8' });
   const out = path.join(dir, 'cards.md');
   return { code: r.status, out: r.stdout.trim(), cards: fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '' };
 }

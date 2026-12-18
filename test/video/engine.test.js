@@ -547,13 +547,24 @@ function project({ playwright = true, mutate } = {}) {
   return { root, dir, file, stamp, acceptance, record: path.join(dir, 'personal-data.md') };
 }
 
-// A fake ffmpeg: prints the given -encoders and -filters lists, and touches `called` beside itself on any other call.
+// The PATH with the fake's folder first; on POSIX only the system folders follow, so no real ffmpeg is met.
+const pathWith = bin => bin + path.delimiter + (process.platform === 'win32' ? process.env.PATH : '/usr/bin:/bin');
+
+// A fake ffmpeg (a node script; the shebang names node, which the restricted PATH lacks): prints the given -encoders and -filters lists, and touches `called` beside itself on any other call.
 function fakeFfmpeg({ encoders = ENCODERS + ' V....D libx264              libx264 H.264\n', filters = FILTERS + ' TSC xfade             VV->V      Cross fade.\n' } = {}) {
   const bin = tmpDir('ffmpeg-');
   put(path.join(bin, 'enc.txt'), encoders);
   put(path.join(bin, 'fil.txt'), filters);
-  put(path.join(bin, 'ffmpeg'), `#!/bin/sh\ncase "$*" in\n  *-encoders*) cat "${bin}/enc.txt" ;;\n  *-filters*) cat "${bin}/fil.txt" ;;\n  *) touch "${bin}/called"; exit 1 ;;\nesac\n`);
-  fs.chmodSync(path.join(bin, 'ffmpeg'), 0o755);
+  const script = path.join(bin, 'ffmpeg');
+  put(script, `#!${process.execPath}
+const fs = require('node:fs');
+const a = process.argv.slice(2).join(' ');
+if (a.includes('-encoders')) process.stdout.write(fs.readFileSync(${JSON.stringify(path.join(bin, 'enc.txt'))}));
+else if (a.includes('-filters')) process.stdout.write(fs.readFileSync(${JSON.stringify(path.join(bin, 'fil.txt'))}));
+else { fs.writeFileSync(${JSON.stringify(path.join(bin, 'called'))}, ''); process.exit(1); }
+`);
+  fs.chmodSync(script, 0o755);
+  if (process.platform === 'win32') put(script + '.cmd', `@"${process.execPath}" "${script}" %*\r\n`);
   return bin;
 }
 
@@ -573,9 +584,9 @@ test('video.js: a wrong call prints the usage and exits 2', () => {
   }
 });
 
-test('probe E5: an ffmpeg lacking xfade stops naming it and the install lines; none on PATH says not found', () => {
+test('probe E5: an ffmpeg lacking xfade stops naming it and the install lines; none on PATH says not found', { skip: process.platform === 'win32' && 'the fake ffmpeg is a .cmd; spawn runs only an .exe, as a real ffmpeg is' }, () => {
   const lacking = fakeFfmpeg({ filters: FILTERS });
-  const r = video(['probe'], { PATH: `${lacking}:/usr/bin:/bin` });
+  const r = video(['probe'], { PATH: pathWith(lacking) });
   assert.strictEqual(r.status, 1, out(r));
   for (const s of ['xfade', 'Linux:', 'macOS:', 'Windows: unverified', 'Install it, then run team-video again.']) assert.ok(r.stderr.includes(s), `${s} not in:\n${r.stderr}`);
   assert.doesNotMatch(r.stderr, /libx264,|acrossfade/);
@@ -585,15 +596,15 @@ test('probe E5: an ffmpeg lacking xfade stops naming it and the install lines; n
   assert.match(none.stderr, /Install it, then run team-video again\.\n$/);
 });
 
-test('probe: a complete ffmpeg prints what it found; --music asks for loudnorm and aac too', () => {
+test('probe: a complete ffmpeg prints what it found; --music asks for loudnorm and aac too', { skip: process.platform === 'win32' && 'the fake ffmpeg is a .cmd; spawn runs only an .exe, as a real ffmpeg is' }, () => {
   const full = fakeFfmpeg();
-  const r = video(['probe'], { PATH: `${full}:/usr/bin:/bin` });
+  const r = video(['probe'], { PATH: pathWith(full) });
   assert.strictEqual(r.status, 0, out(r));
   assert.strictEqual(r.stdout, 'ffmpeg ok: libx264, xfade, acrossfade\n');
-  const m = video(['probe', '--music'], { PATH: `${full}:/usr/bin:/bin` });
+  const m = video(['probe', '--music'], { PATH: pathWith(full) });
   assert.strictEqual(m.stdout, 'ffmpeg ok: libx264, xfade, acrossfade, loudnorm, aac\n');
   const noAac = fakeFfmpeg({ encoders: ' V....D libx264              libx264 H.264\n' });
-  const n = video(['probe', '--music'], { PATH: `${noAac}:/usr/bin:/bin` });
+  const n = video(['probe', '--music'], { PATH: pathWith(noAac) });
   assert.strictEqual(n.status, 1);
   assert.match(n.stderr, /^ffmpeg lacks: aac$/m);
 });
@@ -651,7 +662,7 @@ test('check: the stale lines come before validate, so an old slides file that no
 test('check E2: a re-shot frame comes back unchecked with its new hash; render then refuses before Playwright or ffmpeg', () => {
   const p = project();
   const ffmpeg = fakeFfmpeg();
-  const env = { PATH: `${ffmpeg}:/usr/bin:/bin` };
+  const env = { PATH: pathWith(ffmpeg) };
   // A render before any pass lists the first five unchecked items.
   const early = video(['render', p.file], env);
   assert.strictEqual(early.status, 1, out(early));
@@ -684,7 +695,7 @@ test('check Review Focus 2: a 40-word caption warns and exits 0; no Playwright e
   const q = project({ playwright: false });
   const none = video(['check', q.file]);
   assert.strictEqual(none.status, 1, out(none));
-  assert.ok(none.stderr.includes(`no Playwright found from ${fs.realpathSync(q.root)}; pass --from=<folder holding node_modules>`), none.stderr);
+  assert.ok(none.stderr.includes(`no Playwright found from ${fs.realpathSync.native(q.root)}; pass --from=<folder holding node_modules>`), none.stderr);
   assert.match(none.stdout, /^reading time /m); // the checks before it ran
   fakeModule(path.join(q.root, 'frontend', 'node_modules', 'playwright'), 'playwright');
   assert.strictEqual(video(['check', q.file]).status, 1);
@@ -703,7 +714,7 @@ test('resolvePlaywright: plain, pnpm through @playwright/test, none, and a subfo
   fakeModule(path.join(store, '@playwright', 'test'), '@playwright/test');
   fakeModule(path.join(store, 'playwright'), 'playwright');
   fs.mkdirSync(path.join(pnpm, 'node_modules', '@playwright'), { recursive: true });
-  fs.symlinkSync(path.join(store, '@playwright', 'test'), path.join(pnpm, 'node_modules', '@playwright', 'test'), 'dir');
+  fs.symlinkSync(path.join(store, '@playwright', 'test'), path.join(pnpm, 'node_modules', '@playwright', 'test'), 'junction');
   assert.ok(!fs.existsSync(path.join(pnpm, 'node_modules', 'playwright')));
   assert.strictEqual(resolvePlaywright(pnpm), fs.realpathSync(path.join(store, 'playwright', 'index.js')));
 

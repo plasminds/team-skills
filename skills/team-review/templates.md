@@ -47,7 +47,7 @@ At most 5 cards, the most severe: they are what the verifier checks. Each furthe
 
 ## Specialist seat
 
-Agent id and file `seat-<lens in kebab-case>.md`; no role file. The prompt resolves the same placeholders as the fixed seats: `{PROJECT_PROFILE}`, `{SCOPE}`, `{REVIEW_BRIEF}`, `{FINDING_CARD_FORMAT}`. The seat is blind in Round 1, with its lens name and tests by `specialists.md` § *A seated specialist*, and its cards go to the Verifier by `cards.sh` like the others. Profile entries that share one lens (three `vue-*` entries) make one lens and one seat, which may use each of those tools.
+Agent id and file `seat-<lens in kebab-case>.md`; no role file. The prompt resolves the same placeholders as the fixed seats: `{PROJECT_PROFILE}`, `{SCOPE}`, `{REVIEW_BRIEF}`, `{FINDING_CARD_FORMAT}`. The seat is blind in Round 1, with its lens name and tests by `specialists.md` § *A seated specialist*, and its cards go to the Verifier by `cards.js` like the others. Profile entries that share one lens (three `vue-*` entries) make one lens and one seat, which may use each of those tools.
 
 On the roster line (`specialists.md` § *Roster line*), Security is listed `out: held by seat-security` when that seat sits, and `out: no trust boundary` when Recon returns `Trust boundaries: none`.
 
@@ -125,7 +125,7 @@ the seats' other *Not raised* lines (defects the diff did not cause)]
 - **Verdict.** **Not mergeable** if any confirmed blocker; **mergeable after fixes** if any confirmed major; else **mergeable**.
 - Copy the cards' fields; don't reword a scenario or re-rate a severity.
 - **Options.** End each finding with its `Options:` line, which the gate writer and, on an auto-accept run, the record writer take as written (`team-protocol` § *Auto-accept*). One fix: `Options: fix (default) | leave`. Two (`(a)` and `(b)` on its *Fix*): `fix-a` and `fix-b`, recommending the one that keeps the behavior and data from before the change (what the base branch accepted, a saved file that still loads), e.g. `Options: fix-b (recommended: keeps 7/32 imports) | fix-a | leave`. When neither keeps them, or both do, recommend none and say why: the human picks, and auto-accept asks. A finding that contradicts what the intent, the author's note or the human stated also gets `Tags: corrects <premise>`.
-- **Settled lines.** Take each settled line from the `## Settled lines` part of `<run folder>/cards.md`, never by recounting the seat files: its `ST-<n>` block carries the line and its seat, and its verdict has the same id. A typed line in a seat's *Not raised* with no `ST` block (written in a form `cards.sh` did not recognise) goes to *Settled* ending `— unverified: not checked`. A refuted `author choice:` that turns out to hide a defect is not a new finding: the verifier never proposes one; it goes to *Settled* corrected, and the human reopens it if it matters.
+- **Settled lines.** Take each settled line from the `## Settled lines` part of `<run folder>/cards.md`, never by recounting the seat files: its `ST-<n>` block carries the line and its seat, and its verdict has the same id. A typed line in a seat's *Not raised* with no `ST` block (written in a form `cards.js` did not recognise) goes to *Settled* ending `— unverified: not checked`. A refuted `author choice:` that turns out to hide a defect is not a new finding: the verifier never proposes one; it goes to *Settled* corrected, and the human reopens it if it matters.
 
 ## Gate page (gate writer)
 

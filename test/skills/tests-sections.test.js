@@ -102,7 +102,7 @@ test('role tables: no Sources column', () => {
 
 test('debate roles: the Evidence placeholder opens with its test', () => {
   // The Outsider reads nothing, so it writes no Evidence section.
-  const files = roleFiles.filter(f => f.includes('/team-debate/roles/') && !f.endsWith('role-outsider.md'));
+  const files = roleFiles.filter(f => f.split(path.sep).join('/').includes('/team-debate/roles/') && !f.endsWith('role-outsider.md'));
   assert.equal(files.length, 5);
   for (const f of files) checkEvidence(read(f), f);
 });

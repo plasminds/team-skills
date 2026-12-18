@@ -86,7 +86,7 @@ What the repo enforces with a test or script, and what only a prompt asks for. F
 | Every skill that dispatches agents loads team-protocol (the restate rule) | code | `test/skills/restate.test.js` | `K19: every skill that dispatches agents carries a REQUIRED BACKGROUND line citing team-protocol` |
 | Every `§ *Section*` reference in skills resolves | code | `test/skills/refs.test.js` | ``every `file` § *Section* reference in skills/ names an existing heading`` |
 | Each skill description routes its own cases | code | `test/skills/routing.test.js` | `routing: every case ranks its skill first, against ours and the companions` |
-| A review card with no Fix is reported, a low card dropped | code | `skills/team-review/cards.sh` | `reports a card with no Fix`; `drops low cards` |
+| A review card with no Fix is reported, a low card dropped | code | `skills/team-review/cards.js` | `reports a card with no Fix`; `drops low cards` |
 | Diff guard before each commit | prompt | `skills/team-protocol/execution.md` | |
 | A refactoring never modifies an existing test file | prompt | `skills/team-refactor/templates.md` | |
 | Fences on an exec brief's files | prompt | `skills/team-protocol/scope.md` | |

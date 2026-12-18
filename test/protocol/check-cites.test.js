@@ -21,6 +21,18 @@ test('E1: a bare name with 3 tracked matches is unchecked, counted, not flagged'
   assert.deepEqual(r.out.split('\n'), ['cites ok: 1 checked, 1 unchecked', 'r1-cto.md:2: unchecked: render.js:719 — 3 matches']);
 });
 
+test('a root behind a symlink (macOS /var → /private/var): paths stay relative to the root', () => {
+  const real = repo({ 'r1-cto.md': '# CTO\nSee a.md:9 here.\n', 'a.md': lines(3) });
+  const link = real + '-link';
+  fs.symlinkSync(real, link, 'junction');
+  try {
+    const r = run('cites', link, ['r1-cto.md']);
+    assert.equal(r.code, 1, r.out);
+    assert.deepEqual(r.out.split('\n'), ['cites: 1 checked, 1 missing, 0 unchecked',
+      'r1-cto.md:2: past EOF: a.md:9 — line 9 is past the end → the file has 3 lines']);
+  } finally { fs.unlinkSync(link); }
+});
+
 test('E2: one found, one past EOF, one unchecked → verdict first, exit 1', () => {
   const r = cites('a.md:2 holds it\nbut a.md:9 too\nand nothere.js:4\n', { 'a.md': lines(3) });
   assert.equal(r.code, 1);
