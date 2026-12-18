@@ -11,6 +11,17 @@ function readBody(req, max, done) {
   req.on('end', () => done(body));
 }
 
+// On Windows an editor is often code.cmd, which spawn runs only through cmd.exe (PATHEXT): quote each word, cmd /s strips the outer pair.
+function winCommandLine(argv) {
+  return `"${argv.map(a => `"${String(a).replace(/"/g, '""')}"`).join(' ')}"`;
+}
+
+function spawnEditor(cmd, args) {
+  const opts = { stdio: 'ignore', detached: true };
+  if (process.platform !== 'win32') return spawn(cmd, args, opts);
+  return spawn('cmd.exe', ['/d', '/s', '/c', winCommandLine([cmd, ...args])], { ...opts, windowsVerbatimArguments: true, windowsHide: true });
+}
+
 // POST open { path, line }: opens a file the page names (files.list, repo-relative) in the editor. Never any other path.
 function openFile(req, res, files) {
   readBody(req, 1e4, body => {
@@ -21,9 +32,11 @@ function openFile(req, res, files) {
     const cmd = editorFor(process.env);
     if (!cmd) return reply(500, 'No editor found: set TEAM_VIEW_EDITOR to its command (code, idea…) and render again.');
     const line = Number.isInteger(ask.line) && ask.line > 0 ? ask.line : null;
-    const child = spawn(cmd, editorArgs(cmd, path.join(files.root, ask.path), line), { stdio: 'ignore', detached: true });
+    const failed = e => reply(500, `Could not run ${cmd} (${e.code}): set TEAM_VIEW_EDITOR to your editor's command and render again.`);
+    let child;
+    try { child = spawnEditor(cmd, editorArgs(cmd, path.join(files.root, ask.path), line)); } catch (e) { return failed(e); }
     child.on('spawn', () => { child.unref(); res.writeHead(204); res.end(); });
-    child.on('error', e => reply(500, `Could not run ${cmd} (${e.code}): set TEAM_VIEW_EDITOR to your editor's command and render again.`));
+    child.on('error', failed);
   });
 }
 

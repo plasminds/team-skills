@@ -584,7 +584,7 @@ test('video.js: a wrong call prints the usage and exits 2', () => {
   }
 });
 
-test('probe E5: an ffmpeg lacking xfade stops naming it and the install lines; none on PATH says not found', () => {
+test('probe E5: an ffmpeg lacking xfade stops naming it and the install lines; none on PATH says not found', { skip: process.platform === 'win32' && 'the fake ffmpeg is a .cmd; spawn runs only an .exe, as a real ffmpeg is' }, () => {
   const lacking = fakeFfmpeg({ filters: FILTERS });
   const r = video(['probe'], { PATH: pathWith(lacking) });
   assert.strictEqual(r.status, 1, out(r));
@@ -596,7 +596,7 @@ test('probe E5: an ffmpeg lacking xfade stops naming it and the install lines; n
   assert.match(none.stderr, /Install it, then run team-video again\.\n$/);
 });
 
-test('probe: a complete ffmpeg prints what it found; --music asks for loudnorm and aac too', () => {
+test('probe: a complete ffmpeg prints what it found; --music asks for loudnorm and aac too', { skip: process.platform === 'win32' && 'the fake ffmpeg is a .cmd; spawn runs only an .exe, as a real ffmpeg is' }, () => {
   const full = fakeFfmpeg();
   const r = video(['probe'], { PATH: pathWith(full) });
   assert.strictEqual(r.status, 0, out(r));

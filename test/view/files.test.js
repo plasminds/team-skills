@@ -188,6 +188,16 @@ test('the server says when no editor can be found', async t => {
   assert.match(res.text, /TEAM_VIEW_EDITOR/);
 });
 
+test('a missing editor command does not take the server down', async t => {
+  const dir = tmpDir('gate-none-');
+  const s = serveRepoGate(t, { TEAM_VIEW_EDITOR: path.join(dir, 'no-such-editor') });
+  const url = await s.url;
+  await post(url + 'open', JSON.stringify({ path: 'src/a.js' }));
+  const again = await post(url + 'open', JSON.stringify({ path: 'src/missing.js' }));
+  assert.strictEqual(again.status, 404);
+  assert.strictEqual(s.child.exitCode, null);
+});
+
 test('the template links the files it names: the IDE when served, the remote repo otherwise', () => {
   const html = composedTemplate();
   assert.match(html, /function fileRef\(/);
