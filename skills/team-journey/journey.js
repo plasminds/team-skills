@@ -15,6 +15,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { render } = require('./page.js');
 const authoredSource = require('./authored.js');
+const { relPosix } = require('./posix.js');
 
 const USAGE = 'usage: node journey.js list [--root <dir>]\n       node journey.js slug <worktree> [--root <dir>]\n       node journey.js new <slug> <title> [--root <dir>]\n       node journey.js add <slug> <worktree> [<record>...] [--ticket <t>] [--confirm <path>...] [--root <dir>]\n       node journey.js attach <slug> <path> [--root <dir>]\n       node journey.js detach <slug> <target> [--root <dir>]\n       node journey.js check <slug> [--root <dir>]\n       node journey.js page <slug> [--root <dir>]\n       node journey.js export <slug> [--root <dir>]';
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -151,7 +152,7 @@ function candidates(wt, slug, seeds, branch) {
   const topic = slug.replace(/^\d{4}-\d{2}-\d{2}-/, '');
   const council = r => r.group === 0;
   const take = p => { if (byPath.has(p) && !picked.has(p)) { picked.add(p); return true; } return false; };
-  for (const s of seeds) take(path.relative(wt, path.resolve(wt, s)));
+  for (const s of seeds) take(relPosix(wt, path.resolve(wt, s)));
   for (const r of all) {
     if (!council(r)) { take(r.path); continue; }
     const text = r.kind === 'video' ? '' : read(path.join(wt, r.path));
@@ -198,7 +199,7 @@ function addMembers(root, slug, wtArg, seeds, ticket, confirmed, confirming) {
   }
   const known = new Map(records(wt).map(r => [r.path, r]));
   const chosen = confirmed.map(p => {
-    const rel = path.relative(wt, path.resolve(wt, p));
+    const rel = relPosix(wt, path.resolve(wt, p));
     if (!known.has(rel)) fail(1, p + ': not a record: it is not in .council/, not an .md under docs/ and not an .md the branch changed');
     return known.get(rel);
   });
@@ -224,7 +225,7 @@ function attach(root, slug, target) {
   if (!fs.existsSync(abs)) fail(1, target + ': not found');
   const member = subject.members.find(m => abs.startsWith(m.worktree + path.sep));
   if (!member) fail(1, target + ': not inside a member worktree');
-  const rel = path.relative(member.worktree, abs);
+  const rel = relPosix(member.worktree, abs);
   if (subject.attached.some(a => a.member === member.name && a.path === rel)) return;
   subject.attached.push({ member: member.name, path: rel, title: titleOf(abs), date: today() });
   save(root, subject);

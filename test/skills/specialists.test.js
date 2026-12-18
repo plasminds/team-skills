@@ -49,6 +49,6 @@ test('a skill restates the seat recipe: specialists.md is no longer its one home
   const walk = d => fs.readdirSync(d, { withFileTypes: true })
     .flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.md') ? [path.join(d, e.name)] : []);
   const hits = walk(skills).filter(f => /3[–-]5 tests/.test(fs.readFileSync(f, 'utf8')))
-    .map(f => path.relative(path.join(skills, '..'), f));
+    .map(f => path.relative(path.join(skills, '..'), f).split(path.sep).join('/'));
   assert.deepEqual(hits, ['skills/team-protocol/specialists.md'], `recipe found in: ${hits.join(', ')}`);
 });

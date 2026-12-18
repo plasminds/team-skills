@@ -2,6 +2,11 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.51.1 — 2026-12-18
+
+- **CI on three systems.** The test job runs on ubuntu, macos and windows; tests that need `sh` or directory symlinks are skipped on Windows.
+- **macOS and Windows paths.** `check.js` keeps paths relative behind a symlinked root; team-journey stores repo paths with `/`.
+
 ## 0.51.0 — 2026-12-18
 
 - **Specialists on the roster.** team-debate, team-plan and team-review list the profile's specialists and any plainly-needed lens on one roster line, each `sits` or `out`.
