@@ -11,7 +11,21 @@ function readBody(req, max, done) {
   req.on('end', () => done(body));
 }
 
-// On Windows an editor is often code.cmd, which spawn runs only through cmd.exe (PATHEXT): quote each word, cmd /s strips the outer pair.
+// Through cmd.exe a missing command no longer fails at spawn, so look the editor up first: a path must exist, a bare name is searched on PATH with the PATHEXT extensions.
+function findOnWindows(cmd, env) {
+  const isFile = f => { try { return fs.statSync(f).isFile(); } catch (e) { return false; } };
+  const exts = (env.PATHEXT || '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean);
+  const candidates = base => ['', ...exts].map(x => base + x);
+  const pick = base => fs.readdirSync(path.dirname(base)).map(n => path.join(path.dirname(base), n))
+    .find(f => candidates(base).some(c => c.toLowerCase() === f.toLowerCase()) && isFile(f));
+  const dirs = /[\\/]/.test(cmd) ? [null] : (env.PATH || env.Path || '').split(path.delimiter).filter(Boolean);
+  for (const dir of dirs) {
+    try { const found = pick(dir ? path.join(dir, cmd) : cmd); if (found) return found; } catch (e) { /* unreadable folder */ }
+  }
+  return null;
+}
+
+// A .cmd or .bat runs only through cmd.exe: quote each word, cmd /s strips the outer pair. Anything else (.exe) is spawned directly.
 function winCommandLine(argv) {
   return `"${argv.map(a => `"${String(a).replace(/"/g, '""')}"`).join(' ')}"`;
 }
@@ -19,7 +33,10 @@ function winCommandLine(argv) {
 function spawnEditor(cmd, args) {
   const opts = { stdio: 'ignore', detached: true };
   if (process.platform !== 'win32') return spawn(cmd, args, opts);
-  return spawn('cmd.exe', ['/d', '/s', '/c', winCommandLine([cmd, ...args])], { ...opts, windowsVerbatimArguments: true, windowsHide: true });
+  const found = findOnWindows(cmd, process.env);
+  if (!found) throw Object.assign(new Error(`${cmd} not found`), { code: 'ENOENT' });
+  if (!/\.(cmd|bat)$/i.test(found)) return spawn(found, args, { ...opts, windowsHide: true });
+  return spawn('cmd.exe', ['/d', '/s', '/c', winCommandLine([found, ...args])], { ...opts, windowsVerbatimArguments: true, windowsHide: true });
 }
 
 // POST open { path, line }: opens a file the page names (files.list, repo-relative) in the editor. Never any other path.

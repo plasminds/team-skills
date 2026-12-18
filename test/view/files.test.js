@@ -167,7 +167,7 @@ test('the server opens a file the page names in the editor and keeps serving', a
   const res = await post((await s.url) + 'open', JSON.stringify({ path: 'src/a.js', line: 1 }));
   assert.strictEqual(res.status, 204);
   await until(() => fs.existsSync(ed.log));
-  assert.strictEqual(fs.readFileSync(ed.log, 'utf8').trim(), `--line 1 ${path.join(fs.realpathSync(s.root), 'src', 'a.js')}`);
+  assert.strictEqual(fs.readFileSync(ed.log, 'utf8').trim(), `--line 1 ${path.join(fs.realpathSync.native(s.root), 'src', 'a.js')}`);
   assert.strictEqual(s.child.exitCode, null);
 });
 
