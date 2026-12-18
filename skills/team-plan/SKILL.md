@@ -26,7 +26,7 @@ Draft plan (the profile's planning skill conventions, if any); keystone first
 Role review (parallel): CTO (technical soundness, sequencing, risk) + system sketch
                         PO  (scope, value, priority ordering)
                         UX  (when a user sees a change) + screen mockup
-                        + any specialist the decision implicates
+                        + the specialists seated by the roster line
         ↓
 Reconcile review feedback → revised plan
         ↓
@@ -63,7 +63,7 @@ A plan that fits one file is drafted by one writer. A plan large enough to split
 A writer that needs to change the contract stops and reports. A fresh `fix-index` writer amends the contract and the keystone before any consumer adapts.
 
 ### 3. Role review (parallel)
-Dispatch the reviewers by `templates.md` § *Review*: CTO and PO always, UX whenever the plan changes something a user sees, and an ad-hoc specialist when the decision implicates another domain (write it 3–5 tests, no names, `team-protocol`). Each gets the copy of `bridge.md`, and the CTO and UX also the copies of `contract.md` and `figures.md` for their sketches.
+Dispatch the reviewers by `templates.md` § *Review*: CTO and PO always, UX whenever the plan changes something a user sees, and the specialists seated by the roster line. Each gets the copy of `bridge.md`, and the CTO and UX also the copies of `contract.md` and `figures.md` for their sketches.
 
 | Agent | Type | Model | Tool budget |
 |-------|------|-------|-------------|

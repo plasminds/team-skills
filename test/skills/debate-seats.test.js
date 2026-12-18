@@ -31,3 +31,8 @@ test('debate: the Outsider always sits, told only the question', () => {
 test('debate: the PO weighs each option\'s upside', () => {
   assert.ok(read('skills/team-debate/roles/role-po.md').includes("- What does each option's best case buy, and what does it open up later?"));
 });
+
+test('debate: seats specialists by its own recipe instead of the shared roster rule', () => {
+  assert.ok(DEBATE.includes('`specialists.md` § *Roster line*'), 'no citation of the roster rule');
+  assert.ok(!/\bsummon/i.test(DEBATE), 'still summons extras outside the roster line');
+});

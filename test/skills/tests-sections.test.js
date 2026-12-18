@@ -63,7 +63,8 @@ test('skills prose: no via line, no Sources heading; the protocol clause', () =>
     assert.ok(!/^## Sources/m.test(text), `${f}: ## Sources heading`);
   }
   const protocol = read(SKILLS, 'team-protocol', 'SKILL.md');
-  assert.ok(protocol.includes('3–5 tests, no names'));
+  const specialists = read(SKILLS, 'team-protocol', 'specialists.md');
+  assert.ok(specialists.includes('3–5 tests, no names'));
   assert.ok(!protocol.includes('Pick and declare'));
 });
 

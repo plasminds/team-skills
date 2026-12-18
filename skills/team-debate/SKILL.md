@@ -41,7 +41,7 @@ Templates live in `roles/` next to this file. Each role is a lens with its own `
 | **Wildcard** (`role-wildcard.md`) | "If this failed a year from now, why, and which option would have avoided it?" | Any specialist, read-only |
 | **Outsider** (`role-outsider.md`) | "What would someone who knows nothing here ask first?" | None: reads nothing |
 
-**Ad-hoc specialists**: summon extras when the decision turns on a lens no seated role holds (e.g. a Performance Analyst for perf-heavy calls), or when the user asks for one. Write each one 3–5 tests, no names (see `team-protocol`), and tell it to label every line `business` or `tech` (`bridge.md`).
+**Specialists**: the roster rule is `specialists.md` § *Roster line*. A seated specialist labels every line `business` or `tech` (`bridge.md`).
 
 **Evidence pass**: when the question rests on facts nobody has observed, one agent gathers them (agent id `evidence`). It runs before Round 1, and before the restate when a constraint rests on code behaviour. Every claim carries `file:line`; it writes the lifecycle map of each entity whose states the decision touches (`reachability.md` § *Lifecycle map*); it ends with any two of its own claims that conflict. Its file goes to every role; its open questions join the pause. It leaves the project tree as found (`team-protocol` agent contract). Its brief asks how the code does a job today, never for examples of a shape someone has in mind.
 
@@ -62,11 +62,11 @@ The gate writer copies `data/` into the gate folder, and each number on the page
 PO, CTO, Philosopher and Outsider always sit. The Outsider gets only the question and the lettered options: no profile, no framing facts, no evidence, no code. Its points are not positions (`counting.md`): its first questions test the framing, and the seats who know the project answer the rest. Add:
 - **UX** when the decision changes something a user sees or does: a screen, a flow, copy, an error, a public API's ergonomics.
 - **Wildcard** when the question is open: the user hasn't named the options, or asks "how should we…". Skip it when the choice is between options already on the table.
-- **Specialists** as above.
+- **Specialists** by `specialists.md` § *Roster line*.
 
-Tell the user the roster in one line before dispatching, with the reason for each role left out ("UX out: no user-facing change"); they can add one back. The synthesis's *Decision* line names who sat.
+Tell the user the roster in one line before dispatching Round 1, with the reason for each role left out ("UX out: no user-facing change"); it carries the specialists as a second clause, in the shape of `specialists.md`, and ends `go?` when it lists one. The human can add one back. The synthesis's *Decision* line names who sat, specialists included.
 
-**Off-model seat**: the Philosopher, whose job is to test what everyone else assumed. When the profile lists a model CLI, follow *Off-model seat* in `team-protocol` and add its offer to the roster line. The seat stays off-model in both rounds.
+**Off-model seat**: the Philosopher, whose job is to test what everyone else assumed. When the profile lists a model CLI, follow *Off-model seat* in `team-protocol` and add its offer after the roster line. The seat stays off-model in both rounds.
 
 ### Depth: how many rounds
 

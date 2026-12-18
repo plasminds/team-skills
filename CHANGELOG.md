@@ -2,6 +2,11 @@
 
 What each version of team-skills changed, newest first.
 
+## 0.51.0 — 2026-12-18
+
+- **Specialists on the roster.** team-debate, team-plan and team-review list the profile's specialists and any plainly-needed lens on one roster line, each `sits` or `out`.
+- **team-review.** A seated specialist is its own blind seat.
+
 ## 0.50.0 — 2026-12-15
 
 - **team-journey.** One page per subject across repos: its state, the next step with a prompt to copy, and its records by kind.

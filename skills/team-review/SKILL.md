@@ -34,7 +34,7 @@ Templates in `roles/` (overridable per project, see `team-protocol`). Each role 
 | **Craft** (`role-craft.md`) | "Does it fit this code?" | Types, performance, conventions |
 | **Verifier** (`role-verifier.md`) | "What would prove this card wrong?" | **The refutation** |
 
-Card IDs carry the seat's prefix: CR, SE, IN, CF, and HO for an intake card (§ *Intake*); the verifier's verdicts are keyed by card id.
+Card IDs carry the seat's prefix: CR, SE, IN, CF, a seated specialist's own two letters (`templates.md` § *Finding Card*), and HO for an intake card (§ *Intake*); the verifier's verdicts are keyed by card id.
 
 ## Separation of Context
 
@@ -59,7 +59,7 @@ Checked by hand:
 |-------|------|-------|-------------|----------|--------------------------|
 | Recon | analyst | sonnet | ~30 | scope, profile | *Review Brief* |
 | Recon (intake) | analyst | sonnet | ~30 | the refactor records, profile | *Review Brief*, then *Intake cards* |
-| Seat ×3–4 (R1) | analyst | sonnet | ~15 | role file + Review Brief | *Finding Card* |
+| Seat ×3–4, plus one per seated specialist (R1) | analyst | sonnet | ~15 | role file + Review Brief | *Finding Card* |
 | Verifier | judge | opus (sonnet if all minor) | ~3 per card | `{CARDS}` (cards, then settled lines) + read access to the code | *Verdict* |
 | Synthesizer | analyst | sonnet | ~10 | cards + `cards.md` (its settled lines) + verdicts + the Review Brief | *Synthesis* |
 | Gate writer (none on an auto-accept run on your own branch or an audit) | maker | sonnet | ~12 | the synthesis | *Gate page* |
@@ -74,7 +74,7 @@ The verifier receives each card's title, location, scenario and fix — never it
 ```
 0. Preconditions   → scope, whose branch, profile
 1. Recon           → Review Brief (one agent)
-2. Round 1 (blind) → 3–4 seats in parallel → Finding Cards │ intake: Recon's HO cards, no seats
+2. Round 1 (blind) → 3–4 seats, plus one per seated specialist, in parallel → Finding Cards │ intake: Recon's HO cards, no seats
 3. Verification    → the verifier tries to refute each high/med card and each settled line
 4. Synthesis       → dedup, rank, cap, verdict, options
 5. Gate            → team-view page (kind "review") │ auto-accept on own branch or audit: no page
@@ -93,7 +93,7 @@ The verifier receives each card's title, location, scenario and fix — never it
 One agent writes the brief by `templates.md` § *Review Brief*, following the Recon rules of `team-protocol` § *Code scope*. A gate the pipeline already passed on the reviewed commit is not rerun (`scope.md`, *CI already ran them*). Long gates it did not run (integration, E2E) go to their own sonnet agent; only the verifier and synthesizer read its result. If the brief says *Intent: none found*, ask the user what the change is for and append the answer to the brief before Round 1. Before dispatching Recon, when the profile's Machine tools line names osv-scanner and Run preferences has no `Dependency scan` line, ask by `machine-tools.md` § *Run recipes*, record the answer as that line, and pass yes or no in Recon's prompt.
 
 ### 2. Round 1 — blind seats (parallel)
-Dispatch the seats in one message, agent ids `seat-correctness`, `seat-intent`, `seat-craft`, and `seat-security` unless Recon's reply gives *Trust boundaries: none* (§ *Proportionality*). In each prompt, resolve the role template's placeholders: `{PROJECT_PROFILE}` → the profile path (or "none"), `{SCOPE}` inline, `{REVIEW_BRIEF}` → the brief's path, `{FINDING_CARD_FORMAT}` → `templates.md` § *Finding Card*.
+After Recon's reply, the roster line (`specialists.md` § *Roster line*) for the files in Recon's brief; each seated specialist is dispatched in the same message as the fixed seats, by `templates.md` § *Specialist seat*. Dispatch the seats in one message, agent ids `seat-correctness`, `seat-intent`, `seat-craft`, and `seat-security` unless Recon's reply gives *Trust boundaries: none* (§ *Proportionality*). In each prompt, resolve the role template's placeholders: `{PROJECT_PROFILE}` → the profile path (or "none"), `{SCOPE}` inline, `{REVIEW_BRIEF}` → the brief's path, `{FINDING_CARD_FORMAT}` → `templates.md` § *Finding Card*.
 
 ### 3. Verification
 Strip the cards of their reasoning without reading them: `sh <base directory>/cards.sh <run folder>` keeps each `high` and `med` card's title, *Scenario* and *Fix* from the `seat-*.md` files into `<run folder>/cards.md`, drops `low` cards, and prints `cards ok: <n>` (and `settled lines: <m>` when seats wrote any) or `MISMATCH: …`. On `MISMATCH`, stop: re-dispatch that seat (or a fresh agent to repair its file), then rerun the script. On `cards ok: 0` with no `settled lines` line there is nothing to verify: skip to Synthesis. Otherwise dispatch one verifier for all zones, after the last zone's seats, with `{PROJECT_PROFILE}`, `{SCOPE}` and `{CARDS}` → `cards.md`. It writes one verdict per card by § *Verdict*: `CONFIRMED`, `REFUTED` or `UNSURE`.

@@ -39,11 +39,17 @@ At most 5 cards, the most severe: they are what the verifier checks. Each furthe
 - Confidence: <high|med|low> (by `counting.md` § *Confidence*; a low card skips the verifier and goes to *Not raised*)
 ```
 
-- **Prefix.** Your seat's two letters: `CR`, `SE`, `IN` or `CF` (`HO` for an intake card), never the seat's name: `### CF-2`, not `### CRAFT-2`.
+- **Prefix.** Your seat's two letters: `CR`, `SE`, `IN` or `CF` (`HO` for an intake card), never the seat's name: `### CF-2`, not `### CRAFT-2`. A seated specialist takes two capital letters from its lens name that clash with none of `CR`, `SE`, `IN`, `CF`, `HO`, `ST` (the `ST-<n>` settled lines) or another seat of the run: the first two letters of the lens name, upper-cased, and a remaining clash takes the lens name's first and third letters.
 - **Severity.** `blocker`: merging it loses money or data, opens a hole, or breaks a main path at the brief's *Expected load*. `major`: wrong behavior on a real path, a swallowed error, new logic with no test. `minor`: names, conventions, a cost with no hot path at that load.
 - **Diff scope.** A caller the diff breaks is a card, `In diff: reach`, with the broken caller in its heading. A defect the diff did not cause is one line under *Not raised*, after *For team-refactor*, never a card.
 - **Author claims.** A line of the brief's *Author's note* explains a choice; it refutes nothing. When your scenario still breaks with the choice made, write the card and name the claim in its *Refutation*. When the choice already weighs your scenario (a trade-off it states, a gap it defers), one line under *Not raised*: `author choice: <the claim> — <the scenario it accepts>`.
 - **Questions.** A question you answered from the code, the ticket or the MR/PR: one line under *Not raised*, `answered: <question> — <answer> — <file:line or source>`; the verifier checks it. One only the author can answer (why a choice, which document, is this trade-off meant): `ask author: <question> — <what hangs on the answer> — <file:line or source>`. Never ask what the code answers.
+
+## Specialist seat
+
+Agent id and file `seat-<lens in kebab-case>.md`; no role file. The prompt resolves the same placeholders as the fixed seats: `{PROJECT_PROFILE}`, `{SCOPE}`, `{REVIEW_BRIEF}`, `{FINDING_CARD_FORMAT}`. The seat is blind in Round 1, with its lens name and tests by `specialists.md` § *A seated specialist*, and its cards go to the Verifier by `cards.sh` like the others. Profile entries that share one lens (three `vue-*` entries) make one lens and one seat, which may use each of those tools.
+
+On the roster line (`specialists.md` § *Roster line*), Security is listed `out: held by seat-security` when that seat sits, and `out: no trust boundary` when Recon returns `Trust boundaries: none`.
 
 ## Intake cards (Recon, intake)
 
