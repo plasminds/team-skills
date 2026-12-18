@@ -12,10 +12,17 @@ const quiet = fn => { try { fn(); } catch (e) { /* already gone */ } };
 const write = info => fs.writeFileSync(lock, JSON.stringify(info));
 const leave = code => { quiet(() => fs.unlinkSync(lock + '.stop')); quiet(() => fs.unlinkSync(lock)); process.exit(code); };
 
+// cmd.exe /s strips the first and last quote after /c: build the one quoted command line ourselves and pass it verbatim.
+const cmdLine = parts => '"' + parts.map(p => '"' + String(p).replace(/"/g, '""') + '"').join(' ') + '"';
 let cmd = argv[0];
 let args = argv.slice(1);
-if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(cmd)) { args = ['/d', '/s', '/c', cmd, ...args]; cmd = 'cmd.exe'; }
-const child = spawn(cmd, args, { detached: true, stdio: 'ignore', windowsHide: true });
+const opts = { detached: true, stdio: 'ignore', windowsHide: true };
+if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(cmd)) {
+  args = ['/d', '/s', '/c', cmdLine(argv)];
+  cmd = 'cmd.exe';
+  opts.windowsVerbatimArguments = true;
+}
+const child = spawn(cmd, args, opts);
 child.on('error', e => { write({ guard: process.pid, error: e.message }); process.exit(1); });
 if (child.pid !== undefined) {
   write({ guard: process.pid, child: child.pid });
